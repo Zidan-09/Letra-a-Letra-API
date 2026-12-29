@@ -15,6 +15,7 @@ public class Slf4jAuditService implements AuditService {
 
     private static final Logger ADMIN = LoggerFactory.getLogger("AUDIT_ADMIN");
     private static final Logger GAME = LoggerFactory.getLogger("AUDIT_GAME");
+
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     @Override

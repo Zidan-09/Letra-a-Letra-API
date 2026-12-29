@@ -1,5 +1,6 @@
 package com.letraaletra.api.features.game.infrastructure.persistence.postgres.entity;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import lombok.Getter;
 import lombok.Setter;
@@ -12,7 +13,10 @@ import java.util.UUID;
 @Getter
 @Setter
 public class MatchSpectatorId implements Serializable {
+    @Column(name = "match_id")
     private UUID matchId;
+
+    @Column(name = "user_id")
     private UUID userId;
 
     @Override

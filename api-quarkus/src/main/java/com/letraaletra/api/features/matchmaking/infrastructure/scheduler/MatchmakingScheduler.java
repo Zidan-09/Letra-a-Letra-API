@@ -15,8 +15,10 @@ import com.letraaletra.api.features.queue.application.port.QueuePairProvider;
 import com.letraaletra.api.features.queue.domain.QueueType;
 import com.letraaletra.api.features.queue.domain.repository.QueueRepository;
 import com.letraaletra.api.shared.application.port.OperationContext;
-import io.quarkus.scheduler.Scheduled;
+import com.letraaletra.api.shared.infrastructure.scheduler.FastLoopScheduler;
+import io.quarkus.runtime.StartupEvent;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
 import org.jboss.logging.Logger;
 
@@ -25,14 +27,11 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Port Quarkus do {@code MatchmakingScheduler} Spring (Fase 7, onda 4).
- * {@code @Scheduled(fixedDelay=10)} (10 ms) nao tem equivalente direto:
- * o Quarkus 3.20.3 rejeita {@code every("10ms")} com unidade sub-segundo.
- * Usa-se {@code every="1s"} nesta onda; a cadencia de 10 ms (risco P4) e
- * validada/ajustada na Fase 8. Mesmo corpo: falha do assembler reenfileira
- * o par (idem ao Spring).
- * {@code GameAssemblerService}/{@code MatchmakingSenderService} ainda sao
- * stubs ate a onda 5 (game/WS), entao o caminho feliz nao dispara antes disso.
+ * Port Quarkus do {@code MatchmakingScheduler} Spring (Fase 7, onda 4 /
+ * Fase 8): {@code @Scheduled(fixedDelay=10)} (10 ms) roda no
+ * {@link FastLoopScheduler} dedicado (risco P4); o
+ * {@code quarkus-scheduler} rejeita unidades sub-segundo. Mesmo corpo:
+ * falha do assembler reenfileira o par (idem ao Spring).
  */
 @ApplicationScoped
 public class MatchmakingScheduler {
@@ -59,7 +58,13 @@ public class MatchmakingScheduler {
     @Inject
     OperationContext operationContext;
 
-    @Scheduled(every = "1s")
+    @Inject
+    FastLoopScheduler fastLoopScheduler;
+
+    void onStart(@Observes StartupEvent event) {
+        fastLoopScheduler.scheduleWithFixedDelay(this::processQueue);
+    }
+
     public void processQueue() {
         try {
             pairProvider.get().ifPresent(queueMatch ->

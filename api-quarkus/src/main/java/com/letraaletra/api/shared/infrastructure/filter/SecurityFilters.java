@@ -161,7 +161,9 @@ public class SecurityFilters {
 
     private void audit(RoutingContext context) {
         int status = context.response().getStatusCode();
-        AuthenticatedUser user = JwtPrincipalIdentityAccessor.current();
+        // headers-end pode disparar antes de o worker de autenticacao gravar
+        // o ThreadLocal (event-loop); o principal viaja no RoutingContext.
+        AuthenticatedUser user = JwtPrincipalIdentityAccessor.current(context);
         String username = user == null ? "anonymous" : user.name();
         String userId = user == null ? "" : user.auth().toString();
         String action = deriveAction(context.request().path());

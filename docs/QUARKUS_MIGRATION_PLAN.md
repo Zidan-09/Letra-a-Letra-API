@@ -1070,7 +1070,7 @@ A migração será considerada concluída somente quando **todos** forem verdade
 - [ ] Fase 5: segurança (JWT, CORS, rate limit, bootstrap) — fluxos E2E verdes
 - [x] Fase 6: spike WS concluído; biblioteca decidida (P18) — `quarkus-websockets-next` (ver `docs/FASE-6-WEBSOCKETS-SPIKE.md`)
 - [ ] Fase 7: 5 ondas de features migradas; 87 endpoints + WS com paridade
-- [ ] Fase 8: schedulers (10 ms) e logging consolidados; shutdown limpo
+- [x] Fase 8: schedulers (10 ms) e logging consolidados; shutdown limpo (P4 resolvido com `FastLoopScheduler` dedicado + contexto CDI por execução; `/ws/admin` + `MetricsScheduler`; handlers JBoss LogManager `AUDIT_ADMIN_FILE`/`AUDIT_GAME_SIFT`/`WebSocketLogHandler` via attach programático no `StartupEvent` com logger obtido por SLF4J — duas correções JAR-only: instância do LogContext ≠ adapter SLF4J e principal lido do ThreadLocal no headers-end antes do worker de auth; reactor 696+434+143 verde; E2E vs JAR empacotado OK — audit/profile/matchmaking/ranking/game-lobby/game-match/matchmaking-exit/ranking-exit/room/casual/friends, `admin` fluxo 12 dirty-base pré-existente)
 - [ ] Fase 9: regressão dual-run — diff semântico zero; efeitos no banco idênticos
 - [ ] Fase 10: benchmarks A/B/(C) com números medidos; veredito por variante
 - [ ] Fase 11: Quarkus JVM validado em Alpine

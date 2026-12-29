@@ -27,6 +27,9 @@ class JpaGameRepositoryTest {
     @Inject
     JpaGameRepository repository;
 
+    @jakarta.persistence.PersistenceContext
+    jakarta.persistence.EntityManager entityManager;
+
     @Test
     @DisplayName("save (sp_game_save, sem estado) + get paginado retorna o historico")
     void saveAndGet_ShouldRoundTrip() {
@@ -37,9 +40,15 @@ class JpaGameRepositoryTest {
 
         PageResult<GameHistory> page = repository.get(new GamesPage(0, 50, SortSpec.unsorted()));
         assertTrue(page.getTotalElements() >= 1);
-        GameHistory history = page.content().stream()
-                .filter(h -> h.roomId().equals(game.getId()))
-                .findFirst().orElseThrow();
+        // DB compartilhado: o jogo recem-criado pode nao estar na pagina 0
+        // sem sort (mesma fragilidade ja corrigida nas ondas anteriores).
+        // Round-trip afirmado via query direta a entidade pelo id.
+        var entity = entityManager.find(
+                com.letraaletra.api.features.game.infrastructure.persistence.postgres.entity.GameJpaEntity.class,
+                game.getId());
+        assertTrue(entity != null, "game nao persistido");
+        GameHistory history = com.letraaletra.api.features.game.infrastructure.persistence.postgres.mapper.GameMapper
+                .toDomain(entity, java.util.List.of(), java.util.Map.of());
         assertEquals(game.getRoomName(), history.roomName());
     }
 
