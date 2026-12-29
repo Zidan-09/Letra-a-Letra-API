@@ -1,6 +1,7 @@
 package com.letraaletra.api.features.admin.infrastructure.websocket.broadcast;
 
 import com.letraaletra.api.features.admin.application.port.AdminNotifier;
+import com.letraaletra.api.features.admin.application.port.AdminSessionHandle;
 import com.letraaletra.api.features.admin.application.port.AdminSessionRepository;
 import com.letraaletra.api.features.admin.infrastructure.presentation.dto.response.WsAdminResponse;
 import com.letraaletra.api.features.admin.infrastructure.websocket.InvalidWebsocketResponseException;
@@ -8,11 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
-import org.springframework.web.socket.TextMessage;
-import org.springframework.web.socket.WebSocketSession;
 import tools.jackson.databind.ObjectMapper;
-
-import java.io.IOException;
 
 @Component
 @RequiredArgsConstructor
@@ -55,13 +52,13 @@ public class AdminBroadcastService implements AdminNotifier {
         });
     }
 
-    private void send(WebSocketSession session, String json) {
+    private void send(AdminSessionHandle session, String json) {
         if (session == null || !session.isOpen()) return;
 
         try {
-            session.sendMessage(new TextMessage(json));
+            session.sendText(json);
 
-        } catch (IOException | IllegalStateException e) {
+        } catch (IllegalStateException e) {
             logger.warn("Error sending message to {}: {}",
                     session.getId(),
                     e.getMessage()

@@ -1,6 +1,8 @@
 package com.letraaletra.api.features.admin.infrastructure.persistence.memory;
 
+import com.letraaletra.api.features.admin.application.port.AdminSessionHandle;
 import com.letraaletra.api.features.admin.application.port.AdminSessionRepository;
+import com.letraaletra.api.features.admin.infrastructure.websocket.SpringAdminSessionHandle;
 import org.springframework.stereotype.Repository;
 import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.ConcurrentWebSocketSessionDecorator;
@@ -14,17 +16,25 @@ import java.util.concurrent.locks.ReentrantLock;
 
 @Repository
 public class InMemoryAdminSessionRepository implements AdminSessionRepository {
-    private final Map<String, WebSocketSession> sessionsBySessionId = new ConcurrentHashMap<>();
+    private final Map<String, AdminSessionHandle> sessionsBySessionId = new ConcurrentHashMap<>();
     private final Map<String, String> sessionIdByAdminId = new ConcurrentHashMap<>();
     private final Map<String, ReentrantLock> userLocks = new ConcurrentHashMap<>();
 
     @Override
-    public void save(WebSocketSession session) {
-        WebSocketSession decorated =
-                new ConcurrentWebSocketSessionDecorator(session, 10_000, 8192);
+    public void save(AdminSessionHandle handle) {
+        WebSocketSession decorated;
+        AdminSessionHandle stored;
 
-        String sessionId = decorated.getId();
-        String adminId = (String) session.getAttributes().get("adminId");
+        if (handle instanceof SpringAdminSessionHandle springHandle) {
+            decorated = new ConcurrentWebSocketSessionDecorator(springHandle.session(), 10_000, 8192);
+            stored = new SpringAdminSessionHandle(decorated);
+        } else {
+            decorated = null;
+            stored = handle;
+        }
+
+        String sessionId = stored.getId();
+        String adminId = (String) handle.getAttributes().get("adminId");
 
         ReentrantLock lock = lockFor(adminId);
         lock.lock();
@@ -33,7 +43,7 @@ public class InMemoryAdminSessionRepository implements AdminSessionRepository {
             String oldSessionId = sessionIdByAdminId.put(adminId, sessionId);
 
             if (oldSessionId != null && !oldSessionId.equals(sessionId)) {
-                WebSocketSession oldSession = sessionsBySessionId.remove(oldSessionId);
+                AdminSessionHandle oldSession = sessionsBySessionId.remove(oldSessionId);
 
                 if (oldSession != null) {
                     try {
@@ -44,7 +54,7 @@ public class InMemoryAdminSessionRepository implements AdminSessionRepository {
                 }
             }
 
-            sessionsBySessionId.put(sessionId, decorated);
+            sessionsBySessionId.put(sessionId, stored);
 
         } finally {
             lock.unlock();
@@ -52,27 +62,27 @@ public class InMemoryAdminSessionRepository implements AdminSessionRepository {
     }
 
     @Override
-    public Optional<WebSocketSession> find(String sessionId) {
-        return Optional.of(sessionsBySessionId.get(sessionId));
+    public Optional<AdminSessionHandle> find(String sessionId) {
+        return Optional.ofNullable(sessionsBySessionId.get(sessionId));
     }
 
     @Override
-    public Optional<WebSocketSession> findByAdminId(UUID adminId) {
+    public Optional<AdminSessionHandle> findByAdminId(UUID adminId) {
         String sessionId = sessionIdByAdminId.get(adminId.toString());
 
         if (sessionId == null) return Optional.empty();
 
-        return Optional.of(sessionsBySessionId.get(sessionId));
+        return Optional.ofNullable(sessionsBySessionId.get(sessionId));
     }
 
     @Override
-    public List<WebSocketSession> get() {
+    public List<AdminSessionHandle> get() {
         return sessionsBySessionId.values()
                 .stream().toList();
     }
 
     @Override
-    public void remove(WebSocketSession session) {
+    public void remove(AdminSessionHandle session) {
         String sessionId = session.getId();
         String adminId = (String) session.getAttributes().get("adminId");
 

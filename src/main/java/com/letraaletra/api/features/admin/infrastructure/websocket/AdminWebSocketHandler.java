@@ -15,11 +15,11 @@ public class AdminWebSocketHandler extends TextWebSocketHandler {
 
     @Override
     public void afterConnectionEstablished(@NonNull WebSocketSession session) {
-        adminSessionRepository.save(session);
+        adminSessionRepository.save(new SpringAdminSessionHandle(session));
     }
 
     @Override
     public void afterConnectionClosed(@NonNull WebSocketSession session, @NonNull CloseStatus status) {
-        adminSessionRepository.remove(session);
+        adminSessionRepository.remove(new SpringAdminSessionHandle(session));
     }
 }
