@@ -56,11 +56,12 @@ class JpaLevelRepositoryTest {
         repository.save(Level.create(base, List.of()));
         repository.save(Level.create(base + 1, List.of()));
 
+        // Base compartilhada suja: >50 levels podem preceder base na pagina 0
+        // (ASC). Assinar presenca via findByLevel e total consistente.
         PageResult<Level> page = repository.get(new LevelsPage(0, 50, SortSpec.by("level")));
-        assertTrue(page.content().stream()
-                .anyMatch(l -> l.getLevel() == base || l.getLevel() == base + 1));
-        assertTrue(page.content().stream()
-                .anyMatch(l -> l.getLevel() == base + 1));
+        assertTrue(page.getTotalElements() >= 2);
+        assertTrue(repository.findByLevel(base).isPresent());
+        assertTrue(repository.findByLevel(base + 1).isPresent());
 
         PageResult<Level> far = repository.get(new LevelsPage(99999, 10, SortSpec.unsorted()));
         assertTrue(far.content().isEmpty());

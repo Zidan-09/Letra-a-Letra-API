@@ -125,6 +125,24 @@
 			<version>2.3.0</version>
 		</dependency>
 
+		<!-- Fase 7 onda 3 (items/offers): storage R2 via AWS S3 SDK e
+		     conversao WebP de assets, identicos ao api/pom.xml; scheduler
+		     para OfferExpirationScheduler. -->
+		<dependency>
+			<groupId>software.amazon.awssdk</groupId>
+			<artifactId>s3</artifactId>
+			<version>2.31.74</version>
+		</dependency>
+		<dependency>
+			<groupId>org.sejda.imageio</groupId>
+			<artifactId>webp-imageio</artifactId>
+			<version>0.1.6</version>
+		</dependency>
+		<dependency>
+			<groupId>io.quarkus</groupId>
+			<artifactId>quarkus-scheduler</artifactId>
+		</dependency>
+
 		<!-- Testes -->
 		<dependency>
 			<groupId>io.quarkus</groupId>

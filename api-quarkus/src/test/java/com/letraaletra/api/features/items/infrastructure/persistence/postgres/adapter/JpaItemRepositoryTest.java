@@ -61,13 +61,15 @@ class JpaItemRepositoryTest {
                 new PercentageTimedEffect(EffectType.COIN_BOOST_PCT, 5, 15));
         repository.save(item);
 
-        // DB compartilhado pode passar de 50 itens: ordena por name DESC
-        // (whitelist) para o item recem-criado cair na primeira pagina.
+        // Base compartilhada suja: com >50 itens, o recem-criado nao cai
+        // necessariamente na pagina 0 ordenada por nome. Assinar via
+        // findByName (round-trip) + metadados/total aqui.
         PageResult<Item> page = repository.findAll(
                 new ItemFilter(null, null, null), new ItemsPage(0, 50,
                         SortSpec.by(SortSpec.Order.desc("name"))));
         assertTrue(page.getTotalElements() >= 1);
-        assertTrue(page.content().stream().anyMatch(i -> i.getId().equals(item.getId())));
+        assertTrue(repository.findByName(item.getName())
+                .map(i -> i.getId().equals(item.getId())).orElse(false));
 
         PageResult<Item> filtered = repository.findAll(
                 new ItemFilter(null, null, true), new ItemsPage(0, 50, SortSpec.by("name")));

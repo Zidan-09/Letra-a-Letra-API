@@ -1,19 +1,18 @@
 package com.letraaletra.api.features.user.infrastructure.service;
 
 import com.letraaletra.api.features.user.application.port.ResetCodeService;
-import io.quarkus.arc.profile.UnlessBuildProfile;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.security.SecureRandom;
 
 /**
  * Port Quarkus do {@code PasswordResetCodeService} Spring
  * ({@code @Profile("!test")}): codigo numerico de 6 digitos via
- * {@link SecureRandom}. Excluido no build profile "test", onde
- * {@code LocalPasswordResetCodeService} assume (equivalente ao
- * profile test do E2E Spring).
+ * {@link SecureRandom}. Selecionado em runtime pelo
+ * {@code ResetCodeServiceRouter} (profile "test" usa o local; os demais,
+ * este) — espelha o {@code @Profile} runtime do Spring.
  */
-@UnlessBuildProfile("test")
 @ApplicationScoped
+@SecureResetCode
 public class PasswordResetCodeService implements ResetCodeService {
     private final SecureRandom secureRandom = new SecureRandom();
 

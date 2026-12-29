@@ -69,12 +69,13 @@ class JpaTransactionRepositoryTest {
         PageResult<com.letraaletra.api.features.transaction.domain.TransactionDetails> byUser = repository.getByUserId(user.getUserId(),
                 new TransactionsPage(0, 10, SortSpec.unsorted()));
         assertEquals(1, byUser.getTotalElements());
+        // base compartilhada suja (>100 tx): nao assinar presenca em pagina 0
+        // global sem sort; verificar no resultado filtrado por usuario.
+        assertTrue(byUser.content().stream()
+                .anyMatch(d -> d.transactionId().equals(tx.transactionId())));
 
         PageResult<com.letraaletra.api.features.transaction.domain.TransactionDetails> all = repository.get(new TransactionsPage(0, 100, SortSpec.unsorted()));
         assertTrue(all.getTotalElements() >= 1);
-        assertTrue(all.content().stream()
-                .anyMatch(d -> d instanceof com.letraaletra.api.features.transaction.domain.TransactionDetails td
-                        && td.transactionId().equals(tx.transactionId())));
 
         PageResult<com.letraaletra.api.features.transaction.domain.TransactionDetails> far = repository.getByUserId(user.getUserId(),
                 new TransactionsPage(99999, 10, SortSpec.unsorted()));
