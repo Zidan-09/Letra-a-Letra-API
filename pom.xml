@@ -19,5 +19,6 @@
 	<modules>
 		<module>lal-core</module>
 		<module>api</module>
+		<module>api-quarkus</module>
 	</modules>
 </project>
