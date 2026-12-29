@@ -1,0 +1,110 @@
+{
+  "generatedAt": "2026-12-29T15:08:39.521Z",
+  "api": "http://localhost:8080",
+  "scenarios": [
+    {
+      "name": "game — handshake sem token",
+      "url": "ws://localhost:8080/ws/game",
+      "handshake": 200,
+      "frames": [],
+      "close": null,
+      "error": null
+    },
+    {
+      "name": "game — handshake token inválido",
+      "url": "ws://localhost:8080/ws/game?token=<token>",
+      "handshake": 200,
+      "frames": [],
+      "close": null,
+      "error": null
+    },
+    {
+      "name": "game — sessão válida + tipo desconhecido",
+      "url": "ws://localhost:8080/ws/game?token=<token>",
+      "handshake": 101,
+      "frames": [
+        {
+          "event": "ERROR",
+          "eventId": "<uuid>",
+          "message": "an unexpected internal server error occurred"
+        }
+      ],
+      "close": {
+        "code": 1000,
+        "reason": ""
+      },
+      "error": null
+    },
+    {
+      "name": "admin — handshake sem token",
+      "url": "ws://localhost:8080/ws/admin",
+      "handshake": 401,
+      "frames": [],
+      "close": null,
+      "error": null
+    },
+    {
+      "name": "admin — sessão válida + tipo desconhecido",
+      "url": "ws://localhost:8080/ws/admin?token=<token>",
+      "handshake": 101,
+      "frames": [
+        {
+          "application": {
+            "games": 0,
+            "users": 28,
+            "usersOnline": 0
+          },
+          "event": "METRICS",
+          "system": {
+            "cpu": {
+              "processUsage": 0.001948201699485231,
+              "systemUsage": 0.02098724864173951
+            },
+            "health": "UP",
+            "memory": {
+              "max": 1073741824,
+              "usage": 4.296875,
+              "used": 46137344
+            },
+            "storage": {
+              "free": 154663636992,
+              "total": 498838007808,
+              "usage": 68.99521797233838,
+              "used": 344174370816
+            },
+            "uptime": 1330
+          }
+        },
+        {
+          "application": {
+            "games": 0,
+            "users": 28,
+            "usersOnline": 0
+          },
+          "event": "METRICS",
+          "system": {
+            "cpu": {
+              "processUsage": 0.014597498070732372,
+              "systemUsage": 0.0888318367126758
+            },
+            "health": "UP",
+            "memory": {
+              "max": 1073741824,
+              "usage": 4.296875,
+              "used": 46137344
+            },
+            "storage": {
+              "free": 154663636992,
+              "total": 498838007808,
+              "usage": 68.99521797233838,
+              "used": 344174370816
+            },
+            "uptime": 1331
+          }
+        }
+      ],
+      "close": null,
+      "error": null
+    }
+  ]
+}

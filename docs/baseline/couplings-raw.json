@@ -1,0 +1,527 @@
+﻿[
+    {
+        "file":  "com/letraaletra/api/shared/application/port/AuditService.java",
+        "camada":  "application",
+        "tipos":  "@Nullable",
+        "imports":  "jakarta.annotation.Nullable",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/admin/application/output/GetAdminsOutput.java",
+        "camada":  "application",
+        "tipos":  "Page\u003cT\u003e",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/audit/application/output/GetAuditEventsOutput.java",
+        "camada":  "application",
+        "tipos":  "Page\u003cT\u003e",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/friend/application/output/GetFriendListOutput.java",
+        "camada":  "application",
+        "tipos":  "Page\u003cT\u003e",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/game/application/output/FindActiveGameByRoomNameOutput.java",
+        "camada":  "application",
+        "tipos":  "Page\u003cT\u003e",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/game/application/output/GetActiveGamesOutput.java",
+        "camada":  "application",
+        "tipos":  "Page\u003cT\u003e",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/game/application/output/GetGamesOutput.java",
+        "camada":  "application",
+        "tipos":  "Page\u003cT\u003e",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/game/application/output/GetPublicGamesOutput.java",
+        "camada":  "application",
+        "tipos":  "Page\u003cT\u003e",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/game/application/port/GameQueryService.java",
+        "camada":  "application",
+        "tipos":  "Page\u003cT\u003e",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/game/application/usecase/FindActiveGameByRoomNameUseCase.java",
+        "camada":  "application",
+        "tipos":  "Page\u003cT\u003e",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/game/application/usecase/GetActiveGamesUseCase.java",
+        "camada":  "application",
+        "tipos":  "Page\u003cT\u003e",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/game/application/usecase/GetPublicGamesUseCase.java",
+        "camada":  "application",
+        "tipos":  "Page\u003cT\u003e",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/items/application/output/ListItemsOutput.java",
+        "camada":  "application",
+        "tipos":  "Page\u003cT\u003e",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/levels/application/output/GetLevelsOutput.java",
+        "camada":  "application",
+        "tipos":  "Page\u003cT\u003e",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/offers/application/output/GetOffersOutput.java",
+        "camada":  "application",
+        "tipos":  "Page\u003cT\u003e",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/ticket/application/output/FindTicketsByUserUsernameOutput.java",
+        "camada":  "application",
+        "tipos":  "Page\u003cT\u003e",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/ticket/application/output/GetMyTicketsOutput.java",
+        "camada":  "application",
+        "tipos":  "Page\u003cT\u003e",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/ticket/application/output/GetTicketsOutput.java",
+        "camada":  "application",
+        "tipos":  "Page\u003cT\u003e",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/transaction/application/output/FindTransactionsByUserOutput.java",
+        "camada":  "application",
+        "tipos":  "Page\u003cT\u003e",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/transaction/application/output/FindTransactionsByUserUsernameOutput.java",
+        "camada":  "application",
+        "tipos":  "Page\u003cT\u003e",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/transaction/application/output/GetTransactionsOutput.java",
+        "camada":  "application",
+        "tipos":  "Page\u003cT\u003e",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/user/application/output/FindUserByUsernameOutput.java",
+        "camada":  "application",
+        "tipos":  "Page\u003cT\u003e",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/user/application/output/GetMyTransactionsOutput.java",
+        "camada":  "application",
+        "tipos":  "Page\u003cT\u003e",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/user/application/output/GetUsersOutput.java",
+        "camada":  "application",
+        "tipos":  "Page\u003cT\u003e",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/admin/application/usecase/GetAdminsUseCase.java",
+        "camada":  "application",
+        "tipos":  "Page\u003cT\u003e + Sort",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/friend/application/usecase/GetFriendListUseCase.java",
+        "camada":  "application",
+        "tipos":  "Page\u003cT\u003e + Sort",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  "getContent, isEmpty, map, stream"
+    },
+    {
+        "file":  "com/letraaletra/api/features/game/application/usecase/GetGamesUseCase.java",
+        "camada":  "application",
+        "tipos":  "Page\u003cT\u003e + Sort",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/items/application/usecase/ListItemsUseCase.java",
+        "camada":  "application",
+        "tipos":  "Page\u003cT\u003e + Sort",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/levels/application/usecase/GetLevelsUseCase.java",
+        "camada":  "application",
+        "tipos":  "Page\u003cT\u003e + Sort",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/offers/application/usecase/GetOffersUseCase.java",
+        "camada":  "application",
+        "tipos":  "Page\u003cT\u003e + Sort",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/transaction/application/usecase/FindTransactionByUserUseCase.java",
+        "camada":  "application",
+        "tipos":  "Page\u003cT\u003e + Sort",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/transaction/application/usecase/FindTransactionsByUserUsernameUseCase.java",
+        "camada":  "application",
+        "tipos":  "Page\u003cT\u003e + Sort",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/transaction/application/usecase/GetTransactionsUseCase.java",
+        "camada":  "application",
+        "tipos":  "Page\u003cT\u003e + Sort",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/user/application/usecase/FindUserByUsernameUseCase.java",
+        "camada":  "application",
+        "tipos":  "Page\u003cT\u003e + Sort",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  "getContent, map, stream"
+    },
+    {
+        "file":  "com/letraaletra/api/features/user/application/usecase/GetMyTransactionsUseCase.java",
+        "camada":  "application",
+        "tipos":  "Page\u003cT\u003e + Sort",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/user/application/usecase/GetUsersUseCase.java",
+        "camada":  "application",
+        "tipos":  "Page\u003cT\u003e + Sort",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  "getContent, map, stream"
+    },
+    {
+        "file":  "com/letraaletra/api/features/admin/application/input/GetAdminsInput.java",
+        "camada":  "application",
+        "tipos":  "Sort",
+        "imports":  "org.springframework.data.domain.Sort",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/friend/application/input/GetFriendListInput.java",
+        "camada":  "application",
+        "tipos":  "Sort",
+        "imports":  "org.springframework.data.domain.Sort",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/game/application/input/FindActiveGameByRoomNameInput.java",
+        "camada":  "application",
+        "tipos":  "Sort",
+        "imports":  "org.springframework.data.domain.Sort",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/game/application/input/GetActiveGamesInput.java",
+        "camada":  "application",
+        "tipos":  "Sort",
+        "imports":  "org.springframework.data.domain.Sort",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/game/application/input/GetGamesInput.java",
+        "camada":  "application",
+        "tipos":  "Sort",
+        "imports":  "org.springframework.data.domain.Sort",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/game/application/input/GetPublicGamesInput.java",
+        "camada":  "application",
+        "tipos":  "Sort",
+        "imports":  "org.springframework.data.domain.Sort",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/items/application/input/ListItemsInput.java",
+        "camada":  "application",
+        "tipos":  "Sort",
+        "imports":  "org.springframework.data.domain.Sort",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/levels/application/input/GetLevelsInput.java",
+        "camada":  "application",
+        "tipos":  "Sort",
+        "imports":  "org.springframework.data.domain.Sort",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/offers/application/input/GetOffersInput.java",
+        "camada":  "application",
+        "tipos":  "Sort",
+        "imports":  "org.springframework.data.domain.Sort",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/ticket/application/input/FindTicketsByUserUsernameInput.java",
+        "camada":  "application",
+        "tipos":  "Sort",
+        "imports":  "org.springframework.data.domain.Sort",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/ticket/application/input/GetMyTicketsInput.java",
+        "camada":  "application",
+        "tipos":  "Sort",
+        "imports":  "org.springframework.data.domain.Sort",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/ticket/application/input/GetTicketsInput.java",
+        "camada":  "application",
+        "tipos":  "Sort",
+        "imports":  "org.springframework.data.domain.Sort",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/transaction/application/input/FindTransactionsByUserInput.java",
+        "camada":  "application",
+        "tipos":  "Sort",
+        "imports":  "org.springframework.data.domain.Sort",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/transaction/application/input/FindTransactionsByUserUsernameInput.java",
+        "camada":  "application",
+        "tipos":  "Sort",
+        "imports":  "org.springframework.data.domain.Sort",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/transaction/application/input/GetTransactionsInput.java",
+        "camada":  "application",
+        "tipos":  "Sort",
+        "imports":  "org.springframework.data.domain.Sort",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/user/application/input/FindUserByUsernameInput.java",
+        "camada":  "application",
+        "tipos":  "Sort",
+        "imports":  "org.springframework.data.domain.Sort",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/user/application/input/GetMyTransactionsInput.java",
+        "camada":  "application",
+        "tipos":  "Sort",
+        "imports":  "org.springframework.data.domain.Sort",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/user/application/input/GetUsersInput.java",
+        "camada":  "application",
+        "tipos":  "Sort",
+        "imports":  "org.springframework.data.domain.Sort",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/admin/application/port/AdminSessionRepository.java",
+        "camada":  "application",
+        "tipos":  "WebSocketSession",
+        "imports":  "org.springframework.web.socket.WebSocketSession",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/admin/domain/repository/GetAdmins.java",
+        "camada":  "domain",
+        "tipos":  "Page\u003cT\u003e",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/audit/domain/repository/FindAuditEvents.java",
+        "camada":  "domain",
+        "tipos":  "Page\u003cT\u003e",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/friend/domain/repository/GetFriends.java",
+        "camada":  "domain",
+        "tipos":  "Page\u003cT\u003e",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/game/domain/repository/GetGames.java",
+        "camada":  "domain",
+        "tipos":  "Page\u003cT\u003e",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/items/domain/repository/ItemRepository.java",
+        "camada":  "domain",
+        "tipos":  "Page\u003cT\u003e",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/levels/domain/repository/GetLevels.java",
+        "camada":  "domain",
+        "tipos":  "Page\u003cT\u003e",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/offers/domain/repository/GetOffers.java",
+        "camada":  "domain",
+        "tipos":  "Page\u003cT\u003e",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/ticket/domain/repository/SearchTickets.java",
+        "camada":  "domain",
+        "tipos":  "Page\u003cT\u003e",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/transaction/domain/repository/GetTransactions.java",
+        "camada":  "domain",
+        "tipos":  "Page\u003cT\u003e",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/user/domain/repository/GetUsers.java",
+        "camada":  "domain",
+        "tipos":  "Page\u003cT\u003e",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/user/domain/repository/SearchUser.java",
+        "camada":  "domain",
+        "tipos":  "Page\u003cT\u003e",
+        "imports":  "org.springframework.data.domain.Page",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/admin/domain/AdminsPage.java",
+        "camada":  "domain",
+        "tipos":  "Sort",
+        "imports":  "org.springframework.data.domain.Sort",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/friend/domain/FriendsPage.java",
+        "camada":  "domain",
+        "tipos":  "Sort",
+        "imports":  "org.springframework.data.domain.Sort",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/game/domain/GamesPage.java",
+        "camada":  "domain",
+        "tipos":  "Sort",
+        "imports":  "org.springframework.data.domain.Sort",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/items/domain/catalog/ItemsPage.java",
+        "camada":  "domain",
+        "tipos":  "Sort",
+        "imports":  "org.springframework.data.domain.Sort",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/levels/domain/LevelsPage.java",
+        "camada":  "domain",
+        "tipos":  "Sort",
+        "imports":  "org.springframework.data.domain.Sort",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/offers/domain/OffersPage.java",
+        "camada":  "domain",
+        "tipos":  "Sort",
+        "imports":  "org.springframework.data.domain.Sort",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/ticket/domain/TicketsPage.java",
+        "camada":  "domain",
+        "tipos":  "Sort",
+        "imports":  "org.springframework.data.domain.Sort",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/transaction/domain/TransactionsPage.java",
+        "camada":  "domain",
+        "tipos":  "Sort",
+        "imports":  "org.springframework.data.domain.Sort",
+        "membros_chamados":  ""
+    },
+    {
+        "file":  "com/letraaletra/api/features/user/domain/UsersPage.java",
+        "camada":  "domain",
+        "tipos":  "Sort",
+        "imports":  "org.springframework.data.domain.Sort",
+        "membros_chamados":  ""
+    }
+]

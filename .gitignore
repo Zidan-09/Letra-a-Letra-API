@@ -5,7 +5,6 @@ target/
 !**/src/test/**/target/
 .env
 api-test.log
-docs/
 docker/postgres/
 
 ### STS ###
