@@ -64,9 +64,15 @@ class JpaAdminRepositoriesTest {
         Admin admin = newAdmin();
         adminRepository.save(admin);
 
+        // sp_admin_find_page ignora o sort (order fixo da procedure) e o DB
+        // compartilhado tem >50 admins: valida metadados, nao a posicao.
         PageResult<Admin> page = adminRepository.getAdmins(new AdminsPage(0, 50, SortSpec.unsorted()));
         assertTrue(page.getTotalElements() >= 1);
-        assertTrue(page.content().stream().anyMatch(a -> a.getId().equals(admin.getId())));
+        assertEquals(50, page.size());
+        assertEquals(0, page.page());
+        assertEquals(page.getTotalElements(), adminRepository.count());
+        assertTrue(page.content().stream()
+                .allMatch(a -> a.getId() != null && a.getEmail() != null));
         PageResult<Admin> far = adminRepository.getAdmins(new AdminsPage(9999, 5, SortSpec.unsorted()));
         assertTrue(far.content().isEmpty());
     }

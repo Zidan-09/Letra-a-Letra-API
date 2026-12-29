@@ -112,6 +112,19 @@
 		     /actuator/health). No esqueleto a resposta byte-identica da
 		     Fase 0 e servida por HealthResource proprio. -->
 
+		<!-- Fase 7 onda 1 (user): envio de e-mail (port do SpringEmailSender
+		     sobre quarkus-mailer; config quarkus.mailer.* por profile) e
+		     verificacao de token Google identica ao api/pom.xml. -->
+		<dependency>
+			<groupId>io.quarkus</groupId>
+			<artifactId>quarkus-mailer</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.google.api-client</groupId>
+			<artifactId>google-api-client</artifactId>
+			<version>2.3.0</version>
+		</dependency>
+
 		<!-- Testes -->
 		<dependency>
 			<groupId>io.quarkus</groupId>

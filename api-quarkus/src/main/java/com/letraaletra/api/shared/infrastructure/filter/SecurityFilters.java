@@ -123,6 +123,7 @@ public class SecurityFilters {
             context.vertx().runOnContext(event -> {
                 if (principal != null) {
                     JwtPrincipalIdentityAccessor.set(principal);
+                    JwtPrincipalIdentityAccessor.set(context, principal);
                 }
                 if (permitAll || principal != null) {
                     context.next();

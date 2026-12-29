@@ -53,7 +53,10 @@ class JpaOfferRepositoryTest {
         Offer offer = newOffer("PageOffer " + suffix(), false, 0);
         repository.save(offer);
 
-        PageResult<Offer> page = repository.get(new OffersPage(0, 50, SortSpec.unsorted()));
+        // DB compartilhado pode passar de 50 ofertas: ordena por createdAt DESC
+        // para a entidade recem-criada cair na primeira pagina.
+        PageResult<Offer> page = repository.get(new OffersPage(0, 50,
+                SortSpec.by(SortSpec.Order.desc("createdAt"))));
         assertTrue(page.getTotalElements() >= 1);
         assertTrue(page.content().stream().anyMatch(o -> o.getOfferId().equals(offer.getOfferId())));
 
