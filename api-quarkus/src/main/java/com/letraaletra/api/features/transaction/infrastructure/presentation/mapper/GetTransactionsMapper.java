@@ -1,0 +1,38 @@
+package com.letraaletra.api.features.transaction.infrastructure.presentation.mapper;
+
+import com.letraaletra.api.features.transaction.application.input.GetTransactionsInput;
+import com.letraaletra.api.features.transaction.application.output.GetTransactionsOutput;
+import com.letraaletra.api.features.transaction.domain.TransactionDetails;
+import com.letraaletra.api.features.transaction.infrastructure.presentation.dto.response.transaction.TransactionResponse;
+import com.letraaletra.api.shared.domain.AuthenticatedUser;
+import com.letraaletra.api.shared.infrastructure.presentation.PageQuery;
+import com.letraaletra.api.shared.infrastructure.presentation.dto.response.PageResponse;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
+
+public class GetTransactionsMapper {
+
+    public static GetTransactionsInput toInput(AuthenticatedUser principal, PageQuery.Sanitized pages) {
+        return new GetTransactionsInput(
+                principal,
+                pages.page(),
+                pages.size(),
+                pages.sort()
+        );
+    }
+
+    public static PageResponse<TransactionResponse> toResponse(GetTransactionsOutput output) {
+        PageResult<TransactionDetails> page = output.transactions();
+
+        return new PageResponse<>(
+                page.getContent().stream()
+                        .map(TransactionResponseMapper::toResponse)
+                        .toList(),
+                page.getNumber(),
+                page.getSize(),
+                page.getTotalElements(),
+                page.getTotalPages(),
+                page.isFirst(),
+                page.isLast()
+        );
+    }
+}

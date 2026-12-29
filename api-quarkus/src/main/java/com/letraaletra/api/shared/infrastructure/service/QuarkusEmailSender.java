@@ -25,12 +25,19 @@ public class QuarkusEmailSender implements EmailSenderService {
     @ConfigProperty(name = "quarkus.mailer.from")
     java.util.Optional<String> from;
 
+    // Espelho do SpringEmailSender (@Value spring.mail.username + setFrom):
+    // sem from explicito, o remetente e o username SMTP configurado.
+    @ConfigProperty(name = "quarkus.mailer.username")
+    java.util.Optional<String> username;
+
     @Override
     public void send(String recipient, String subject, String body) {
         try {
             Mail mail = Mail.withHtml(recipient, subject, body);
             if (from.isPresent() && !from.get().isBlank()) {
                 mail.setFrom(from.get());
+            } else if (username.isPresent() && !username.get().isBlank()) {
+                mail.setFrom(username.get());
             }
             reactiveMailer.send(mail).await().indefinitely();
         } catch (Exception e) {
