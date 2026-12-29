@@ -60,6 +60,24 @@
 			<artifactId>quarkus-hibernate-validator</artifactId>
 		</dependency>
 
+		<!-- Fase 4: persistencia (piloto feature user + audit).
+		     Decisao (B): SEM quarkus-spring-data-jpa - repositorios proprios
+		     sobre EntityManager/JDBC (Agroal). Narayana para REQUIRED/REQUIRES_NEW. -->
+		<dependency>
+			<groupId>io.quarkus</groupId>
+			<artifactId>quarkus-narayana-jta</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>io.quarkus</groupId>
+			<artifactId>quarkus-agroal</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.projectlombok</groupId>
+			<artifactId>lombok</artifactId>
+			<version>1.18.42</version>
+			<scope>provided</scope>
+		</dependency>
+
 		<!-- Health: quarkus-smallrye-health entra na Fase 4 (com root-path
 		     /actuator/health). No esqueleto a resposta byte-identica da
 		     Fase 0 e servida por HealthResource proprio. -->
