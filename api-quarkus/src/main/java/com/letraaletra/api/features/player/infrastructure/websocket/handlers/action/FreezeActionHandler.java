@@ -1,0 +1,29 @@
+package com.letraaletra.api.features.player.infrastructure.websocket.handlers.action;
+
+import com.letraaletra.api.features.player.application.input.PlayerActionInput;
+import com.letraaletra.api.features.player.application.output.PlayerActionOutput;
+import com.letraaletra.api.features.player.application.port.PlayerNotifier;
+import com.letraaletra.api.features.game.domain.board.power.action.FreezePlayerAction;
+import com.letraaletra.api.features.game.domain.board.power.action.GameAction;
+import com.letraaletra.api.features.player.infrastructure.presentation.dto.request.FreezeActionRequest;
+import com.letraaletra.api.shared.application.usecase.UseCase;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+
+import java.util.UUID;
+
+@ApplicationScoped
+public class FreezeActionHandler extends AbstractPlayerActionHandler<FreezeActionRequest> { @Override
+    protected GameAction createAction(FreezeActionRequest request) {
+        return new FreezePlayerAction(
+                request.actionId(),
+                UUID.fromString(request.targetId())
+        );
+    }
+
+    @Override
+    public Class<FreezeActionRequest> getType() {
+        return FreezeActionRequest.class;
+    }
+}
+

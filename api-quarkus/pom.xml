@@ -142,6 +142,11 @@
 			<groupId>io.quarkus</groupId>
 			<artifactId>quarkus-scheduler</artifactId>
 		</dependency>
+		<!-- Fase 7 onda 5 (game/WS): /ws/game com websockets-next (P18, Fase 6). -->
+		<dependency>
+			<groupId>io.quarkus</groupId>
+			<artifactId>quarkus-websockets-next</artifactId>
+		</dependency>
 
 		<!-- Testes -->
 		<dependency>
