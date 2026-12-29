@@ -1068,7 +1068,7 @@ A migração será considerada concluída somente quando **todos** forem verdade
 - [ ] Fase 3: esqueleto Quarkus (health, erros, logging, config, perfis)
 - [ ] Fase 4: matriz Spring Data preenchida; transações/locks/procs validados em Postgres real
 - [ ] Fase 5: segurança (JWT, CORS, rate limit, bootstrap) — fluxos E2E verdes
-- [ ] Fase 6: spike WS concluído; biblioteca decidida (P18)
+- [x] Fase 6: spike WS concluído; biblioteca decidida (P18) — `quarkus-websockets-next` (ver `docs/FASE-6-WEBSOCKETS-SPIKE.md`)
 - [ ] Fase 7: 5 ondas de features migradas; 87 endpoints + WS com paridade
 - [ ] Fase 8: schedulers (10 ms) e logging consolidados; shutdown limpo
 - [ ] Fase 9: regressão dual-run — diff semântico zero; efeitos no banco idênticos
@@ -1104,7 +1104,7 @@ A migração será considerada concluída somente quando **todos** forem verdade
 | **P15** | Estratégia de compartilhamento: **Opção B confirmada e executada na Fase 2** (2026-12-29) — módulo `lal-core` criado (735 fontes main domain/application + 118 testes; 2 testes de infra de `Get*StatusService` permanecem no app `api`), app Spring consome o core, reactor verde (696+434=1130 testes, uma execução cada). Adaptações mínimas: (a) `MeterChecker.find()` → `Double` (null = gauge ausente; só `value()` era usado); (b) remoção do `@NonNull` jspecify em `GameTurn.compareTo`. `slf4j-api` permanece no core apenas pelo `Level` de `AuditService` (facade presente nos dois stacks). Esqueleto Quarkus adiado para a Fase 3 (evita pom vazio sem runtime). | Fase 2 | **Confirmada B** |
 | **P16** | Limiares de aprovação de benchmark (§10.6 — 25%/10%/95% são **propostos**, não medidos) | Fase 10 | **Confirmação humana** |
 | **P17** | Disponibilidade de imagem JRE Alpine/musl para a versão Java alvo | Fase 11 | Verificação |
-| **P18** | Escolha final `quarkus-websockets-next` vs clássico | Fases 6/7 | **Decisão pós-spike** |
+| **P18** | Escolha final `quarkus-websockets-next` vs clássico | Fases 6/7 | **Decidido na Fase 6 (2026-12-29): `quarkus-websockets-next` 3.20.3** — spike cobriu 10/10 do checklist §6.7 sem mudança de protocolo (item 4 parcial: sem backpressure nativo na 3.20.3, mitigação no adapter; item 9 em escala reduzida 30s). Evidências em `docs/FASE-6-WEBSOCKETS-SPIKE.md`; clássico só como fallback se a onda 5 da Fase 7 revelar gap. |
 
 ---
 
