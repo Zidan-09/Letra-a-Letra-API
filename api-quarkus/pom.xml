@@ -60,6 +60,36 @@
 			<artifactId>quarkus-hibernate-validator</artifactId>
 		</dependency>
 
+		<!-- Fase 5: seguranca — HttpAuthenticationMechanism customizado (port
+		     do JwtAuthenticationFilter) sobre o vertx-http ja transitivo, jjwt
+		     identico ao de api/ e BCrypt sem Spring Security. -->
+		<dependency>
+			<groupId>io.quarkus</groupId>
+			<artifactId>quarkus-vertx-http</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-api</artifactId>
+			<version>0.12.6</version>
+		</dependency>
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-impl</artifactId>
+			<version>0.12.6</version>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-jackson</artifactId>
+			<version>0.12.6</version>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.security</groupId>
+			<artifactId>spring-security-crypto</artifactId>
+			<version>7.1.2</version>
+		</dependency>
+
 		<!-- Fase 4: persistencia (piloto feature user + audit).
 		     Decisao (B): SEM quarkus-spring-data-jpa - repositorios proprios
 		     sobre EntityManager/JDBC (Agroal). Narayana para REQUIRED/REQUIRES_NEW. -->
