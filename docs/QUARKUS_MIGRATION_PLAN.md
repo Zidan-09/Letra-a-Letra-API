@@ -1101,7 +1101,7 @@ A migração será considerada concluída somente quando **todos** forem verdade
 | **P12** | Native em Alpine: Mandrel musl — manter como opcional pós-benchmark | Fases 10–12 | **Decisão humana após números** |
 | **P13** | `JURISDICTION_SPECIFIC` só em `.env.dev`, sem referências — lixo ou feature oculta? | Limpeza | Investigação |
 | **P14** | Divergências `readme.md` vs realidade (CI, versões) | Docs | Atualização futura |
-| **P15** | Estratégia de compartilhamento: confirmar Opção B (ou fallback C) na Fase 2 | Fase 2 | Decisão na execução |
+| **P15** | Estratégia de compartilhamento: **Opção B confirmada e executada na Fase 2** (2026-12-29) — módulo `lal-core` criado (735 fontes main domain/application + 118 testes; 2 testes de infra de `Get*StatusService` permanecem no app `api`), app Spring consome o core, reactor verde (696+434=1130 testes, uma execução cada). Adaptações mínimas: (a) `MeterChecker.find()` → `Double` (null = gauge ausente; só `value()` era usado); (b) remoção do `@NonNull` jspecify em `GameTurn.compareTo`. `slf4j-api` permanece no core apenas pelo `Level` de `AuditService` (facade presente nos dois stacks). Esqueleto Quarkus adiado para a Fase 3 (evita pom vazio sem runtime). | Fase 2 | **Confirmada B** |
 | **P16** | Limiares de aprovação de benchmark (§10.6 — 25%/10%/95% são **propostos**, não medidos) | Fase 10 | **Confirmação humana** |
 | **P17** | Disponibilidade de imagem JRE Alpine/musl para a versão Java alvo | Fase 11 | Verificação |
 | **P18** | Escolha final `quarkus-websockets-next` vs clássico | Fases 6/7 | **Decisão pós-spike** |

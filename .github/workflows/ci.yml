@@ -29,7 +29,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: api-build
-          path: target/*.jar
+          path: api/target/*.jar
           retention-days: 1
           
   integration-tests:
@@ -65,13 +65,13 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: api-build
-          path: target
+          path: api/target
 
       - name: Start API
         env:
           SPRING_PROFILES_ACTIVE: test
         run: |
-          JAR=$(ls target/*.jar | head -n 1)
+          JAR=$(ls api/target/*.jar | head -n 1)
           nohup java -jar "$JAR" --spring.profiles.active=test > api.log 2>&1 &
           echo $! > api.pid
 
