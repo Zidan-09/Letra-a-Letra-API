@@ -8,8 +8,8 @@ import com.letraaletra.api.features.items.domain.repository.ItemLookup;
 import com.letraaletra.api.features.items.domain.repository.ItemRepository;
 import com.letraaletra.api.features.items.infrastructure.persistence.postgres.jpa.SpringDataItemRepository;
 import com.letraaletra.api.features.items.infrastructure.persistence.postgres.mapper.ItemJpaMapper;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
+import com.letraaletra.api.shared.infrastructure.presentation.SpringPaginationMapper;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
@@ -40,11 +40,11 @@ public class JpaItemRepository implements ItemRepository, ItemLookup {
     }
 
     @Override
-    public Page<Item> findAll(ItemFilter filter, ItemsPage page) {
-        Pageable pageable = PageRequest.of(page.page(), page.size(), page.sort());
+    public PageResult<Item> findAll(ItemFilter filter, ItemsPage page) {
+        Pageable pageable = SpringPaginationMapper.toPageable(page.page(), page.size(), page.sort());
 
-        return repository.search(filter.kind(), filter.category(), filter.available(), pageable)
-                .map(ItemJpaMapper::toDomain);
+        return SpringPaginationMapper.toPageResult(repository.search(filter.kind(), filter.category(), filter.available(), pageable)
+                .map(ItemJpaMapper::toDomain));
     }
 
     @Override

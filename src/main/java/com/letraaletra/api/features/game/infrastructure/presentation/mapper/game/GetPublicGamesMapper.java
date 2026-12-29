@@ -6,7 +6,8 @@ import com.letraaletra.api.features.game.infrastructure.presentation.dto.respons
 import com.letraaletra.api.features.game.application.output.GetPublicGamesOutput;
 import com.letraaletra.api.shared.infrastructure.presentation.Pageables;
 import com.letraaletra.api.shared.infrastructure.presentation.dto.response.PageResponse;
-import org.springframework.data.domain.Page;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
+import com.letraaletra.api.shared.infrastructure.presentation.SpringPaginationMapper;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
@@ -21,12 +22,12 @@ public class GetPublicGamesMapper {
         return new GetPublicGamesInput(
             pages.getPageNumber(),
             pages.getPageSize(),
-            pages.getSort()
+            SpringPaginationMapper.fromSpringSort(pages.getSort())
         );
     }
 
     public static PageResponse<GameResponse> toResponse(GetPublicGamesOutput output) {
-        Page<Game> page = output.games();
+        PageResult<Game> page = output.games();
 
         return new PageResponse<>(
                 page.getContent()

@@ -17,9 +17,11 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Sort;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
+import com.letraaletra.api.shared.domain.pagination.SortDirection;
+import com.letraaletra.api.shared.domain.pagination.SortSpec;
 
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -55,7 +57,7 @@ class GetTicketsUseCaseTest {
         AuthenticatedUser admin = new AuthenticatedUser(UUID.randomUUID(), "Admin", true, false);
         UUID targetUserId = UUID.randomUUID();
         when(ticketRepository.findTickets(any(), any()))
-                .thenReturn(Page.empty());
+                .thenReturn(PageResult.of(List.of(), 0, 0, 20));
 
         useCase.execute(new GetTicketsInput(
                 admin,
@@ -64,7 +66,7 @@ class GetTicketsUseCaseTest {
                 targetUserId,
                 0,
                 200,
-                Sort.unsorted()
+                SortSpec.unsorted()
         ));
 
         verify(adminChecker).check(admin, PermissionKey.TICKET, PermissionAction.VIEW);
@@ -84,7 +86,7 @@ class GetTicketsUseCaseTest {
                 .check(user, PermissionKey.TICKET, PermissionAction.VIEW);
 
         assertThrows(PermissionDeniedException.class, () -> useCase.execute(
-                new GetTicketsInput(user, null, null, null, 0, 20, Sort.unsorted())
+                new GetTicketsInput(user, null, null, null, 0, 20, SortSpec.unsorted())
         ));
 
         verifyNoInteractions(ticketRepository);

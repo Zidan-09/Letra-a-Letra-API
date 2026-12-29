@@ -6,7 +6,8 @@ import com.letraaletra.api.features.friend.domain.Friend;
 import com.letraaletra.api.features.friend.infrastructure.presentation.dto.response.friend.FriendResponse;
 import com.letraaletra.api.shared.infrastructure.presentation.Pageables;
 import com.letraaletra.api.shared.infrastructure.presentation.dto.response.PageResponse;
-import org.springframework.data.domain.Page;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
+import com.letraaletra.api.shared.infrastructure.presentation.SpringPaginationMapper;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
@@ -24,12 +25,12 @@ public class GetFriendListMapper {
                 userId,
                 pages.getPageNumber(),
                 pages.getPageSize(),
-                pages.getSort()
+                SpringPaginationMapper.fromSpringSort(pages.getSort())
         );
     }
 
     public static PageResponse<FriendResponse> toResponse(GetFriendListOutput output, UUID viewerId) {
-        Page<Friend> page = output.friends();
+        PageResult<Friend> page = output.friends();
 
         return new PageResponse<>(
                 page.getContent().stream()

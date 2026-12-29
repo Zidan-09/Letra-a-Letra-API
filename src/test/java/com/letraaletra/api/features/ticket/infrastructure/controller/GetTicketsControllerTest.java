@@ -10,6 +10,9 @@ import com.letraaletra.api.shared.application.usecase.UseCase;
 import com.letraaletra.api.shared.domain.AuthenticatedUser;
 import com.letraaletra.api.shared.infrastructure.presentation.dto.response.PageResponse;
 import com.letraaletra.api.shared.infrastructure.presentation.dto.response.SuccessResponse;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
+import com.letraaletra.api.shared.domain.pagination.SortSpec;
+import com.letraaletra.api.shared.infrastructure.presentation.SpringPaginationMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -20,6 +23,7 @@ import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 
 import java.util.List;
@@ -52,7 +56,7 @@ class GetTicketsControllerTest {
     @DisplayName("Should forward status filter and pagination to the use case")
     void shouldForwardFiltersAndPagination() {
         Pageable pageable = PageRequest.of(0, 20);
-        GetTicketsInput input = new GetTicketsInput(adminPrincipal, TicketStatus.PENDING, null, null, 0, 20, pageable.getSort());
+        GetTicketsInput input = new GetTicketsInput(adminPrincipal, TicketStatus.PENDING, null, null, 0, 20, SpringPaginationMapper.fromSpringSort(pageable.getSort()));
         PageResponse<TicketResponse> dto = new PageResponse<>(List.of(), 0, 20, 0, 0, true, true);
         ResponseEntity<SuccessResponse<PageResponse<TicketResponse>>> expected = ApiResponseHandler.success(dto);
 
@@ -61,7 +65,7 @@ class GetTicketsControllerTest {
 
             mapperMock.when(() -> GetTicketsMapper.toInput(adminPrincipal, TicketStatus.PENDING, null, null, pageable))
                     .thenReturn(input);
-            when(useCase.execute(input)).thenReturn(new GetTicketsOutput(org.springframework.data.domain.Page.empty()));
+            when(useCase.execute(input)).thenReturn(new GetTicketsOutput(PageResult.of(List.of(), 0, 0, 20)));
             mapperMock.when(() -> GetTicketsMapper.toResponse(org.mockito.ArgumentMatchers.any(GetTicketsOutput.class)))
                     .thenReturn(dto);
             apiResponseMock.when(() -> ApiResponseHandler.success(dto)).thenReturn(expected);
@@ -79,7 +83,7 @@ class GetTicketsControllerTest {
     void shouldPropagateExceptions() {
         try (MockedStatic<GetTicketsMapper> mapperMock = mockStatic(GetTicketsMapper.class)) {
             Pageable pageable = PageRequest.of(0, 20);
-            GetTicketsInput input = new GetTicketsInput(adminPrincipal, null, null, null, 0, 20, pageable.getSort());
+            GetTicketsInput input = new GetTicketsInput(adminPrincipal, null, null, null, 0, 20, SpringPaginationMapper.fromSpringSort(pageable.getSort()));
             mapperMock.when(() -> GetTicketsMapper.toInput(adminPrincipal, null, null, null, pageable))
                     .thenReturn(input);
             when(useCase.execute(input)).thenThrow(new IllegalStateException("denied"));

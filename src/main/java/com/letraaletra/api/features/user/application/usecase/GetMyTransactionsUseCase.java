@@ -6,7 +6,7 @@ import com.letraaletra.api.features.transaction.domain.repository.TransactionRep
 import com.letraaletra.api.features.user.application.input.GetMyTransactionsInput;
 import com.letraaletra.api.features.user.application.output.GetMyTransactionsOutput;
 import com.letraaletra.api.shared.application.usecase.UseCase;
-import org.springframework.data.domain.Page;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
 
 public class GetMyTransactionsUseCase implements UseCase<GetMyTransactionsInput, GetMyTransactionsOutput> {
     private final TransactionRepository transactionRepository;
@@ -19,7 +19,7 @@ public class GetMyTransactionsUseCase implements UseCase<GetMyTransactionsInput,
 
     @Override
     public GetMyTransactionsOutput execute(GetMyTransactionsInput input) {
-        Page<TransactionDetails> transactions = transactionRepository.getByUserId(input.id(), new TransactionsPage(
+        PageResult<TransactionDetails> transactions = transactionRepository.getByUserId(input.id(), new TransactionsPage(
                 input.page(),
                 input.size(),
                 input.sort()

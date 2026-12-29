@@ -8,7 +8,7 @@ import com.letraaletra.api.features.game.application.port.GameQueryService;
 import com.letraaletra.api.features.game.domain.Game;
 import com.letraaletra.api.shared.application.port.AdminChecker;
 import com.letraaletra.api.shared.application.usecase.UseCase;
-import org.springframework.data.domain.Page;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
 
 public class GetActiveGamesUseCase implements UseCase<GetActiveGamesInput, GetActiveGamesOutput> {
     private final GameQueryService gameQueryService;
@@ -26,7 +26,7 @@ public class GetActiveGamesUseCase implements UseCase<GetActiveGamesInput, GetAc
     public GetActiveGamesOutput execute(GetActiveGamesInput input) {
         adminChecker.check(input.principal(), PermissionKey.GAME, PermissionAction.VIEW);
 
-        Page<Game> games = gameQueryService
+        PageResult<Game> games = gameQueryService
                 .getAllActiveGames(input);
 
         return new GetActiveGamesOutput(games);

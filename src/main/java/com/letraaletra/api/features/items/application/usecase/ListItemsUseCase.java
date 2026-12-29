@@ -10,7 +10,7 @@ import com.letraaletra.api.shared.application.port.AdminChecker;
 import com.letraaletra.api.shared.application.usecase.UseCase;
 import com.letraaletra.api.shared.domain.security.PermissionAction;
 import com.letraaletra.api.shared.domain.security.PermissionKey;
-import org.springframework.data.domain.Page;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
 
 public class ListItemsUseCase implements UseCase<ListItemsInput, ListItemsOutput> {
     private final ItemRepository itemRepository;
@@ -28,7 +28,7 @@ public class ListItemsUseCase implements UseCase<ListItemsInput, ListItemsOutput
     public ListItemsOutput execute(ListItemsInput input) {
         adminChecker.check(input.principal(), PermissionKey.ITEMS, PermissionAction.VIEW);
 
-        Page<Item> items = itemRepository.findAll(
+        PageResult<Item> items = itemRepository.findAll(
                 new ItemFilter(
                         input.kind(),
                         input.category(),

@@ -9,7 +9,7 @@ import com.letraaletra.api.features.user.application.port.UserEquippedItemsProvi
 import com.letraaletra.api.features.user.domain.User;
 import com.letraaletra.api.features.user.domain.repository.UserRepository;
 import com.letraaletra.api.shared.application.usecase.UseCase;
-import org.springframework.data.domain.Page;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
 
 import java.util.List;
 import java.util.Map;
@@ -34,7 +34,7 @@ public class GetFriendListUseCase implements UseCase<GetFriendListInput, GetFrie
 
     @Override
     public GetFriendListOutput execute(GetFriendListInput input) {
-        Page<Friend> friendList = friendRepository.getFriends(
+        PageResult<Friend> friendList = friendRepository.getFriends(
                 input.userId(),
                 new FriendsPage(input.page(), input.size(), input.sort())
         );

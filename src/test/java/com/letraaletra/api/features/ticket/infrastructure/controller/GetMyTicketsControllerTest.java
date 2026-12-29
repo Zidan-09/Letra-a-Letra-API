@@ -9,6 +9,9 @@ import com.letraaletra.api.shared.application.usecase.UseCase;
 import com.letraaletra.api.shared.domain.AuthenticatedUser;
 import com.letraaletra.api.shared.infrastructure.presentation.dto.response.PageResponse;
 import com.letraaletra.api.shared.infrastructure.presentation.dto.response.SuccessResponse;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
+import com.letraaletra.api.shared.domain.pagination.SortSpec;
+import com.letraaletra.api.shared.infrastructure.presentation.SpringPaginationMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -19,6 +22,7 @@ import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 
 import java.util.List;
@@ -51,7 +55,7 @@ class GetMyTicketsControllerTest {
     @DisplayName("Should resolve the user from the principal and return the paged response")
     void shouldReturnPagedOwnTickets() {
         Pageable pageable = PageRequest.of(0, 20);
-        GetMyTicketsInput input = new GetMyTicketsInput(principal.auth(), 0, 20, pageable.getSort());
+        GetMyTicketsInput input = new GetMyTicketsInput(principal.auth(), 0, 20, SpringPaginationMapper.fromSpringSort(pageable.getSort()));
         PageResponse<TicketResponse> dto = new PageResponse<>(List.of(), 0, 20, 0, 0, true, true);
         ResponseEntity<SuccessResponse<PageResponse<TicketResponse>>> expected = ApiResponseHandler.success(dto);
 
@@ -59,7 +63,7 @@ class GetMyTicketsControllerTest {
              MockedStatic<ApiResponseHandler> apiResponseMock = mockStatic(ApiResponseHandler.class)) {
 
             mapperMock.when(() -> GetMyTicketsMapper.toInput(principal, pageable)).thenReturn(input);
-            when(useCase.execute(input)).thenReturn(new GetMyTicketsOutput(org.springframework.data.domain.Page.empty()));
+            when(useCase.execute(input)).thenReturn(new GetMyTicketsOutput(PageResult.of(List.of(), 0, 0, 20)));
             mapperMock.when(() -> GetMyTicketsMapper.toResponse(org.mockito.ArgumentMatchers.any(GetMyTicketsOutput.class)))
                     .thenReturn(dto);
             apiResponseMock.when(() -> ApiResponseHandler.success(dto)).thenReturn(expected);
@@ -75,14 +79,14 @@ class GetMyTicketsControllerTest {
     @Test
     @DisplayName("Should map ASC direction to ascending ordering")
     void shouldMapAscDirection() {
-        Pageable pageable = PageRequest.of(1, 5, org.springframework.data.domain.Sort.by("createdAt").ascending());
-        GetMyTicketsInput input = new GetMyTicketsInput(principal.auth(), 1, 5, pageable.getSort());
+        Pageable pageable = PageRequest.of(1, 5, Sort.by("createdAt").ascending());
+        GetMyTicketsInput input = new GetMyTicketsInput(principal.auth(), 1, 5, SpringPaginationMapper.fromSpringSort(pageable.getSort()));
 
         try (MockedStatic<GetMyTicketsMapper> mapperMock = mockStatic(GetMyTicketsMapper.class);
              MockedStatic<ApiResponseHandler> ignored = mockStatic(ApiResponseHandler.class)) {
 
             mapperMock.when(() -> GetMyTicketsMapper.toInput(principal, pageable)).thenReturn(input);
-            when(useCase.execute(input)).thenReturn(new GetMyTicketsOutput(org.springframework.data.domain.Page.empty()));
+            when(useCase.execute(input)).thenReturn(new GetMyTicketsOutput(PageResult.of(List.of(), 0, 0, 20)));
             mapperMock.when(() -> GetMyTicketsMapper.toResponse(org.mockito.ArgumentMatchers.any(GetMyTicketsOutput.class)))
                     .thenReturn(new PageResponse<>(List.of(), 1, 5, 0, 0, false, true));
 
@@ -97,7 +101,7 @@ class GetMyTicketsControllerTest {
     void shouldPropagateExceptions() {
         try (MockedStatic<GetMyTicketsMapper> mapperMock = mockStatic(GetMyTicketsMapper.class)) {
             Pageable pageable = PageRequest.of(0, 20);
-            GetMyTicketsInput input = new GetMyTicketsInput(principal.auth(), 0, 20, pageable.getSort());
+            GetMyTicketsInput input = new GetMyTicketsInput(principal.auth(), 0, 20, SpringPaginationMapper.fromSpringSort(pageable.getSort()));
             mapperMock.when(() -> GetMyTicketsMapper.toInput(principal, pageable)).thenReturn(input);
             when(useCase.execute(input)).thenThrow(new IllegalArgumentException("boom"));
 

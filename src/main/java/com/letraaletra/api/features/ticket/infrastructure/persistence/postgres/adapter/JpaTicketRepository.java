@@ -8,9 +8,11 @@ import com.letraaletra.api.features.ticket.domain.repository.TicketRepository;
 import com.letraaletra.api.features.ticket.infrastructure.persistence.postgres.jpa.SpringDataTicketRepository;
 import com.letraaletra.api.features.ticket.infrastructure.persistence.postgres.mapper.TicketMapper;
 import com.letraaletra.api.features.ticket.infrastructure.persistence.postgres.projection.TicketProjection;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
+import com.letraaletra.api.shared.domain.pagination.SortSpec;
+import com.letraaletra.api.shared.infrastructure.presentation.SpringPaginationMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
@@ -45,15 +47,15 @@ public class JpaTicketRepository implements TicketRepository {
     }
 
     @Override
-    public Page<TicketDetails> findUserTickets(UUID userId, TicketsPage page) {
+    public PageResult<TicketDetails> findUserTickets(UUID userId, TicketsPage page) {
         Pageable pageable = toPageable(page);
 
-        return repository.findByUserId(userId, pageable)
-                .map(TicketMapper::toDetails);
+        return SpringPaginationMapper.toPageResult(repository.findByUserId(userId, pageable)
+                .map(TicketMapper::toDetails));
     }
 
     @Override
-    public Page<TicketDetails> findTickets(TicketFilter filter, TicketsPage page) {
+    public PageResult<TicketDetails> findTickets(TicketFilter filter, TicketsPage page) {
         Pageable pageable = toPageable(page);
 
         UUID userId = filter.userId();
@@ -62,15 +64,15 @@ public class JpaTicketRepository implements TicketRepository {
 
         Page<TicketProjection> projections = resolveProjections(userId, category, status, pageable);
 
-        return projections.map(TicketMapper::toDetails);
+        return SpringPaginationMapper.toPageResult(projections.map(TicketMapper::toDetails));
     }
 
     @Override
-    public Page<TicketDetails> findByUsername(String username, TicketsPage page) {
+    public PageResult<TicketDetails> findByUsername(String username, TicketsPage page) {
         Pageable pageable = toPageable(page);
 
-        return repository.findByUsername(username, pageable)
-                .map(TicketMapper::toDetails);
+        return SpringPaginationMapper.toPageResult(repository.findByUsername(username, pageable)
+                .map(TicketMapper::toDetails));
     }
 
     private Page<TicketProjection> resolveProjections(
@@ -105,7 +107,7 @@ public class JpaTicketRepository implements TicketRepository {
     }
 
     private Pageable toPageable(TicketsPage page) {
-        Sort sort = page.sort() != null ? page.sort() : Sort.by(Sort.Direction.ASC, CREATED_AT_FIELD);
-        return org.springframework.data.domain.PageRequest.of(page.page(), page.size(), sort);
+        SortSpec sort = page.sort() != null ? page.sort() : SortSpec.by(CREATED_AT_FIELD);
+        return SpringPaginationMapper.toPageable(page.page(), page.size(), sort);
     }
 }

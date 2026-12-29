@@ -8,8 +8,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Sort;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
+import com.letraaletra.api.shared.domain.pagination.SortDirection;
+import com.letraaletra.api.shared.domain.pagination.SortSpec;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 
@@ -46,7 +47,7 @@ class JpaOfferRepositoryFindPageTest {
                 eq(20), eq(0), eq("created_at"), eq("ASC")))
                 .thenReturn(List.of());
 
-        Page<?> page = adapter().get(new OffersPage(0, 20, Sort.unsorted()));
+        PageResult<?> page = adapter().get(new OffersPage(0, 20, SortSpec.unsorted()));
 
         assertEquals(0, page.getTotalElements());
         verify(jdbcTemplate).query(
@@ -64,7 +65,7 @@ class JpaOfferRepositoryFindPageTest {
                 eq(10), eq(10), eq("price"), eq("DESC")))
                 .thenReturn(List.of());
 
-        adapter().get(new OffersPage(1, 10, Sort.by(Sort.Order.desc("price"))));
+        adapter().get(new OffersPage(1, 10, SortSpec.by(SortSpec.Order.desc("price"))));
 
         verify(jdbcTemplate).query(
                 eq("SELECT * FROM sp_offer_find_page(?, ?, ?, ?)"),
@@ -81,7 +82,7 @@ class JpaOfferRepositoryFindPageTest {
                 eq(10), eq(0), eq("created_at"), eq("ASC")))
                 .thenReturn(List.of());
 
-        adapter().get(new OffersPage(0, 10, Sort.by("createdAt")));
+        adapter().get(new OffersPage(0, 10, SortSpec.by("createdAt")));
 
         verify(jdbcTemplate).query(
                 eq("SELECT * FROM sp_offer_find_page(?, ?, ?, ?)"),

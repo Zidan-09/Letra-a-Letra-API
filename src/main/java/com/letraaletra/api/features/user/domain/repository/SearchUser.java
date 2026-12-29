@@ -2,8 +2,8 @@ package com.letraaletra.api.features.user.domain.repository;
 
 import com.letraaletra.api.features.user.domain.User;
 import com.letraaletra.api.features.user.domain.UsersPage;
-import org.springframework.data.domain.Page;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
 
 public interface SearchUser {
-    Page<User> search(String search, UsersPage page);
+    PageResult<User> search(String search, UsersPage page);
 }

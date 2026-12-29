@@ -7,7 +7,7 @@ import com.letraaletra.api.features.user.domain.User;
 import com.letraaletra.api.features.user.domain.UsersPage;
 import com.letraaletra.api.features.user.domain.repository.UserRepository;
 import com.letraaletra.api.shared.application.usecase.UseCase;
-import org.springframework.data.domain.Page;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
 
 public class FindUserByUsernameUseCase implements UseCase<FindUserByUsernameInput, FindUserByUsernameOutput> {
     private final UserRepository userRepository;
@@ -23,7 +23,7 @@ public class FindUserByUsernameUseCase implements UseCase<FindUserByUsernameInpu
 
     @Override
     public FindUserByUsernameOutput execute(FindUserByUsernameInput input) {
-        Page<User> users = userRepository.search(
+        PageResult<User> users = userRepository.search(
                 input.username(),
                 new UsersPage(input.page(), input.size(), input.sort())
         );

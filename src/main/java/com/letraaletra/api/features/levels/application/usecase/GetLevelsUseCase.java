@@ -6,7 +6,7 @@ import com.letraaletra.api.features.levels.domain.Level;
 import com.letraaletra.api.features.levels.domain.LevelsPage;
 import com.letraaletra.api.features.levels.domain.repository.LevelRepository;
 import com.letraaletra.api.shared.application.usecase.UseCase;
-import org.springframework.data.domain.Page;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
 
 public class GetLevelsUseCase implements UseCase<GetLevelsInput, GetLevelsOutput> {
     private final LevelRepository levelRepository;
@@ -19,7 +19,7 @@ public class GetLevelsUseCase implements UseCase<GetLevelsInput, GetLevelsOutput
 
     @Override
     public GetLevelsOutput execute(GetLevelsInput input) {
-        Page<Level> levels = levelRepository.get(
+        PageResult<Level> levels = levelRepository.get(
                 new LevelsPage(
                         input.page(),
                         input.size(),

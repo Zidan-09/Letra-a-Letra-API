@@ -17,9 +17,8 @@ import com.letraaletra.api.features.user.infrastructure.persistence.postgres.map
 import com.letraaletra.api.infrastructure.persistence.ProcedureExceptionTranslator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
+import com.letraaletra.api.shared.infrastructure.presentation.SpringPaginationMapper;
 import org.springframework.data.domain.Pageable;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -352,13 +351,13 @@ public class JpaUserRepository implements UserRepository {
     }
 
     @Override
-    public Page<User> get(UsersPage page) {
-        Page<User> result = getInternal(page);
+    public PageResult<User> get(UsersPage page) {
+        PageResult<User> result = getInternal(page);
         attachEffects(result.getContent());
         return result;
     }
 
-    private Page<User> getInternal(UsersPage page) {
+    private PageResult<User> getInternal(UsersPage page) {
         if (jdbcTemplate == null) {
             return legacyGet(page);
         }
@@ -375,30 +374,28 @@ public class JpaUserRepository implements UserRepository {
                     limit, offset
             );
             if (rows.isEmpty()) {
-                Pageable pageable = PageRequest.of(page.page(), page.size(), page.sort());
-                return new PageImpl<>(List.of(), pageable, 0);
+                return new PageResult<>(List.of(), 0, page.page(), page.size(), page.sort());
             }
             long total = rows.getFirst().total();
             List<User> content = rows.stream().map(UserPageRow::user).toList();
-            Pageable pageable = PageRequest.of(page.page(), page.size(), page.sort());
-            return new PageImpl<>(content, pageable, total);
+            return new PageResult<>(content, total, page.page(), page.size(), page.sort());
         } catch (DataAccessException ex) {
             if (isProcedureMissing(ex)) return legacyGet(page);
             throw ProcedureExceptionTranslator.translate(ex);
         }
     }
 
-    private Page<User> legacyGet(UsersPage page) {
-        Pageable pageable = PageRequest.of(page.page(), page.size(), page.sort());
+    private PageResult<User> legacyGet(UsersPage page) {
+        Pageable pageable = SpringPaginationMapper.toPageable(page.page(), page.size(), page.sort());
         var users = repository.findDetails(pageable);
-        return users.map(UserJpaMapper::toDomain);
+        return SpringPaginationMapper.toPageResult(users.map(UserJpaMapper::toDomain));
     }
 
     @Override
-    public Page<User> search(String search, UsersPage page) {
-        Pageable pageable = PageRequest.of(page.page(), page.size(), page.sort());
+    public PageResult<User> search(String search, UsersPage page) {
+        Pageable pageable = SpringPaginationMapper.toPageable(page.page(), page.size(), page.sort());
         var users = repository.search(search, pageable);
-        Page<User> result = users.map(UserJpaMapper::toDomain);
+        PageResult<User> result = SpringPaginationMapper.toPageResult(users.map(UserJpaMapper::toDomain));
         attachEffects(result.getContent());
         return result;
     }

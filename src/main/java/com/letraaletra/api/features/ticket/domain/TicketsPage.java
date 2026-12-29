@@ -1,10 +1,10 @@
 package com.letraaletra.api.features.ticket.domain;
 
-import org.springframework.data.domain.Sort;
+import com.letraaletra.api.shared.domain.pagination.SortSpec;
 
 public record TicketsPage(
         int page,
         int size,
-        Sort sort
+        SortSpec sort
 ) {
 }

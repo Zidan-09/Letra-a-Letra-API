@@ -1,9 +1,9 @@
 package com.letraaletra.api.features.admin.application.output;
 
 import com.letraaletra.api.features.admin.domain.Admin;
-import org.springframework.data.domain.Page;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
 
 public record GetAdminsOutput(
-        Page<Admin> admins
+        PageResult<Admin> admins
 ) {
 }

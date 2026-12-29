@@ -17,10 +17,10 @@ import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
+import com.letraaletra.api.shared.domain.pagination.SortDirection;
+import com.letraaletra.api.shared.domain.pagination.SortSpec;
 
 import java.util.List;
 import java.util.UUID;
@@ -56,14 +56,14 @@ class GetFriendListUseCaseTest {
     @BeforeEach
     void setup() {
         userId = UUID.randomUUID();
-        input = new GetFriendListInput(userId, 1, 10, Sort.by("requestDate"));
+        input = new GetFriendListInput(userId, 1, 10, SortSpec.by("requestDate"));
         org.mockito.Mockito.lenient().when(equippedItemsProvider.equippedFor(any())).thenReturn(java.util.Map.of());
     }
 
     @Test
     @DisplayName("should get friends page correctly")
     void getFriends() {
-        Page<Friend> page = new PageImpl<>(List.of());
+        PageResult<Friend> page = PageResult.of(List.of(), 0, 0, 20);
         when(repository.getFriends(eq(userId), any(FriendsPage.class)))
                 .thenReturn(page);
 
@@ -82,12 +82,12 @@ class GetFriendListUseCaseTest {
     void getFriends_ShouldPassThroughPageable() {        GetFriendListInput pagedInput = new GetFriendListInput(
                 userId,
                 0,
-                PageRequest.of(0, 20, Sort.by("requestDate")).getPageSize(),
-                Sort.by("requestDate")
+                20,
+                SortSpec.by("requestDate")
         );
 
         when(repository.getFriends(eq(userId), any(FriendsPage.class)))
-                .thenReturn(new PageImpl<>(List.of()));
+                .thenReturn(PageResult.of(List.of(), 0, 0, 20));
 
         GetFriendListOutput output = useCase.execute(pagedInput);
 
@@ -102,7 +102,7 @@ class GetFriendListUseCaseTest {
     void getFriends_ShouldEnrichWithUsers() {
         UUID friendId = UUID.randomUUID();
         Friend friendship = Friend.restore(userId, friendId, FriendStatus.ACCEPT, java.time.LocalDateTime.now());
-        Page<Friend> page = new PageImpl<>(List.of(friendship));
+        PageResult<Friend> page = new PageResult<>(List.of(friendship), 1, 0, 1, SortSpec.unsorted());
         when(repository.getFriends(eq(userId), any(FriendsPage.class)))
                 .thenReturn(page);
 
@@ -122,7 +122,7 @@ class GetFriendListUseCaseTest {
     @DisplayName("should not query users when the page is empty")
     void getFriends_ShouldSkipUserLookupWhenEmpty() {
         when(repository.getFriends(eq(userId), any(FriendsPage.class)))
-                .thenReturn(new PageImpl<>(List.of()));
+                .thenReturn(PageResult.of(List.of(), 0, 0, 20));
 
         GetFriendListOutput output = useCase.execute(input);
 

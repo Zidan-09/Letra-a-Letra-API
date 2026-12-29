@@ -6,7 +6,7 @@ import com.letraaletra.api.features.offers.domain.Offer;
 import com.letraaletra.api.features.offers.domain.OffersPage;
 import com.letraaletra.api.features.offers.domain.repository.OfferRepository;
 import com.letraaletra.api.shared.application.usecase.UseCase;
-import org.springframework.data.domain.Page;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
 
 public class GetOffersUseCase implements UseCase<GetOffersInput, GetOffersOutput> {
     private final OfferRepository offerRepository;
@@ -19,7 +19,7 @@ public class GetOffersUseCase implements UseCase<GetOffersInput, GetOffersOutput
 
     @Override
     public GetOffersOutput execute(GetOffersInput input) {
-        Page<Offer> offers = offerRepository.get(
+        PageResult<Offer> offers = offerRepository.get(
                 new OffersPage(
                         input.page(),
                         input.size(),

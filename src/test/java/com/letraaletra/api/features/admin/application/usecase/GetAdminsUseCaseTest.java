@@ -20,8 +20,9 @@ import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Sort;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
+import com.letraaletra.api.shared.domain.pagination.SortDirection;
+import com.letraaletra.api.shared.domain.pagination.SortSpec;
 
 import java.util.UUID;
 
@@ -61,10 +62,10 @@ class GetAdminsUseCaseTest {
             AuthenticatedUser principal = new AuthenticatedUser(UUID.randomUUID(), "Admin", true, false);
             int page = 0;
             int size = 10;
-            Sort sort = Sort.by(Sort.Direction.ASC, "name");
+            SortSpec sort = SortSpec.by(SortDirection.ASC, "name");
 
             GetAdminsInput input = new GetAdminsInput(principal, page, size, sort);
-            Page<Admin> expectedPage = mock(Page.class);
+            PageResult<Admin> expectedPage = mock(PageResult.class);
 
             given(adminRepository.getAdmins(any(AdminsPage.class))).willReturn(expectedPage);
 
@@ -92,10 +93,10 @@ class GetAdminsUseCaseTest {
             AuthenticatedUser principal = new AuthenticatedUser(UUID.randomUUID(), "Super Admin", true, true);
             int page = 2;
             int size = 50;
-            Sort sort = Sort.unsorted();
+            SortSpec sort = SortSpec.unsorted();
 
             GetAdminsInput input = new GetAdminsInput(principal, page, size, sort);
-            Page<Admin> expectedPage = mock(Page.class);
+            PageResult<Admin> expectedPage = mock(PageResult.class);
 
             given(adminRepository.getAdmins(any(AdminsPage.class))).willReturn(expectedPage);
 
@@ -119,7 +120,7 @@ class GetAdminsUseCaseTest {
         @DisplayName("Should throw PermissionDeniedException when adminChecker fails permission check")
         void execute_WhenAdminCheckerFails_ShouldThrowPermissionDeniedException() {
             AuthenticatedUser principal = new AuthenticatedUser(UUID.randomUUID(), "Unauthorized User", false, false);
-            GetAdminsInput input = new GetAdminsInput(principal, 0, 10, Sort.unsorted());
+            GetAdminsInput input = new GetAdminsInput(principal, 0, 10, SortSpec.unsorted());
 
             willThrow(new PermissionDeniedException())
                     .given(adminChecker).check(principal, PermissionKey.ADMIN, PermissionAction.VIEW);
@@ -133,7 +134,7 @@ class GetAdminsUseCaseTest {
         @DisplayName("Should propagate exception when adminRepository fails")
         void execute_WhenRepositoryFails_ShouldPropagateException() {
             AuthenticatedUser principal = new AuthenticatedUser(UUID.randomUUID(), "Admin", true, false);
-            GetAdminsInput input = new GetAdminsInput(principal, 0, 10, Sort.unsorted());
+            GetAdminsInput input = new GetAdminsInput(principal, 0, 10, SortSpec.unsorted());
 
             given(adminRepository.getAdmins(any())).willThrow(new RuntimeException("Database error"));
 

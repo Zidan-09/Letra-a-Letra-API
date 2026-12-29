@@ -6,7 +6,8 @@ import com.letraaletra.api.features.offers.domain.Offer;
 import com.letraaletra.api.features.offers.infrastructure.presentation.dto.response.offer.OfferResponse;
 import com.letraaletra.api.shared.infrastructure.presentation.Pageables;
 import com.letraaletra.api.shared.infrastructure.presentation.dto.response.PageResponse;
-import org.springframework.data.domain.Page;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
+import com.letraaletra.api.shared.infrastructure.presentation.SpringPaginationMapper;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
@@ -22,12 +23,12 @@ public class GetOffersMapper {
         return new GetOffersInput(
                 pages.getPageNumber(),
                 pages.getPageSize(),
-                pages.getSort()
+                SpringPaginationMapper.fromSpringSort(pages.getSort())
         );
     }
 
     public static PageResponse<OfferResponse> toResponse(GetOffersOutput output) {
-        Page<Offer> page = output.offers();
+        PageResult<Offer> page = output.offers();
 
         return new PageResponse<>(
                 page.getContent().stream()

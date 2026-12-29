@@ -11,10 +11,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
+import com.letraaletra.api.shared.domain.pagination.SortDirection;
+import com.letraaletra.api.shared.domain.pagination.SortSpec;
 
 import java.util.List;
 import java.util.UUID;
@@ -45,10 +45,10 @@ class FindActiveGameByRoomNameUseCaseTest {
     @Test
     void shouldDelegateToQueryServiceAndReturnPage() {
         FindActiveGameByRoomNameInput input =
-                new FindActiveGameByRoomNameInput(principal, "sala", 0, 10, Sort.unsorted());
+                new FindActiveGameByRoomNameInput(principal, "sala", 0, 10, SortSpec.unsorted());
 
         Game game = mock(Game.class);
-        Page<Game> page = new PageImpl<>(List.of(game), PageRequest.of(0, 10), 1);
+        PageResult<Game> page = new PageResult<>(List.of(game), 1, 0, 10, SortSpec.unsorted());
 
         when(gameQueryService.searchActiveByRoomName(input)).thenReturn(page);
 
@@ -63,9 +63,9 @@ class FindActiveGameByRoomNameUseCaseTest {
     @Test
     void shouldReturnEmptyPageWhenNoRoomMatches() {
         FindActiveGameByRoomNameInput input =
-                new FindActiveGameByRoomNameInput(principal, "inexistente", 0, 10, Sort.unsorted());
+                new FindActiveGameByRoomNameInput(principal, "inexistente", 0, 10, SortSpec.unsorted());
 
-        Page<Game> page = new PageImpl<>(List.of(), PageRequest.of(0, 10), 0);
+        PageResult<Game> page = new PageResult<>(List.of(), 0, 0, 10, SortSpec.unsorted());
 
         when(gameQueryService.searchActiveByRoomName(input)).thenReturn(page);
 

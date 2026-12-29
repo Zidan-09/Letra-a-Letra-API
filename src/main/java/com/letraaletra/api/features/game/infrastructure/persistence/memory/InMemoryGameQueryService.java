@@ -7,10 +7,7 @@ import com.letraaletra.api.features.game.application.port.Actor;
 import com.letraaletra.api.features.game.application.port.ActorManager;
 import com.letraaletra.api.features.game.application.port.GameQueryService;
 import com.letraaletra.api.features.game.domain.Game;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -39,49 +36,37 @@ public class InMemoryGameQueryService implements GameQueryService {
     }
 
     @Override
-    public Page<Game> getPublic(GetPublicGamesInput input) {
+    public PageResult<Game> getPublic(GetPublicGamesInput input) {
         List<Game> games = getGames()
                 .filter(game -> !game.getRoomSettings().isPrivateGame())
                 .toList();
 
-        Pageable pageable = PageRequest.of(
-                input.page(),
-                input.size(),
-                input.sort()
-        );
-
-        int start = (int) pageable.getOffset();
-        int end = Math.min(start + pageable.getPageSize(), games.size());
+        int start = input.page() * input.size();
+        int end = Math.min(start + input.size(), games.size());
 
         List<Game> content = start >= games.size()
                 ? List.of()
                 : games.subList(start, end);
 
-        return new PageImpl<>(content, pageable, games.size());
+        return new PageResult<>(content, games.size(), input.page(), input.size(), input.sort());
     }
 
     @Override
-    public Page<Game> getAllActiveGames(GetActiveGamesInput input) {
+    public PageResult<Game> getAllActiveGames(GetActiveGamesInput input) {
         List<Game> games = getGames().toList();
 
-        Pageable pageable = PageRequest.of(
-                input.page(),
-                input.size(),
-                input.sort()
-        );
-
-        int start = (int) pageable.getOffset();
-        int end = Math.min(start + pageable.getPageSize(), games.size());
+        int start = input.page() * input.size();
+        int end = Math.min(start + input.size(), games.size());
 
         List<Game> content = start >= games.size()
                 ? List.of()
                 : games.subList(start, end);
 
-        return new PageImpl<>(content, pageable, games.size());
+        return new PageResult<>(content, games.size(), input.page(), input.size(), input.sort());
     }
 
     @Override
-    public Page<Game> searchActiveByRoomName(FindActiveGameByRoomNameInput input) {
+    public PageResult<Game> searchActiveByRoomName(FindActiveGameByRoomNameInput input) {
         String search = input.roomName() == null ? "" : input.roomName().toLowerCase();
 
         List<Game> games = getGames()
@@ -97,20 +82,14 @@ public class InMemoryGameQueryService implements GameQueryService {
                 })
                 .toList();
 
-        Pageable pageable = PageRequest.of(
-                input.page(),
-                input.size(),
-                input.sort()
-        );
-
-        int start = (int) pageable.getOffset();
-        int end = Math.min(start + pageable.getPageSize(), games.size());
+        int start = input.page() * input.size();
+        int end = Math.min(start + input.size(), games.size());
 
         List<Game> content = start >= games.size()
                 ? List.of()
                 : games.subList(start, end);
 
-        return new PageImpl<>(content, pageable, games.size());
+        return new PageResult<>(content, games.size(), input.page(), input.size(), input.sort());
     }
 
     private Stream<Game> getGames() {

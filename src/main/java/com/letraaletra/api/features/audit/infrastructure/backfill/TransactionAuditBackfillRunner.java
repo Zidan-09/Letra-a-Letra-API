@@ -18,7 +18,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.data.domain.Page;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
+import com.letraaletra.api.shared.domain.pagination.SortDirection;
+import com.letraaletra.api.shared.domain.pagination.SortSpec;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -46,12 +48,12 @@ public class TransactionAuditBackfillRunner implements CommandLineRunner {
 
         int page = 0;
         long migrated = 0;
-        Page<TransactionDetails> transactions;
+        PageResult<TransactionDetails> transactions;
 
         do {
-            transactions = transactionRepository.get(new TransactionsPage(page, PAGE_SIZE, org.springframework.data.domain.Sort.by("createdAt").ascending()));
+            transactions = transactionRepository.get(new TransactionsPage(page, PAGE_SIZE, SortSpec.by(SortDirection.ASC, "createdAt")));
 
-            for (TransactionDetails transaction : transactions) {
+            for (TransactionDetails transaction : transactions.getContent()) {
                 if (existenceChecker.existsByTransactionId(transaction.transactionId())) {                    continue;
                 }
 

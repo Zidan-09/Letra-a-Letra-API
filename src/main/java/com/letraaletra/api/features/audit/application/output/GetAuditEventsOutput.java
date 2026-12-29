@@ -1,9 +1,9 @@
 package com.letraaletra.api.features.audit.application.output;
 
 import com.letraaletra.api.features.audit.domain.AuditEventDetails;
-import org.springframework.data.domain.Page;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
 
 public record GetAuditEventsOutput(
-        Page<AuditEventDetails> events
+        PageResult<AuditEventDetails> events
 ) {
 }

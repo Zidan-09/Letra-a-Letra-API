@@ -16,8 +16,9 @@ import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Sort;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
+import com.letraaletra.api.shared.domain.pagination.SortDirection;
+import com.letraaletra.api.shared.domain.pagination.SortSpec;
 
 import java.util.List;
 import java.util.UUID;
@@ -67,8 +68,8 @@ class FindUserByUsernameUseCaseTest {
         @DisplayName("Deve delegar para search e retornar página quando username for encontrado")
         void execute_WhenUserExists_ShouldReturnPageWithUser() {
             String username = "joaosilva";
-            FindUserByUsernameInput input = new FindUserByUsernameInput(principal, username, 0, 20, Sort.unsorted());
-            Page<User> mockPage = mock(Page.class);
+            FindUserByUsernameInput input = new FindUserByUsernameInput(principal, username, 0, 20, SortSpec.unsorted());
+            PageResult<User> mockPage = mock(PageResult.class);
             org.mockito.Mockito.lenient().when(mockPage.getContent()).thenReturn(java.util.List.of());
 
             when(userRepository.search(eq(username), any(UsersPage.class))).thenReturn(mockPage);
@@ -82,7 +83,7 @@ class FindUserByUsernameUseCaseTest {
             UsersPage captured = pageCaptor.getValue();
             assertEquals(0, captured.page());
             assertEquals(20, captured.size());
-            assertEquals(Sort.unsorted(), captured.sort());
+            assertEquals(SortSpec.unsorted(), captured.sort());
         }
 
         @Test
@@ -90,9 +91,9 @@ class FindUserByUsernameUseCaseTest {
         @DisplayName("Deve mapear page/size/sort corretamente para UsersPage")
         void execute_WithPagination_ShouldMapToUsersPage() {
             String username = "casa";
-            Sort sort = Sort.by(Sort.Direction.ASC, "username");
+            SortSpec sort = SortSpec.by(SortDirection.ASC, "username");
             FindUserByUsernameInput input = new FindUserByUsernameInput(principal, username, 1, 10, sort);
-            Page<User> mockPage = mock(Page.class);
+            PageResult<User> mockPage = mock(PageResult.class);
             org.mockito.Mockito.lenient().when(mockPage.getContent()).thenReturn(java.util.List.of());
 
             when(userRepository.search(eq(username), any(UsersPage.class))).thenReturn(mockPage);
@@ -112,8 +113,8 @@ class FindUserByUsernameUseCaseTest {
         @DisplayName("Não deve lançar exceção quando nenhum usuário semelhante for encontrado, apenas retornar página vazia")
         void execute_WhenNoSimilarUser_ShouldReturnEmptyPageInsteadOfThrowing() {
             String username = "casa";
-            FindUserByUsernameInput input = new FindUserByUsernameInput(principal, username, 0, 20, Sort.unsorted());
-            Page<User> emptyPage = mock(Page.class);
+            FindUserByUsernameInput input = new FindUserByUsernameInput(principal, username, 0, 20, SortSpec.unsorted());
+            PageResult<User> emptyPage = mock(PageResult.class);
 
             when(emptyPage.getContent()).thenReturn(List.of());
             when(userRepository.search(eq(username), any(UsersPage.class))).thenReturn(emptyPage);
@@ -134,7 +135,7 @@ class FindUserByUsernameUseCaseTest {
         @DisplayName("Deve propagar exceção quando o repositório lançar um erro inesperado")
         void execute_WhenRepositoryThrowsException_ShouldPropagateException() {
             String username = "erro_banco";
-            FindUserByUsernameInput input = new FindUserByUsernameInput(principal, username, 0, 20, Sort.unsorted());
+            FindUserByUsernameInput input = new FindUserByUsernameInput(principal, username, 0, 20, SortSpec.unsorted());
 
             when(userRepository.search(eq(username), any(UsersPage.class)))
                     .thenThrow(new RuntimeException("Falha ao conectar com o banco de dados"));
@@ -158,8 +159,8 @@ class FindUserByUsernameUseCaseTest {
         @DisplayName("Deve aceitar principal nulo no input e ainda consultar o repositório")
         void execute_WhenPrincipalIsNull_ShouldStillQueryRepository() {
             String username = "joaosilva";
-            FindUserByUsernameInput inputWithNullPrincipal = new FindUserByUsernameInput(null, username, 0, 20, Sort.unsorted());
-            Page<User> mockPage = mock(Page.class);
+            FindUserByUsernameInput inputWithNullPrincipal = new FindUserByUsernameInput(null, username, 0, 20, SortSpec.unsorted());
+            PageResult<User> mockPage = mock(PageResult.class);
             org.mockito.Mockito.lenient().when(mockPage.getContent()).thenReturn(java.util.List.of());
 
             when(userRepository.search(eq(username), any(UsersPage.class))).thenReturn(mockPage);
@@ -176,8 +177,8 @@ class FindUserByUsernameUseCaseTest {
         @DisplayName("Deve repassar username parcial para o repositório sem sanitização no usecase")
         void execute_ShouldPassExactUsernameToRepositoryWithoutSanitization() {
             String rawUsername = "  UserTest  ";
-            FindUserByUsernameInput input = new FindUserByUsernameInput(principal, rawUsername, 0, 20, Sort.unsorted());
-            Page<User> mockPage = mock(Page.class);
+            FindUserByUsernameInput input = new FindUserByUsernameInput(principal, rawUsername, 0, 20, SortSpec.unsorted());
+            PageResult<User> mockPage = mock(PageResult.class);
             org.mockito.Mockito.lenient().when(mockPage.getContent()).thenReturn(java.util.List.of());
 
             when(userRepository.search(eq(rawUsername), any(UsersPage.class))).thenReturn(mockPage);

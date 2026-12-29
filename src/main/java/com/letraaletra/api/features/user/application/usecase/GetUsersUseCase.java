@@ -7,7 +7,7 @@ import com.letraaletra.api.features.user.domain.User;
 import com.letraaletra.api.features.user.domain.UsersPage;
 import com.letraaletra.api.features.user.domain.repository.UserRepository;
 import com.letraaletra.api.shared.application.usecase.UseCase;
-import org.springframework.data.domain.Page;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
 
 public class GetUsersUseCase implements UseCase<GetUsersInput, GetUsersOutput> {
     private final UserRepository userRepository;
@@ -23,7 +23,7 @@ public class GetUsersUseCase implements UseCase<GetUsersInput, GetUsersOutput> {
 
     @Override
     public GetUsersOutput execute(GetUsersInput input) {
-        Page<User> users = userRepository.get(
+        PageResult<User> users = userRepository.get(
                 new UsersPage(input.page(), input.size(), input.sort())
         );
 

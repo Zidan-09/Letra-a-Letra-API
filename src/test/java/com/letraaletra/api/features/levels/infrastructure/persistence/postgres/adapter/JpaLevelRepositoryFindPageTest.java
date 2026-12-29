@@ -8,8 +8,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Sort;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
+import com.letraaletra.api.shared.domain.pagination.SortDirection;
+import com.letraaletra.api.shared.domain.pagination.SortSpec;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 
@@ -46,7 +47,7 @@ class JpaLevelRepositoryFindPageTest {
                 eq(20), eq(0), eq("level"), eq("ASC")))
                 .thenReturn(List.of());
 
-        Page<?> page = adapter().get(new LevelsPage(0, 20, Sort.unsorted()));
+        PageResult<?> page = adapter().get(new LevelsPage(0, 20, SortSpec.unsorted()));
 
         assertEquals(0, page.getTotalElements());
         verify(jdbcTemplate).query(
@@ -64,7 +65,7 @@ class JpaLevelRepositoryFindPageTest {
                 eq(10), eq(0), eq("level"), eq("DESC")))
                 .thenReturn(List.of());
 
-        adapter().get(new LevelsPage(0, 10, Sort.by(Sort.Order.desc("level"))));
+        adapter().get(new LevelsPage(0, 10, SortSpec.by(SortSpec.Order.desc("level"))));
 
         verify(jdbcTemplate).query(
                 eq("SELECT * FROM sp_level_find_page(?, ?, ?, ?)"),

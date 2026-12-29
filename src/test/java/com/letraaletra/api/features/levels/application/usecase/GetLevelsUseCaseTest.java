@@ -5,6 +5,7 @@ import com.letraaletra.api.features.levels.application.output.GetLevelsOutput;
 import com.letraaletra.api.features.levels.domain.Level;
 import com.letraaletra.api.features.levels.domain.LevelsPage;
 import com.letraaletra.api.features.levels.domain.repository.LevelRepository;
+import com.letraaletra.api.shared.domain.pagination.SortSpec;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -12,8 +13,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
 
 import java.util.List;
 
@@ -45,7 +45,7 @@ class GetLevelsUseCaseTest {
     @Test
     @DisplayName("Should successfully return GetLevelsOutput containing a populated list of levels when repository finds records")
     void shouldReturnPopulatedLevelsOutputSuccessfully() {
-        Page<Level> expectedLevels = new PageImpl<>(List.of(mockLevel1, mockLevel2));
+        PageResult<Level> expectedLevels = new PageResult<>(List.of(mockLevel1, mockLevel2), 2, 0, 2, SortSpec.unsorted());
         when(levelRepository.get(mockPage)).thenReturn(expectedLevels);
 
         GetLevelsOutput output = useCase.execute(mockInput);
@@ -59,7 +59,7 @@ class GetLevelsUseCaseTest {
     @Test
     @DisplayName("Should successfully return GetLevelsOutput containing an empty list when no levels match the input criteria")
     void shouldReturnEmptyLevelsOutputSuccessfully() {
-        Page<Level> expectedPage = new PageImpl<>(List.of());
+        PageResult<Level> expectedPage = PageResult.of(List.of(), 0, 0, 20);
 
         when(levelRepository.get(mockPage)).thenReturn(expectedPage);
 

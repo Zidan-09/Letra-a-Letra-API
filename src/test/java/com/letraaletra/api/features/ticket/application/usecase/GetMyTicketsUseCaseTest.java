@@ -11,9 +11,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Sort;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
+import com.letraaletra.api.shared.domain.pagination.SortDirection;
+import com.letraaletra.api.shared.domain.pagination.SortSpec;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -60,9 +60,9 @@ class GetMyTicketsUseCaseTest {
     void shouldQueryByPrincipalUserId() {
         UUID userId = UUID.randomUUID();
         when(ticketRepository.findUserTickets(eq(userId), any()))
-                .thenReturn(Page.empty());
+                .thenReturn(PageResult.of(List.of(), 0, 0, 20));
 
-        useCase.execute(new GetMyTicketsInput(userId, 0, 20, Sort.unsorted()));
+        useCase.execute(new GetMyTicketsInput(userId, 0, 20, SortSpec.unsorted()));
 
         verify(ticketRepository).findUserTickets(eq(userId), any());
     }
@@ -73,11 +73,11 @@ class GetMyTicketsUseCaseTest {
         UUID userId = UUID.randomUUID();
         UUID ticketId = UUID.randomUUID();
         TicketDetails ticketDetails = buildTicketDetails(ticketId, userId);
-        Page<TicketDetails> page = new PageImpl<>(List.of(ticketDetails));
+        PageResult<TicketDetails> page = new PageResult<>(List.of(ticketDetails), 1, 0, 1, SortSpec.unsorted());
         when(ticketRepository.findUserTickets(eq(userId), any()))
                 .thenReturn(page);
 
-        var output = useCase.execute(new GetMyTicketsInput(userId, 0, 20, Sort.unsorted()));
+        var output = useCase.execute(new GetMyTicketsInput(userId, 0, 20, SortSpec.unsorted()));
 
         assertEquals(1, output.tickets().getContent().size());
         assertEquals(ticketId, output.tickets().getContent().getFirst().ticketId());

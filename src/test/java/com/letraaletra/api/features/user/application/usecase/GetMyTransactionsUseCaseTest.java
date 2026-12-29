@@ -21,8 +21,9 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Sort;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
+import com.letraaletra.api.shared.domain.pagination.SortDirection;
+import com.letraaletra.api.shared.domain.pagination.SortSpec;
 
 import com.letraaletra.api.features.transaction.domain.TransactionDetails;
 import com.letraaletra.api.features.transaction.domain.TransactionsPage;
@@ -44,13 +45,13 @@ class GetMyTransactionsUseCaseTest {
     private ArgumentCaptor<TransactionsPage> transactionsPageCaptor;
 
     private UUID userId;
-    private Page<TransactionDetails> mockPage;
+    private PageResult<TransactionDetails> mockPage;
 
     @BeforeEach
     @SuppressWarnings("unchecked")
     void setUp() {
         userId = UUID.randomUUID();
-        mockPage = mock(Page.class);
+        mockPage = mock(PageResult.class);
     }
 
     @Nested
@@ -62,7 +63,7 @@ class GetMyTransactionsUseCaseTest {
         void execute_WhenUserHasTransactions_ShouldReturnOutputWithPagedTransactions() {
             int page = 0;
             int size = 10;
-            Sort sort = Sort.by(Sort.Direction.DESC, "createdAt");
+            SortSpec sort = SortSpec.by(SortDirection.DESC, "createdAt");
             GetMyTransactionsInput input = new GetMyTransactionsInput(userId, page, size, sort);
 
             when(transactionRepository.getByUserId(eq(userId), any(TransactionsPage.class)))
@@ -87,7 +88,7 @@ class GetMyTransactionsUseCaseTest {
         @Test
         @DisplayName("Deve propagar exceção quando o repositório falhar na consulta")
         void execute_WhenRepositoryThrowsException_ShouldPropagateException() {
-            GetMyTransactionsInput input = new GetMyTransactionsInput(userId, 0, 10, Sort.unsorted());
+            GetMyTransactionsInput input = new GetMyTransactionsInput(userId, 0, 10, SortSpec.unsorted());
 
             when(transactionRepository.getByUserId(eq(userId), any(TransactionsPage.class)))
                     .thenThrow(new RuntimeException("Erro ao consultar repositório de transações"));
@@ -109,7 +110,7 @@ class GetMyTransactionsUseCaseTest {
         @Test
         @DisplayName("Deve permitir repassar ID nulo para o repositório caso venha nulo no input")
         void execute_WhenUserIdIsNull_ShouldQueryRepositoryWithNullId() {
-            GetMyTransactionsInput input = new GetMyTransactionsInput(null, 0, 10, Sort.unsorted());
+            GetMyTransactionsInput input = new GetMyTransactionsInput(null, 0, 10, SortSpec.unsorted());
 
             when(transactionRepository.getByUserId(eq(null), any(TransactionsPage.class)))
                     .thenReturn(mockPage);

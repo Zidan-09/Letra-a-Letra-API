@@ -22,6 +22,8 @@ import com.letraaletra.api.features.participant.domain.Participant;
 import com.letraaletra.api.features.player.domain.Player;
 import com.letraaletra.api.features.game.domain.repository.GameRepository;
 import com.letraaletra.api.infrastructure.persistence.ProcedureExceptionTranslator;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
+import com.letraaletra.api.shared.infrastructure.presentation.SpringPaginationMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.domain.Page;
@@ -201,21 +203,17 @@ public class JpaGameRepository implements GameRepository {
     }
 
     @Override
-    public Page<GameHistory> get(GamesPage page) {
-        Pageable pageable = PageRequest.of(
-                page.page(),
-                page.size(),
-                page.sort()
-        );
+    public PageResult<GameHistory> get(GamesPage page) {
+        Pageable pageable = SpringPaginationMapper.toPageable(page.page(), page.size(), page.sort());
 
         Page<GameJpaEntity> games = repository.findAll(pageable);
         if (games.isEmpty()) {
-            return games.map(game -> GameMapper.toDomain(
+            return SpringPaginationMapper.toPageResult(games.map(game -> GameMapper.toDomain(
                     game,
                     List.of(),
                     Map.of(),
                     Map.of()
-            ));
+            )));
         }
 
         List<UUID> gameIds = games.stream()
@@ -253,12 +251,12 @@ public class JpaGameRepository implements GameRepository {
         final Map<UUID, List<MatchPlayersJpaEntity>> players = playersByMatch;
         final Map<UUID, List<MatchSpectatorsJpaEntity>> spectators = spectatorsByMatch;
 
-        return games.map(game -> GameMapper.toDomain(
+        return SpringPaginationMapper.toPageResult(games.map(game -> GameMapper.toDomain(
                 game,
                 matchesByGame.getOrDefault(game.getId(), List.of()),
                 players,
                 spectators
-        ));
+        )));
     }
 }
 

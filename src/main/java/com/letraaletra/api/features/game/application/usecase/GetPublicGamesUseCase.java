@@ -5,7 +5,7 @@ import com.letraaletra.api.features.game.application.output.GetPublicGamesOutput
 import com.letraaletra.api.features.game.application.port.GameQueryService;
 import com.letraaletra.api.shared.application.usecase.UseCase;
 import com.letraaletra.api.features.game.domain.Game;
-import org.springframework.data.domain.Page;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
 
 public class GetPublicGamesUseCase implements UseCase<GetPublicGamesInput, GetPublicGamesOutput> {
     private final GameQueryService gameQueryService;
@@ -16,7 +16,7 @@ public class GetPublicGamesUseCase implements UseCase<GetPublicGamesInput, GetPu
 
     @Override
     public GetPublicGamesOutput execute(GetPublicGamesInput input) {
-        Page<Game> games = gameQueryService.getPublic(input);
+        PageResult<Game> games = gameQueryService.getPublic(input);
 
         return new GetPublicGamesOutput(games);
     }

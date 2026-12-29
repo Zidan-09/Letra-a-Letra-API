@@ -9,7 +9,7 @@ import com.letraaletra.api.features.transaction.domain.TransactionsPage;
 import com.letraaletra.api.features.transaction.domain.repository.TransactionRepository;
 import com.letraaletra.api.shared.application.port.AdminChecker;
 import com.letraaletra.api.shared.application.usecase.UseCase;
-import org.springframework.data.domain.Page;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
 
 public class FindTransactionByUserUseCase implements UseCase<FindTransactionsByUserInput, FindTransactionsByUserOutput> {
     private final TransactionRepository transactionRepository;
@@ -27,7 +27,7 @@ public class FindTransactionByUserUseCase implements UseCase<FindTransactionsByU
     public FindTransactionsByUserOutput execute(FindTransactionsByUserInput input) {
         adminChecker.check(input.principal(), PermissionKey.TRANSACTIONS, PermissionAction.VIEW);
 
-        Page<TransactionDetails> transactions = transactionRepository.getByUserId(input.userId(), new TransactionsPage(
+        PageResult<TransactionDetails> transactions = transactionRepository.getByUserId(input.userId(), new TransactionsPage(
                input.page(),
                input.size(),
                input.sort()

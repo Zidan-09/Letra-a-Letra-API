@@ -15,6 +15,7 @@ import com.letraaletra.api.features.audit.domain.AuditSourceType;
 import com.letraaletra.api.features.audit.domain.repository.FindAuditEvents;
 import com.letraaletra.api.shared.application.port.AdminChecker;
 import com.letraaletra.api.shared.domain.AuthenticatedUser;
+import com.letraaletra.api.shared.domain.pagination.SortSpec;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -22,8 +23,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
 
 import java.time.Instant;
 import java.util.List;
@@ -61,7 +61,7 @@ class GetAuditEventsUseCaseTest {
         UUID transactionId = UUID.randomUUID();
 
         when(findAuditEvents.find(any(), anyInt(), anyInt(), anyBoolean()))
-                .thenReturn(new PageImpl<>(List.of(sampleEvent())));
+                .thenReturn(new PageResult<>(List.of(sampleEvent()), 1, 0, 1, SortSpec.unsorted()));
 
         GetAuditEventsInput input = new GetAuditEventsInput(
                 adminPrincipal,
@@ -103,7 +103,7 @@ class GetAuditEventsUseCaseTest {
     @DisplayName("deve limitar tamanho de página ao máximo permitido")
     void shouldClampPageSize() {
         when(findAuditEvents.find(any(), anyInt(), anyInt(), anyBoolean()))
-                .thenReturn(Page.empty());
+                .thenReturn(PageResult.of(List.of(), 0, 0, 20));
 
         GetAuditEventsInput input = new GetAuditEventsInput(
                 adminPrincipal, null, null, null, null, null,

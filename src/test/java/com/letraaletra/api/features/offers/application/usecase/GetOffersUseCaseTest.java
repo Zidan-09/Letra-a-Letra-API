@@ -12,8 +12,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
+import com.letraaletra.api.shared.domain.pagination.SortSpec;
 import org.springframework.data.domain.PageRequest;
 
 import java.util.List;
@@ -49,11 +49,8 @@ class GetOffersUseCaseTest {
     @DisplayName("Should successfully return populated offers page")
     void shouldReturnPopulatedOffersOutputSuccessfully() {
 
-        Page<Offer> expectedOffers = new PageImpl<>(
-                List.of(mockOffer1, mockOffer2),
-                PageRequest.of(0, 20),
-                2
-        );
+        PageResult<Offer> expectedOffers = new PageResult<>(List.of(mockOffer1, mockOffer2), 2
+        , 0, 20, SortSpec.unsorted());
 
         when(offerRepository.get(mockPages))
                 .thenReturn(expectedOffers);
@@ -72,7 +69,7 @@ class GetOffersUseCaseTest {
     void shouldReturnEmptyOffersOutputSuccessfully() {
 
         when(offerRepository.get(mockPages))
-                .thenReturn(Page.empty());
+                .thenReturn(PageResult.of(List.of(), 0, 0, 20));
 
         GetOffersOutput output = useCase.execute(mockInput);
 

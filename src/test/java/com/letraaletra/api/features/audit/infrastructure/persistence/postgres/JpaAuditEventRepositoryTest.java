@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.context.annotation.Import;
-import org.springframework.data.domain.Page;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
 
 import java.time.Instant;
 import java.util.List;
@@ -51,7 +51,7 @@ class JpaAuditEventRepositoryTest {
 
         repository.save(event);
 
-        Page<AuditEventDetails> result = repository.find(
+        PageResult<AuditEventDetails> result = repository.find(
                 new AuditEventFilter(userId, null, AuditEventType.WALLET_DEBITED, null,
                         null, null, null, null, null, null, null, null, null),
                 0, 10, false);
@@ -79,7 +79,7 @@ class JpaAuditEventRepositoryTest {
                 AuditEventType.WALLET_CREDITED, null,
                 null, null, null, null, null, null, null, null, null);
 
-        Page<AuditEventDetails> result = repository.find(filter, 0, 10, true);
+        PageResult<AuditEventDetails> result = repository.find(filter, 0, 10, true);
 
         assertEquals(1, result.getContent().size());
         assertEquals(userA.toString(), result.getContent().get(0).targetUserId().toString());
@@ -95,19 +95,19 @@ class JpaAuditEventRepositoryTest {
         repository.save(sampleEvent(userId, AuditEventType.WALLET_CREDITED, base.minusSeconds(20)).build());
         repository.save(sampleEvent(userId, AuditEventType.WALLET_CREDITED, base.minusSeconds(10)).build());
 
-        Page<AuditEventDetails> desc = repository.find(AuditEventFilter.empty(), 0, 2, false);
+        PageResult<AuditEventDetails> desc = repository.find(AuditEventFilter.empty(), 0, 2, false);
 
         assertEquals(3, desc.getTotalElements());
         assertTrue(desc.getContent().size() <= 2);
         assertTrue(desc.getContent().get(0).occurredAt().isAfter(
                 desc.getContent().get(desc.getContent().size() - 1).occurredAt()));
 
-        Page<AuditEventDetails> ascPage0 = repository.find(AuditEventFilter.empty(), 0, 2, true);
+        PageResult<AuditEventDetails> ascPage0 = repository.find(AuditEventFilter.empty(), 0, 2, true);
         assertEquals(2, ascPage0.getContent().size());
         List<Instant> ascTimes = ascPage0.getContent().stream().map(AuditEventDetails::occurredAt).toList();
         assertTrue(ascTimes.get(0).isBefore(ascTimes.get(1)));
 
-        Page<AuditEventDetails> ascPage1 = repository.find(AuditEventFilter.empty(), 1, 2, true);
+        PageResult<AuditEventDetails> ascPage1 = repository.find(AuditEventFilter.empty(), 1, 2, true);
         assertEquals(1, ascPage1.getContent().size());
     }
 
@@ -134,7 +134,7 @@ class JpaAuditEventRepositoryTest {
         AuditEvent event = sampleEvent(userId, AuditEventType.WALLET_CREDITED, Instant.now()).build();
         repository.save(event);
 
-        Page<AuditEventDetails> result = repository.find(
+        PageResult<AuditEventDetails> result = repository.find(
                 new AuditEventFilter(userId, null, null, null, null, null, null, null, null, null, null, null, null),
                 0, 10, false);
 
@@ -153,7 +153,7 @@ class JpaAuditEventRepositoryTest {
         AuditEventFilter filter = new AuditEventFilter(
                 null, null, null, null, null, null, "   ", null, null, " ", null, " ", null);
 
-        Page<AuditEventDetails> result = repository.find(filter, 0, 10, false);
+        PageResult<AuditEventDetails> result = repository.find(filter, 0, 10, false);
         assertEquals(1, result.getTotalElements());
     }
 
@@ -171,7 +171,7 @@ class JpaAuditEventRepositoryTest {
         AuditEventFilter filter = new AuditEventFilter(
                 null, null, null, null, null, null, null, null, null, null, opId, corrId, null);
 
-        Page<AuditEventDetails> result = repository.find(filter, 0, 10, false);
+        PageResult<AuditEventDetails> result = repository.find(filter, 0, 10, false);
         assertEquals(1, result.getTotalElements());
         assertEquals(opId, result.getContent().get(0).operationId());
         assertEquals(corrId, result.getContent().get(0).correlationId());
@@ -192,7 +192,7 @@ class JpaAuditEventRepositoryTest {
                 base.minusSeconds(10), base.plusSeconds(10),
                 null, null, null, null);
 
-        Page<AuditEventDetails> result = repository.find(filter, 0, 10, false);
+        PageResult<AuditEventDetails> result = repository.find(filter, 0, 10, false);
         assertEquals(1, result.getTotalElements());
         assertEquals(base, result.getContent().get(0).occurredAt());
     }
@@ -205,15 +205,15 @@ class JpaAuditEventRepositoryTest {
             repository.save(sampleEvent(userId, AuditEventType.WALLET_CREDITED, Instant.now().plusSeconds(i)).build());
         }
 
-        Page<AuditEventDetails> page0 = repository.find(AuditEventFilter.empty(), 0, 2, false);
+        PageResult<AuditEventDetails> page0 = repository.find(AuditEventFilter.empty(), 0, 2, false);
         assertEquals(5, page0.getTotalElements());
         assertEquals(2, page0.getContent().size());
         assertEquals(3, page0.getTotalPages());
 
-        Page<AuditEventDetails> page1 = repository.find(AuditEventFilter.empty(), 1, 2, false);
+        PageResult<AuditEventDetails> page1 = repository.find(AuditEventFilter.empty(), 1, 2, false);
         assertEquals(2, page1.getContent().size());
 
-        Page<AuditEventDetails> page2 = repository.find(AuditEventFilter.empty(), 2, 2, false);
+        PageResult<AuditEventDetails> page2 = repository.find(AuditEventFilter.empty(), 2, 2, false);
         assertEquals(1, page2.getContent().size());
     }
 
@@ -233,7 +233,7 @@ class JpaAuditEventRepositoryTest {
                 userA, null, AuditEventType.WALLET_CREDITED, AuditCategory.ECONOMY,
                 AuditOutcome.SUCCESS, AuditResourceType.WALLET, null, null, null, null, null, null, null);
 
-        Page<AuditEventDetails> result = repository.find(filter, 0, 10, true);
+        PageResult<AuditEventDetails> result = repository.find(filter, 0, 10, true);
         assertEquals(1, result.getTotalElements());
         assertEquals(userA, result.getContent().get(0).targetUserId());
         assertEquals(AuditEventType.WALLET_CREDITED, result.getContent().get(0).eventType());
@@ -272,7 +272,7 @@ class JpaAuditEventRepositoryTest {
 
         events.forEach(repository::save);
 
-        Page<AuditEventDetails> result = repository.find(
+        PageResult<AuditEventDetails> result = repository.find(
                 new AuditEventFilter(userId, null, AuditEventType.ITEM_ACQUIRED, null,
                         null, null, null, null, null, null, null, null, null),
                 0, 10, false);

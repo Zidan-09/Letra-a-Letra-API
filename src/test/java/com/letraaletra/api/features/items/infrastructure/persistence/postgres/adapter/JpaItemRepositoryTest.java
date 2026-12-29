@@ -17,9 +17,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
+import com.letraaletra.api.shared.domain.pagination.SortDirection;
+import com.letraaletra.api.shared.domain.pagination.SortSpec;
 
 import java.util.List;
 import java.util.Optional;
@@ -123,7 +125,7 @@ class JpaItemRepositoryTest {
 
         var page = adapter.findAll(
                 new ItemFilter(ItemKind.EQUIPPABLE, null, null),
-                new ItemsPage(0, 20, Sort.unsorted()));
+                new ItemsPage(0, 20, SortSpec.unsorted()));
 
         assertEquals(1, page.getContent().size());
         assertEquals(item.getId(), page.getContent().get(0).getId());

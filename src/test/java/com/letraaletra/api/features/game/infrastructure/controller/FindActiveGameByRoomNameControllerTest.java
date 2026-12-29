@@ -15,8 +15,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
+import com.letraaletra.api.shared.domain.pagination.SortSpec;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -47,7 +47,7 @@ class FindActiveGameByRoomNameControllerTest {
     @Test
     void shouldReturnPageOfGames() {
         Game game = Game.create("ABC123", "Casa Azul", new RoomSettings(false, false), GameType.CUSTOM);
-        Page<Game> page = new PageImpl<>(List.of(game), PageRequest.of(0, 10), 1);
+        PageResult<Game> page = new PageResult<>(List.of(game), 1, 0, 10, SortSpec.unsorted());
 
         when(useCase.execute(any(FindActiveGameByRoomNameInput.class)))
                 .thenReturn(new FindActiveGameByRoomNameOutput(page));

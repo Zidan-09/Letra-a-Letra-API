@@ -2,8 +2,8 @@ package com.letraaletra.api.features.levels.domain.repository;
 
 import com.letraaletra.api.features.levels.domain.Level;
 import com.letraaletra.api.features.levels.domain.LevelsPage;
-import org.springframework.data.domain.Page;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
 
 public interface GetLevels {
-    Page<Level> get(LevelsPage page);
+    PageResult<Level> get(LevelsPage page);
 }

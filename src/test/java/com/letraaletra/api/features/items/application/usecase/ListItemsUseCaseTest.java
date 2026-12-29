@@ -14,6 +14,7 @@ import com.letraaletra.api.shared.application.port.AdminChecker;
 import com.letraaletra.api.shared.domain.AuthenticatedUser;
 import com.letraaletra.api.shared.domain.security.PermissionAction;
 import com.letraaletra.api.shared.domain.security.PermissionKey;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -22,8 +23,8 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Sort;
+import com.letraaletra.api.shared.domain.pagination.SortDirection;
+import com.letraaletra.api.shared.domain.pagination.SortSpec;
 
 import java.util.List;
 import java.util.UUID;
@@ -63,7 +64,7 @@ class ListItemsUseCaseTest {
     }
 
     private ListItemsInput input() {
-        return new ListItemsInput(principal, ItemKind.EQUIPPABLE, null, null, 0, 20, Sort.unsorted());
+        return new ListItemsInput(principal, ItemKind.EQUIPPABLE, null, null, 0, 20, SortSpec.unsorted());
     }
 
     @Test
@@ -71,7 +72,7 @@ class ListItemsUseCaseTest {
     void listWithFilterShouldCheckPermissionAndReturnOneItem() {
         Item avatar = avatar();
         when(itemRepository.findAll(any(ItemFilter.class), any(ItemsPage.class)))
-                .thenReturn(new PageImpl<>(List.of(avatar)));
+                .thenReturn(new PageResult<>(List.of(avatar), 1, 0, 1, SortSpec.unsorted()));
 
         ListItemsOutput output = useCase.execute(input());
 
@@ -89,7 +90,7 @@ class ListItemsUseCaseTest {
     @DisplayName("pagina vazia deve retornar 0 itens")
     void emptyPageShouldReturnZeroItems() {
         when(itemRepository.findAll(any(ItemFilter.class), any(ItemsPage.class)))
-                .thenReturn(new PageImpl<>(List.of()));
+                .thenReturn(PageResult.of(List.of(), 0, 0, 20));
 
         ListItemsOutput output = useCase.execute(input());
 

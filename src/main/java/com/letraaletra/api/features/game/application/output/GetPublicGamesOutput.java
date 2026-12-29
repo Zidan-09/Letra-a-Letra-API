@@ -1,9 +1,9 @@
 package com.letraaletra.api.features.game.application.output;
 
 import com.letraaletra.api.features.game.domain.Game;
-import org.springframework.data.domain.Page;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
 
 public record GetPublicGamesOutput(
-        Page<Game> games
+        PageResult<Game> games
 ) {
 }

@@ -24,7 +24,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.context.annotation.Import;
-import org.springframework.data.domain.Sort;
+import com.letraaletra.api.shared.domain.pagination.SortDirection;
+import com.letraaletra.api.shared.domain.pagination.SortSpec;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 
@@ -99,7 +100,7 @@ class JpaGameRepositorySpectatorTest {
         gameRepository.save(game);
         em.flush(); em.clear();
 
-        var page = gameRepository.get(new GamesPage(0, 10, Sort.unsorted()));
+        var page = gameRepository.get(new GamesPage(0, 10, SortSpec.unsorted()));
         assertTrue(page.getTotalElements() >= 1);
         // find our game
         GameHistory gh = page.getContent().stream().filter(gh2 -> gh2.roomId().equals(game.getId())).findFirst().orElse(null);
@@ -114,7 +115,7 @@ class JpaGameRepositorySpectatorTest {
         gameRepository.save(game);
         em.flush(); em.clear();
 
-        var page = gameRepository.get(new GamesPage(0, 10, Sort.unsorted()));
+        var page = gameRepository.get(new GamesPage(0, 10, SortSpec.unsorted()));
         GameHistory gh = page.getContent().stream().filter(g -> g.roomId().equals(game.getId())).findFirst().orElseThrow();
         assertEquals(1, gh.matches().size());
         assertEquals(2, gh.matches().getFirst().players().size());
@@ -130,7 +131,7 @@ class JpaGameRepositorySpectatorTest {
         gameRepository.save(game);
         em.flush(); em.clear();
 
-        var page = gameRepository.get(new GamesPage(0, 10, Sort.unsorted()));
+        var page = gameRepository.get(new GamesPage(0, 10, SortSpec.unsorted()));
         GameHistory gh = page.getContent().stream().filter(g -> g.roomId().equals(game.getId())).findFirst().orElseThrow();
         assertEquals(5, gh.matches().getFirst().spectators().size());
     }
@@ -144,7 +145,7 @@ class JpaGameRepositorySpectatorTest {
         gameRepository.save(game);
         em.flush(); em.clear();
 
-        var page = gameRepository.get(new GamesPage(0, 10, Sort.unsorted()));
+        var page = gameRepository.get(new GamesPage(0, 10, SortSpec.unsorted()));
         GameHistory gh = page.getContent().stream().filter(g -> g.roomId().equals(game.getId())).findFirst().orElseThrow();
         assertEquals(1, gh.matches().size());
         assertEquals(2, gh.matches().getFirst().spectators().size());
@@ -166,7 +167,7 @@ class JpaGameRepositorySpectatorTest {
         gameRepository.save(game);
         em.flush(); em.clear();
 
-        var page = gameRepository.get(new GamesPage(0, 10, Sort.unsorted()));
+        var page = gameRepository.get(new GamesPage(0, 10, SortSpec.unsorted()));
         GameHistory gh = page.getContent().stream().filter(g -> g.roomId().equals(game.getId())).findFirst().orElseThrow();
         assertEquals(1, gh.matches().size());
         assertNotNull(gh.matches().getFirst().spectators());
@@ -194,7 +195,7 @@ class JpaGameRepositorySpectatorTest {
         legacyRepo.save(game);
         em.flush(); em.clear();
 
-        var page = legacyRepo.get(new GamesPage(0, 10, Sort.unsorted()));
+        var page = legacyRepo.get(new GamesPage(0, 10, SortSpec.unsorted()));
         GameHistory gh = page.getContent().stream().filter(g -> g.roomId().equals(game.getId())).findFirst().orElseThrow();
         assertEquals(1, gh.matches().getFirst().spectators().size());
         SpectatorHistory sh = gh.matches().getFirst().spectators().getFirst();
@@ -210,7 +211,7 @@ class JpaGameRepositorySpectatorTest {
         gameRepository.save(game); // second save same matchId
         em.flush(); em.clear();
 
-        var page = gameRepository.get(new GamesPage(0, 10, Sort.unsorted()));
+        var page = gameRepository.get(new GamesPage(0, 10, SortSpec.unsorted()));
         GameHistory gh = page.getContent().stream().filter(g -> g.roomId().equals(game.getId())).findFirst().orElseThrow();
         assertEquals(2, gh.matches().getFirst().spectators().size());
         // Also check raw table count via spectatorRepo

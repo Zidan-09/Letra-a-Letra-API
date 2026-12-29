@@ -17,13 +17,12 @@ import com.letraaletra.api.features.reward.domain.Reward;
 import com.letraaletra.api.features.reward.domain.RewardType;
 import com.letraaletra.api.features.reward.domain.SoftCoinsReward;
 import com.letraaletra.api.infrastructure.persistence.ProcedureExceptionTranslator;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
+import com.letraaletra.api.shared.domain.pagination.SortSpec;
+import com.letraaletra.api.shared.infrastructure.presentation.SpringPaginationMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -57,10 +56,10 @@ public class JpaLevelRepository implements LevelRepository {
     }
 
     @Override
-    public Page<Level> get(LevelsPage page) {
+    public PageResult<Level> get(LevelsPage page) {
         if (jdbcTemplate == null) {
-            Pageable pageable = PageRequest.of(page.page(), page.size(), page.sort().and(Sort.by("level")));
-            return repository.findAll(pageable).map(entity -> LevelMapper.toDomain(entity, loadRewards(entity.getId())));
+            Pageable pageable = SpringPaginationMapper.toPageable(page.page(), page.size(), page.sort().and(SortSpec.by("level")));
+            return SpringPaginationMapper.toPageResult(repository.findAll(pageable).map(entity -> LevelMapper.toDomain(entity, loadRewards(entity.getId()))));
         }
         try {
             int limit = page.size();
@@ -75,29 +74,27 @@ public class JpaLevelRepository implements LevelRepository {
                     limit, offset, sortField(page.sort()), sortDir(page.sort())
             );
             if (rows.isEmpty()) {
-                Pageable pageable = PageRequest.of(page.page(), page.size(), page.sort().and(Sort.by("level")));
-                return new PageImpl<>(List.of(), pageable, 0);
+                return new PageResult<>(List.of(), 0, page.page(), page.size(), page.sort());
             }
             long total = rows.get(0).total();
             List<Level> content = applySort(rows.stream().map(LevelPageRow::level).toList(), page.sort());
-            Pageable pageable = PageRequest.of(page.page(), page.size(), page.sort().and(Sort.by("level")));
-            return new PageImpl<>(content, pageable, total);
+            return new PageResult<>(content, total, page.page(), page.size(), page.sort());
         } catch (DataAccessException ex) {
             if (isProcedureMissing(ex)) {
-                Pageable pageable = PageRequest.of(page.page(), page.size(), page.sort().and(Sort.by("level")));
-                return repository.findAll(pageable).map(entity -> LevelMapper.toDomain(entity, loadRewards(entity.getId())));
+                Pageable pageable = SpringPaginationMapper.toPageable(page.page(), page.size(), page.sort().and(SortSpec.by("level")));
+                return SpringPaginationMapper.toPageResult(repository.findAll(pageable).map(entity -> LevelMapper.toDomain(entity, loadRewards(entity.getId()))));
             }
             throw ProcedureExceptionTranslator.translate(ex);
         }
     }
 
-    private List<Level> applySort(List<Level> content, Sort sort) {
+    private List<Level> applySort(List<Level> content, SortSpec sort) {
         if (sort == null || sort.isUnsorted()) {
             return content;
         }
 
         java.util.Comparator<Level> combined = null;
-        for (Sort.Order order : sort) {
+        for (SortSpec.Order order : sort.getOrders()) {
             java.util.Comparator<Level> next = comparatorFor(order.getProperty());
             if (next == null) {
                 continue;
@@ -247,15 +244,15 @@ public class JpaLevelRepository implements LevelRepository {
         }).toList();
     }
 
-    private static String sortField(Sort sort) {
+    private static String sortField(SortSpec sort) {
         return "level";
     }
 
-    private static String sortDir(Sort sort) {
+    private static String sortDir(SortSpec sort) {
         if (sort == null || sort.isUnsorted()) {
             return "ASC";
         }
-        return sort.iterator().next().isDescending() ? "DESC" : "ASC";
+        return sort.getOrders().get(0).isDescending() ? "DESC" : "ASC";
     }
 
     private record LevelPageRow(Level level, long total) {}

@@ -16,8 +16,9 @@ import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Sort;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
+import com.letraaletra.api.shared.domain.pagination.SortDirection;
+import com.letraaletra.api.shared.domain.pagination.SortSpec;
 
 import java.util.UUID;
 
@@ -48,14 +49,14 @@ class GetUsersUseCaseTest {
 
     private AuthenticatedUser adminPrincipal;
     private AuthenticatedUser commonPrincipal;
-    private Page<User> mockPage;
+    private PageResult<User> mockPage;
 
     @BeforeEach
     @SuppressWarnings("unchecked")
     void setUp() {
         adminPrincipal = new AuthenticatedUser(UUID.randomUUID(), "AdminUser", true, false);
         commonPrincipal = new AuthenticatedUser(UUID.randomUUID(), "CommonUser", false, false);
-        mockPage = mock(Page.class);
+        mockPage = mock(PageResult.class);
         org.mockito.Mockito.lenient().when(mockPage.getContent()).thenReturn(java.util.List.of());
         org.mockito.Mockito.lenient().when(equippedItemsProvider.equippedFor(any())).thenReturn(java.util.Map.of());
     }
@@ -69,7 +70,7 @@ class GetUsersUseCaseTest {
         void execute_WhenAdminRequests_ShouldReturnOutputWithUsersPage() {
             int page = 0;
             int size = 15;
-            Sort sort = Sort.by(Sort.Direction.ASC, "username");
+            SortSpec sort = SortSpec.by(SortDirection.ASC, "username");
             GetUsersInput input = new GetUsersInput(adminPrincipal, page, size, sort);
 
             when(userRepository.get(any(UsersPage.class))).thenReturn(mockPage);
@@ -90,7 +91,7 @@ class GetUsersUseCaseTest {
         void execute_WhenCommonUserRequests_ShouldReturnOutputWithUsersPage() {
             int page = 0;
             int size = 15;
-            Sort sort = Sort.by(Sort.Direction.ASC, "username");
+            SortSpec sort = SortSpec.by(SortDirection.ASC, "username");
             GetUsersInput input = new GetUsersInput(commonPrincipal, page, size, sort);
 
             when(userRepository.get(any(UsersPage.class))).thenReturn(mockPage);
@@ -114,7 +115,7 @@ class GetUsersUseCaseTest {
         @Test
         @DisplayName("Deve propagar exceção quando o repositório falhar ao buscar a página de usuários")
         void execute_WhenRepositoryThrowsException_ShouldPropagateException() {
-            GetUsersInput input = new GetUsersInput(commonPrincipal, 0, 10, Sort.unsorted());
+            GetUsersInput input = new GetUsersInput(commonPrincipal, 0, 10, SortSpec.unsorted());
 
             when(userRepository.get(any(UsersPage.class)))
                     .thenThrow(new RuntimeException("Erro ao realizar consulta no banco de dados"));
@@ -136,7 +137,7 @@ class GetUsersUseCaseTest {
         @Test
         @DisplayName("Deve aceitar principal nulo no input e ainda consultar o repositório")
         void execute_WhenPrincipalIsNull_ShouldStillQueryRepository() {
-            GetUsersInput input = new GetUsersInput(null, 0, 10, Sort.unsorted());
+            GetUsersInput input = new GetUsersInput(null, 0, 10, SortSpec.unsorted());
 
             when(userRepository.get(any(UsersPage.class))).thenReturn(mockPage);
 

@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.context.annotation.Import;
-import org.springframework.data.domain.Page;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -76,7 +76,7 @@ class AuditAtomicityIntegrationTest {
 
         failureRecorder.recordFailure(sampleEvent("FAILED"));
 
-        Page<AuditEventDetails> failures = repository.find(
+        PageResult<AuditEventDetails> failures = repository.find(
                 new AuditEventFilter(null, null, AuditEventType.COMMAND_FAILED, null,
                         null, null, null, null, null, null, null, null, null),
                 0, 50, true);

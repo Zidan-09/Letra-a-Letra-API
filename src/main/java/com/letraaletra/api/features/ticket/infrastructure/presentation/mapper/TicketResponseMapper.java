@@ -3,7 +3,7 @@ package com.letraaletra.api.features.ticket.infrastructure.presentation.mapper;
 import com.letraaletra.api.features.ticket.domain.TicketDetails;
 import com.letraaletra.api.features.ticket.infrastructure.presentation.dto.response.ticket.TicketResponse;
 import com.letraaletra.api.shared.infrastructure.presentation.dto.response.PageResponse;
-import org.springframework.data.domain.Page;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
 
 public final class TicketResponseMapper {
 
@@ -27,7 +27,7 @@ public final class TicketResponseMapper {
         );
     }
 
-    public static PageResponse<TicketResponse> toPageResponse(Page<TicketDetails> tickets) {
+    public static PageResponse<TicketResponse> toPageResponse(PageResult<TicketDetails> tickets) {
         return new PageResponse<>(
                 tickets.getContent().stream().map(TicketResponseMapper::toResponse).toList(),
                 tickets.getNumber(),

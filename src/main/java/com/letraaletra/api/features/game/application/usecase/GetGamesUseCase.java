@@ -9,7 +9,7 @@ import com.letraaletra.api.features.game.domain.GamesPage;
 import com.letraaletra.api.features.game.domain.repository.GameRepository;
 import com.letraaletra.api.shared.application.port.AdminChecker;
 import com.letraaletra.api.shared.application.usecase.UseCase;
-import org.springframework.data.domain.Page;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
 
 public class GetGamesUseCase implements UseCase<GetGamesInput, GetGamesOutput> {
     private final GameRepository gameRepository;
@@ -27,7 +27,7 @@ public class GetGamesUseCase implements UseCase<GetGamesInput, GetGamesOutput> {
     public GetGamesOutput execute(GetGamesInput input) {
         adminChecker.check(input.principal(), PermissionKey.GAME, PermissionAction.VIEW);
 
-        Page<GameHistory> games = gameRepository.get(
+        PageResult<GameHistory> games = gameRepository.get(
                 new GamesPage(
                         input.page(),
                         input.size(),

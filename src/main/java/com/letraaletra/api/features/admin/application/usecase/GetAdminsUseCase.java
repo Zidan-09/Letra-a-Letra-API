@@ -9,7 +9,7 @@ import com.letraaletra.api.shared.domain.security.PermissionKey;
 import com.letraaletra.api.features.admin.domain.repository.AdminRepository;
 import com.letraaletra.api.shared.application.port.AdminChecker;
 import com.letraaletra.api.shared.application.usecase.UseCase;
-import org.springframework.data.domain.Page;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
 
 public class GetAdminsUseCase implements UseCase<GetAdminsInput, GetAdminsOutput> {
     private final AdminRepository adminRepository;
@@ -27,7 +27,7 @@ public class GetAdminsUseCase implements UseCase<GetAdminsInput, GetAdminsOutput
     public GetAdminsOutput execute(GetAdminsInput input) {
         adminChecker.check(input.principal(), PermissionKey.ADMIN, PermissionAction.VIEW);
 
-        Page<Admin> admins = adminRepository.getAdmins(new AdminsPage(
+        PageResult<Admin> admins = adminRepository.getAdmins(new AdminsPage(
                 input.page(),
                 input.size(),
                 input.sort()

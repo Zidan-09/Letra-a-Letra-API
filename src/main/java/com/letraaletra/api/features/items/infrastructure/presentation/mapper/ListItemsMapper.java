@@ -10,7 +10,8 @@ import com.letraaletra.api.features.items.infrastructure.presentation.dto.respon
 import com.letraaletra.api.shared.domain.AuthenticatedUser;
 import com.letraaletra.api.shared.infrastructure.presentation.Pageables;
 import com.letraaletra.api.shared.infrastructure.presentation.dto.response.PageResponse;
-import org.springframework.data.domain.Page;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
+import com.letraaletra.api.shared.infrastructure.presentation.SpringPaginationMapper;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
@@ -35,12 +36,12 @@ public class ListItemsMapper {
                 available,
                 pages.getPageNumber(),
                 pages.getPageSize(),
-                pages.getSort()
+                SpringPaginationMapper.fromSpringSort(pages.getSort())
         );
     }
 
     public static PageResponse<ItemResponse> toResponse(ListItemsOutput output) {
-        Page<Item> page = output.items();
+        PageResult<Item> page = output.items();
 
         return new PageResponse<>(
                 page.getContent().stream()

@@ -2,8 +2,8 @@ package com.letraaletra.api.features.game.domain.repository;
 
 import com.letraaletra.api.features.game.domain.history.GameHistory;
 import com.letraaletra.api.features.game.domain.GamesPage;
-import org.springframework.data.domain.Page;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
 
 public interface GetGames {
-    Page<GameHistory> get(GamesPage page);
+    PageResult<GameHistory> get(GamesPage page);
 }

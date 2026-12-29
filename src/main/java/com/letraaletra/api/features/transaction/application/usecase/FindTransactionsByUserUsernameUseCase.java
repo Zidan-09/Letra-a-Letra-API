@@ -12,7 +12,7 @@ import com.letraaletra.api.features.user.domain.exception.UserNotFoundException;
 import com.letraaletra.api.features.user.domain.repository.UserRepository;
 import com.letraaletra.api.shared.application.port.AdminChecker;
 import com.letraaletra.api.shared.application.usecase.UseCase;
-import org.springframework.data.domain.Page;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
 
 public class FindTransactionsByUserUsernameUseCase implements
         UseCase<FindTransactionsByUserUsernameInput, FindTransactionsByUserUsernameOutput> {
@@ -37,7 +37,7 @@ public class FindTransactionsByUserUsernameUseCase implements
         User user = userRepository.findByUsername(input.username())
                 .orElseThrow(UserNotFoundException::new);
 
-        Page<TransactionDetails> transactions = transactionRepository.getByUserId(user.getUserId(), new TransactionsPage(
+        PageResult<TransactionDetails> transactions = transactionRepository.getByUserId(user.getUserId(), new TransactionsPage(
                 input.page(),
                 input.size(),
                 input.sort()

@@ -9,10 +9,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
+import com.letraaletra.api.shared.domain.pagination.SortDirection;
+import com.letraaletra.api.shared.domain.pagination.SortSpec;
 
 import java.util.List;
 
@@ -30,13 +30,10 @@ class GetPublicGamesUseCaseTest {
 
     @Test
     void shouldReturnEmptyPageWhenNoPublicGamesExist() {
-        GetPublicGamesInput input = new GetPublicGamesInput(0, 10, Sort.unsorted());
+        GetPublicGamesInput input = new GetPublicGamesInput(0, 10, SortSpec.unsorted());
 
-        Page<Game> page = new PageImpl<>(
-                List.of(),
-                PageRequest.of(0, 10),
-                0
-        );
+        PageResult<Game> page = new PageResult<>(List.of(), 0
+        , 0, 10, SortSpec.unsorted());
 
         when(gameQueryService.getPublic(input))
                 .thenReturn(page);
@@ -52,16 +49,13 @@ class GetPublicGamesUseCaseTest {
 
     @Test
     void shouldReturnPublicGames() {
-        GetPublicGamesInput input = new GetPublicGamesInput(0, 10, Sort.unsorted());
+        GetPublicGamesInput input = new GetPublicGamesInput(0, 10, SortSpec.unsorted());
 
         Game game1 = mock(Game.class);
         Game game2 = mock(Game.class);
 
-        Page<Game> page = new PageImpl<>(
-                List.of(game1, game2),
-                PageRequest.of(0, 10),
-                2
-        );
+        PageResult<Game> page = new PageResult<>(List.of(game1, game2), 2
+        , 0, 10, SortSpec.unsorted());
 
         when(gameQueryService.getPublic(input))
                 .thenReturn(page);

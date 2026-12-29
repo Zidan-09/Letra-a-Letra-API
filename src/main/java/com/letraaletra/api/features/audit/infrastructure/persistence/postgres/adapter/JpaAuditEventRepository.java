@@ -10,8 +10,9 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.Tuple;
 import jakarta.persistence.TypedQuery;
 
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
+import com.letraaletra.api.shared.domain.pagination.SortDirection;
+import com.letraaletra.api.shared.domain.pagination.SortSpec;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
@@ -48,14 +49,12 @@ public class JpaAuditEventRepository implements SaveAuditEvent, FindAuditEvents 
     }
 
     @Override
-    public Page<AuditEventDetails> find(AuditEventFilter filter, int page, int size, boolean ascending) {
-        Sort sort = Sort.by(
-                ascending ? Sort.Direction.ASC : Sort.Direction.DESC,
+    public PageResult<AuditEventDetails> find(AuditEventFilter filter, int page, int size, boolean ascending) {
+        SortSpec sort = SortSpec.by(
+                ascending ? SortDirection.ASC : SortDirection.DESC,
                 "occurredAt",
                 "eventId"
         );
-
-        PageRequest pageable = PageRequest.of(page, size, sort);
 
         List<String> conditions = new ArrayList<>();
         StringBuilder dataJpql = new StringBuilder(SpringDataAuditEventRepository.FIND_DETAILS);
@@ -152,7 +151,7 @@ public class JpaAuditEventRepository implements SaveAuditEvent, FindAuditEvents 
 
         Long total = countQuery.getSingleResult();
 
-        return new PageImpl<>(content, pageable, total);
+        return new PageResult<>(content, total, page, size, sort);
     }
 
     @Override

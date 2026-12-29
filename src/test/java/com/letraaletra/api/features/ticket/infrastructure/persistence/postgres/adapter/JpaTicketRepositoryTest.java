@@ -12,10 +12,13 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Pageable;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import com.letraaletra.api.shared.domain.pagination.SortDirection;
+import com.letraaletra.api.shared.domain.pagination.SortSpec;
 
 import java.util.List;
 import java.util.Optional;
@@ -109,7 +112,7 @@ class JpaTicketRepositoryTest {
     @DisplayName("findUserTickets should page by user with createdAt sorting")
     void findUserTicketsShouldPageByUser() {
         when(springDataTicketRepository.findByUserId(any(UUID.class), any(Pageable.class)))
-                .thenReturn(new PageImpl<>(List.of()));
+                .thenReturn(new PageImpl<>(List.of(), org.springframework.data.domain.PageRequest.of(0, 20), 0));
 
         TicketsPage ticketsPage = new TicketsPage(2, 25, null);
         jpaTicketRepository.findUserTickets(UUID.randomUUID(), ticketsPage);
@@ -126,15 +129,15 @@ class JpaTicketRepositoryTest {
     @DisplayName("findTickets should apply ascending ordering when requested")
     void findTicketsShouldApplyAscendingOrdering() {
         when(springDataTicketRepository.findByCategoryUserId(anyString(), any(UUID.class), any(Pageable.class)))
-                .thenReturn(new PageImpl<>(List.of()));
+                .thenReturn(new PageImpl<>(List.of(), org.springframework.data.domain.PageRequest.of(0, 20), 0));
 
-        TicketsPage ticketsPage = new TicketsPage(0, 10, Sort.by(Sort.Direction.ASC, "createdAt"));
+        TicketsPage ticketsPage = new TicketsPage(0, 10, SortSpec.by(SortDirection.ASC, "createdAt"));
         jpaTicketRepository.findTickets(new TicketFilter(null, TicketCategory.BUG, UUID.randomUUID()), ticketsPage);
 
         ArgumentCaptor<Pageable> pageableCaptor = ArgumentCaptor.forClass(Pageable.class);
         verify(springDataTicketRepository).findByCategoryUserId(anyString(), any(UUID.class), pageableCaptor.capture());
 
-        assertEquals(Sort.by(Sort.Direction.ASC, "createdAt"), pageableCaptor.getValue().getSort());
+        assertEquals(org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.ASC, "createdAt"), pageableCaptor.getValue().getSort());
     }
 
     @Test
@@ -147,7 +150,7 @@ class JpaTicketRepositoryTest {
                 .thenReturn(projectionPage);
 
         TicketsPage ticketsPage = new TicketsPage(0, 20, null);
-        Page<TicketDetails> result = jpaTicketRepository.findTickets(
+        PageResult<TicketDetails> result = jpaTicketRepository.findTickets(
                 new TicketFilter(null, TicketCategory.BUG, ticket.getUserId()),
                 ticketsPage
         );
@@ -171,7 +174,7 @@ class JpaTicketRepositoryTest {
                 .thenReturn(projectionPage);
 
         TicketsPage ticketsPage = new TicketsPage(0, 20, null);
-        Page<TicketDetails> result = jpaTicketRepository.findByUsername("testuser", ticketsPage);
+        PageResult<TicketDetails> result = jpaTicketRepository.findByUsername("testuser", ticketsPage);
 
         assertNotNull(result.getContent());
         assertEquals(1, result.getContent().size());

@@ -1,11 +1,11 @@
 package com.letraaletra.api.features.levels.application.output;
 
 import com.letraaletra.api.features.levels.domain.Level;
-import org.springframework.data.domain.Page;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
 
 import java.util.List;
 
 public record GetLevelsOutput(
-        Page<Level> levels
+        PageResult<Level> levels
 ) {
 }

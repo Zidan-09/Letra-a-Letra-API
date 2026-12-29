@@ -3,6 +3,8 @@ package com.letraaletra.api.features.admin.infrastructure.persistence.postgres.a
 import com.letraaletra.api.features.admin.domain.Admin;
 import com.letraaletra.api.features.admin.domain.AdminsPage;
 import com.letraaletra.api.features.admin.domain.repository.AdminRepository;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
+import com.letraaletra.api.shared.infrastructure.presentation.SpringPaginationMapper;
 import com.letraaletra.api.features.admin.infrastructure.persistence.postgres.entity.AdminPermissionJpaEntity;
 import com.letraaletra.api.features.admin.infrastructure.persistence.postgres.jpa.SpringDataAdminRepository;
 import com.letraaletra.api.features.admin.infrastructure.persistence.postgres.jpa.SpringDataPermissionRepository;
@@ -118,7 +120,7 @@ public class JpaAdminRepository implements AdminRepository {
     }
 
     @Override
-    public Page<Admin> getAdmins(AdminsPage page) {
+    public PageResult<Admin> getAdmins(AdminsPage page) {
         if (jdbcTemplate == null) {
             return legacyGetAdmins(page);
         }
@@ -135,25 +137,23 @@ public class JpaAdminRepository implements AdminRepository {
                     limit, offset
             );
             if (rows.isEmpty()) {
-                Pageable pageable = PageRequest.of(page.page(), page.size(), page.sort());
-                return new PageImpl<>(List.of(), pageable, 0);
+                return new PageResult<>(List.of(), 0, page.page(), page.size(), page.sort());
             }
             long total = rows.get(0).total();
             List<Admin> content = rows.stream().map(AdminPageRow::admin).toList();
-            Pageable pageable = PageRequest.of(page.page(), page.size(), page.sort());
-            return new PageImpl<>(content, pageable, total);
+            return new PageResult<>(content, total, page.page(), page.size(), page.sort());
         } catch (DataAccessException ex) {
             if (isProcedureMissing(ex)) return legacyGetAdmins(page);
             throw ProcedureExceptionTranslator.translate(ex);
         }
     }
 
-    private Page<Admin> legacyGetAdmins(AdminsPage page) {
-        Pageable pageable = PageRequest.of(page.page(), page.size(), page.sort());
+    private PageResult<Admin> legacyGetAdmins(AdminsPage page) {
+        Pageable pageable = SpringPaginationMapper.toPageable(page.page(), page.size(), page.sort());
         var admins = repository.findAll(pageable);
         List<UUID> adminIds = admins.stream().map(e -> e.getId()).toList();
         Map<UUID, List<AdminPermissionJpaEntity>> permissionsByAdmin = permissionRepository.findByIdAdminIdIn(adminIds).stream().collect(Collectors.groupingBy(p -> p.getId().getAdminId()));
-        return admins.map(entity -> AdminJpaMapper.toDomain(entity, permissionsByAdmin.getOrDefault(entity.getId(), List.of())));
+        return SpringPaginationMapper.toPageResult(admins.map(entity -> AdminJpaMapper.toDomain(entity, permissionsByAdmin.getOrDefault(entity.getId(), List.of()))));
     }
 
     @Override

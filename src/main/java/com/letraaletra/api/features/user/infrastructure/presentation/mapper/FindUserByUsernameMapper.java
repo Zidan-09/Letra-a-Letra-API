@@ -8,7 +8,8 @@ import com.letraaletra.api.features.user.infrastructure.presentation.dto.respons
 import com.letraaletra.api.shared.domain.AuthenticatedUser;
 import com.letraaletra.api.shared.infrastructure.presentation.Pageables;
 import com.letraaletra.api.shared.infrastructure.presentation.dto.response.PageResponse;
-import org.springframework.data.domain.Page;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
+import com.letraaletra.api.shared.infrastructure.presentation.SpringPaginationMapper;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
@@ -28,12 +29,12 @@ public class FindUserByUsernameMapper {
                 username,
                 pages.getPageNumber(),
                 pages.getPageSize(),
-                pages.getSort()
+                SpringPaginationMapper.fromSpringSort(pages.getSort())
         );
     }
 
     public static PageResponse<UserResponse> toResponse(FindUserByUsernameOutput output) {
-        Page<User> page = output.users();
+        PageResult<User> page = output.users();
         Map<UUID, List<EquippedItem>> equippedByUser = output.equippedByUser();
 
         return new PageResponse<>(

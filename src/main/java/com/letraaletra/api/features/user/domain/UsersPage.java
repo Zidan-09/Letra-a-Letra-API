@@ -1,16 +1,16 @@
 package com.letraaletra.api.features.user.domain;
 
-import org.springframework.data.domain.Sort;
+import com.letraaletra.api.shared.domain.pagination.SortSpec;
 
 public record UsersPage(
         int page,
         int size,
-        Sort sort
+        SortSpec sort
 ) {
     public static UsersPage create(
             int page,
             int size,
-            Sort sort
+            SortSpec sort
     ) {
         return new UsersPage(
                 page,

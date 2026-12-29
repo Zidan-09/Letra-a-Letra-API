@@ -17,13 +17,13 @@ import com.letraaletra.api.features.reward.domain.Reward;
 import com.letraaletra.api.features.reward.domain.RewardType;
 import com.letraaletra.api.features.reward.domain.SoftCoinsReward;
 import com.letraaletra.api.infrastructure.persistence.ProcedureExceptionTranslator;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
+import com.letraaletra.api.shared.domain.pagination.SortSpec;
+import com.letraaletra.api.shared.infrastructure.presentation.SpringPaginationMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -104,7 +104,7 @@ public class JpaOfferRepository implements OfferRepository {
     }
 
     @Override
-    public Page<Offer> get(OffersPage page) {
+    public PageResult<Offer> get(OffersPage page) {
         if (jdbcTemplate == null) {
             return legacyGet(page);
         }
@@ -121,29 +121,27 @@ public class JpaOfferRepository implements OfferRepository {
                     limit, offset, sortField(page.sort()), sortDir(page.sort())
             );
             if (rows.isEmpty()) {
-                Pageable pageable = PageRequest.of(page.page(), page.size(), page.sort());
-                return new PageImpl<>(List.of(), pageable, 0);
+                return new PageResult<>(List.of(), 0, page.page(), page.size(), page.sort());
             }
             long total = rows.get(0).total();
             List<Offer> content = rows.stream().map(OfferPageRow::offer).toList();
-            Pageable pageable = PageRequest.of(page.page(), page.size(), page.sort());
-            return new PageImpl<>(content, pageable, total);
+            return new PageResult<>(content, total, page.page(), page.size(), page.sort());
         } catch (DataAccessException ex) {
             if (isProcedureMissing(ex)) return legacyGet(page);
             throw ProcedureExceptionTranslator.translate(ex);
         }
     }
 
-    private Page<Offer> legacyGet(OffersPage page) {
-        Pageable pageable = PageRequest.of(page.page(), page.size(), page.sort());
+    private PageResult<Offer> legacyGet(OffersPage page) {
+        Pageable pageable = SpringPaginationMapper.toPageable(page.page(), page.size(), page.sort());
         Page<OfferJpaEntity> entities = repository.findAll(pageable);
         Map<UUID, List<OfferReward>> rewardsByOffer = loadRewardsGrouped(
                 entities.stream().map(OfferJpaEntity::getId).toList()
         );
-        return entities.map(entity -> OfferMapper.toDomain(
+        return SpringPaginationMapper.toPageResult(entities.map(entity -> OfferMapper.toDomain(
                 entity,
                 rewardsByOffer.getOrDefault(entity.getId(), List.of())
-        ));
+        )));
     }
 
     @Override
@@ -265,11 +263,11 @@ public class JpaOfferRepository implements OfferRepository {
         return repository.findActiveExpiredIds(LocalDateTime.now());
     }
 
-    private static String sortField(Sort sort) {
+    private static String sortField(SortSpec sort) {
         if (sort == null || sort.isUnsorted()) {
             return "created_at";
         }
-        return switch (sort.iterator().next().getProperty()) {
+        return switch (sort.getOrders().get(0).getProperty()) {
             case "title" -> "title";
             case "price" -> "price";
             case "createdAt" -> "created_at";
@@ -279,11 +277,11 @@ public class JpaOfferRepository implements OfferRepository {
         };
     }
 
-    private static String sortDir(Sort sort) {
+    private static String sortDir(SortSpec sort) {
         if (sort == null || sort.isUnsorted()) {
             return "ASC";
         }
-        return sort.iterator().next().isDescending() ? "DESC" : "ASC";
+        return sort.getOrders().get(0).isDescending() ? "DESC" : "ASC";
     }
 
     private record OfferPageRow(Offer offer, long total) {}

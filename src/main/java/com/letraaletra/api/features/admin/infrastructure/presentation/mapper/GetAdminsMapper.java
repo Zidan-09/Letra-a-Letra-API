@@ -7,7 +7,8 @@ import com.letraaletra.api.features.admin.infrastructure.presentation.dto.respon
 import com.letraaletra.api.shared.domain.AuthenticatedUser;
 import com.letraaletra.api.shared.infrastructure.presentation.Pageables;
 import com.letraaletra.api.shared.infrastructure.presentation.dto.response.PageResponse;
-import org.springframework.data.domain.Page;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
+import com.letraaletra.api.shared.infrastructure.presentation.SpringPaginationMapper;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
@@ -23,12 +24,12 @@ public class GetAdminsMapper {
                 principal,
                 pages.getPageNumber(),
                 pages.getPageSize(),
-                pages.getSort()
+                SpringPaginationMapper.fromSpringSort(pages.getSort())
         );
     }
 
     public static PageResponse<AdminResponse> toResponse(GetAdminsOutput output) {
-        Page<Admin> page = output.admins();
+        PageResult<Admin> page = output.admins();
 
         return new PageResponse<>(
                 page.getContent().stream()

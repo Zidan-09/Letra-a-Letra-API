@@ -1,10 +1,10 @@
 package com.letraaletra.api.features.items.domain.catalog;
 
-import org.springframework.data.domain.Sort;
+import com.letraaletra.api.shared.domain.pagination.SortSpec;
 
 public record ItemsPage(
         int page,
         int size,
-        Sort sort
+        SortSpec sort
 ) {
 }

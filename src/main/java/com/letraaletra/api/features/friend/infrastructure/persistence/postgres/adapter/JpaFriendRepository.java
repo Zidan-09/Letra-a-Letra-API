@@ -9,8 +9,8 @@ import com.letraaletra.api.features.friend.infrastructure.persistence.postgres.j
 import com.letraaletra.api.features.friend.infrastructure.persistence.postgres.mapper.FriendMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
+import com.letraaletra.api.shared.infrastructure.presentation.SpringPaginationMapper;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
@@ -30,11 +30,11 @@ public class JpaFriendRepository implements FriendRepository {
     }
 
     @Override
-    public Page<Friend> getFriends(UUID userId, FriendsPage page) {
-        Pageable pageable = PageRequest.of(page.page(), page.size(), page.sort());
+    public PageResult<Friend> getFriends(UUID userId, FriendsPage page) {
+        Pageable pageable = SpringPaginationMapper.toPageable(page.page(), page.size(), page.sort());
 
-        return repository.getFriendsList(userId, FriendStatus.ACCEPT, pageable)
-                .map(FriendMapper::toDomain);
+        return SpringPaginationMapper.toPageResult(repository.getFriendsList(userId, FriendStatus.ACCEPT, pageable)
+                .map(FriendMapper::toDomain));
     }
 
     @Override

@@ -7,8 +7,8 @@ import com.letraaletra.api.features.transaction.domain.repository.TransactionRep
 import com.letraaletra.api.features.transaction.domain.Transaction;
 import com.letraaletra.api.features.transaction.infrastructure.persistence.postgres.jpa.SpringDataTransactionRepository;
 import com.letraaletra.api.features.transaction.infrastructure.persistence.postgres.mapper.TransactionMapper;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
+import com.letraaletra.api.shared.infrastructure.presentation.SpringPaginationMapper;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
@@ -32,27 +32,19 @@ public class JpaTransactionRepository implements TransactionRepository {
     }
 
     @Override
-    public Page<TransactionDetails> get(TransactionsPage page) {
-        Pageable pageable = PageRequest.of(
-                page.page(),
-                page.size(),
-                page.sort()
-        );
+    public PageResult<TransactionDetails> get(TransactionsPage page) {
+        Pageable pageable = SpringPaginationMapper.toPageable(page.page(), page.size(), page.sort());
 
-        return repository.findAllDetails(pageable)
-                .map(TransactionMapper::toDetails);
+        return SpringPaginationMapper.toPageResult(repository.findAllDetails(pageable)
+                .map(TransactionMapper::toDetails));
     }
 
     @Override
-    public Page<TransactionDetails> getByUserId(UUID userId, TransactionsPage page) {
-        Pageable pageable = PageRequest.of(
-                page.page(),
-                page.size(),
-                page.sort()
-        );
+    public PageResult<TransactionDetails> getByUserId(UUID userId, TransactionsPage page) {
+        Pageable pageable = SpringPaginationMapper.toPageable(page.page(), page.size(), page.sort());
 
-        return repository.findByUserIdDetails(userId, pageable)
-                .map(TransactionMapper::toDetails);
+        return SpringPaginationMapper.toPageResult(repository.findByUserIdDetails(userId, pageable)
+                .map(TransactionMapper::toDetails));
     }
 
     @Override

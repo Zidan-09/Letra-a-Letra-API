@@ -6,7 +6,8 @@ import com.letraaletra.api.features.levels.domain.Level;
 import com.letraaletra.api.features.levels.infrastructure.presentation.dto.response.level.LevelResponse;
 import com.letraaletra.api.shared.infrastructure.presentation.Pageables;
 import com.letraaletra.api.shared.infrastructure.presentation.dto.response.PageResponse;
-import org.springframework.data.domain.Page;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
+import com.letraaletra.api.shared.infrastructure.presentation.SpringPaginationMapper;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
@@ -21,12 +22,12 @@ public class GetLevelsMapper {
         return new GetLevelsInput(
                 pages.getPageNumber(),
                 pages.getPageSize(),
-                pages.getSort()
+                SpringPaginationMapper.fromSpringSort(pages.getSort())
         );
     }
 
     public static PageResponse<LevelResponse> toResponse(GetLevelsOutput output) {
-        Page<Level> page = output.levels();
+        PageResult<Level> page = output.levels();
 
         return new PageResponse<>(
                 page.getContent().stream()

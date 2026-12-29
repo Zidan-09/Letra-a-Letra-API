@@ -20,7 +20,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.PageImpl;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
+import com.letraaletra.api.shared.domain.pagination.SortSpec;
 import org.springframework.data.domain.PageRequest;
 
 import java.time.LocalDateTime;
@@ -78,7 +79,7 @@ class TransactionAuditBackfillRunnerTest {
         );
 
         when(transactionRepository.get(any()))
-                .thenReturn(new PageImpl<>(List.of(details), PageRequest.of(0, 500), 1));
+                .thenReturn(new PageResult<>(List.of(details), 1, 0, 500, SortSpec.unsorted()));
         when(existenceChecker.existsByTransactionId(transactionId)).thenReturn(false);
 
         runner.run();
@@ -118,7 +119,7 @@ class TransactionAuditBackfillRunnerTest {
         );
 
         when(transactionRepository.get(any()))
-                .thenReturn(new PageImpl<>(List.of(details), PageRequest.of(0, 500), 1));
+                .thenReturn(new PageResult<>(List.of(details), 1, 0, 500, SortSpec.unsorted()));
         when(existenceChecker.existsByTransactionId(existingTransactionId)).thenReturn(true);
 
         runner.run();
@@ -148,7 +149,7 @@ class TransactionAuditBackfillRunnerTest {
         );
 
         when(transactionRepository.get(any()))
-                .thenReturn(new PageImpl<>(List.of(details), PageRequest.of(0, 500), 1));
+                .thenReturn(new PageResult<>(List.of(details), 1, 0, 500, SortSpec.unsorted()));
         when(existenceChecker.existsByTransactionId(transactionId)).thenReturn(false);
 
         runner.run();

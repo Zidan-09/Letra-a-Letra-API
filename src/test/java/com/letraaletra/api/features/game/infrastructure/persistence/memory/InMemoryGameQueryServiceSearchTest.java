@@ -12,8 +12,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Sort;
+import com.letraaletra.api.shared.domain.pagination.PageResult;
+import com.letraaletra.api.shared.domain.pagination.SortDirection;
+import com.letraaletra.api.shared.domain.pagination.SortSpec;
 
 import java.util.List;
 import java.util.UUID;
@@ -56,9 +57,9 @@ class InMemoryGameQueryServiceSearchTest {
     @Test
     void shouldFindByPartialNameIgnoringCase() {
         FindActiveGameByRoomNameInput input =
-                new FindActiveGameByRoomNameInput(principal, "casa", 0, 10, Sort.unsorted());
+                new FindActiveGameByRoomNameInput(principal, "casa", 0, 10, SortSpec.unsorted());
 
-        Page<Game> page = queryService.searchActiveByRoomName(input);
+        PageResult<Game> page = queryService.searchActiveByRoomName(input);
 
         assertEquals(3, page.getTotalElements());
         assertTrue(page.getContent().stream().map(Game::getRoomName).toList()
@@ -68,9 +69,9 @@ class InMemoryGameQueryServiceSearchTest {
     @Test
     void shouldOrderPrefixMatchesFirstThenAlphabetically() {
         FindActiveGameByRoomNameInput input =
-                new FindActiveGameByRoomNameInput(principal, "casa", 0, 10, Sort.unsorted());
+                new FindActiveGameByRoomNameInput(principal, "casa", 0, 10, SortSpec.unsorted());
 
-        Page<Game> page = queryService.searchActiveByRoomName(input);
+        PageResult<Game> page = queryService.searchActiveByRoomName(input);
 
         List<String> names = page.getContent().stream().map(Game::getRoomName).toList();
 
@@ -80,9 +81,9 @@ class InMemoryGameQueryServiceSearchTest {
     @Test
     void shouldReturnEmptyWhenNoMatch() {
         FindActiveGameByRoomNameInput input =
-                new FindActiveGameByRoomNameInput(principal, "zzz", 0, 10, Sort.unsorted());
+                new FindActiveGameByRoomNameInput(principal, "zzz", 0, 10, SortSpec.unsorted());
 
-        Page<Game> page = queryService.searchActiveByRoomName(input);
+        PageResult<Game> page = queryService.searchActiveByRoomName(input);
 
         assertTrue(page.isEmpty());
         assertEquals(0, page.getTotalElements());
@@ -91,9 +92,9 @@ class InMemoryGameQueryServiceSearchTest {
     @Test
     void shouldPaginateResults() {
         FindActiveGameByRoomNameInput first =
-                new FindActiveGameByRoomNameInput(principal, "casa", 0, 2, Sort.unsorted());
+                new FindActiveGameByRoomNameInput(principal, "casa", 0, 2, SortSpec.unsorted());
         FindActiveGameByRoomNameInput second =
-                new FindActiveGameByRoomNameInput(principal, "casa", 1, 2, Sort.unsorted());
+                new FindActiveGameByRoomNameInput(principal, "casa", 1, 2, SortSpec.unsorted());
 
         assertEquals(2, queryService.searchActiveByRoomName(first).getContent().size());
         assertEquals(1, queryService.searchActiveByRoomName(second).getContent().size());
