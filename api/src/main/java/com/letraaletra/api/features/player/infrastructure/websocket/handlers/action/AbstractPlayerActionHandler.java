@@ -8,9 +8,11 @@ import com.letraaletra.api.features.player.domain.HandlerResult;
 import com.letraaletra.api.features.player.domain.Player;
 import com.letraaletra.api.features.game.domain.board.power.action.GameAction;
 import com.letraaletra.api.features.player.infrastructure.presentation.dto.request.PlayerActionRequest;
+import com.letraaletra.api.features.game.infrastructure.websocket.assembler.GameResponseAssembler;
 import com.letraaletra.api.features.player.infrastructure.presentation.dto.response.PlayerActionResponse;
 import com.letraaletra.api.features.player.infrastructure.presentation.mapper.PlayerActionMapper;
 import com.letraaletra.api.shared.application.usecase.UseCase;
+import com.letraaletra.api.shared.infrastructure.presentation.dto.response.WsResponse;
 import org.springframework.web.socket.WebSocketSession;
 
 import java.util.List;
@@ -21,13 +23,16 @@ public abstract class AbstractPlayerActionHandler<T extends PlayerActionRequest>
 
     protected final UseCase<PlayerActionInput, PlayerActionOutput> useCase;
     protected final PlayerNotifier notifier;
+    protected final GameResponseAssembler gameResponseAssembler;
 
     public AbstractPlayerActionHandler(
             UseCase<PlayerActionInput, PlayerActionOutput> useCase,
-            PlayerNotifier notifier
+            PlayerNotifier notifier,
+            GameResponseAssembler gameResponseAssembler
     ) {
         this.useCase = useCase;
         this.notifier = notifier;
+        this.gameResponseAssembler = gameResponseAssembler;
     }
 
     @Override
@@ -51,6 +56,19 @@ public abstract class AbstractPlayerActionHandler<T extends PlayerActionRequest>
     protected abstract GameAction createAction(T request);
 
     protected void afterHandle(PlayerActionOutput output) {
+        output.gameOver().ifPresent(gameOver -> {
+            WsResponse dto = gameResponseAssembler.assembleGameOver(
+                    output.game(),
+                    gameOver,
+                    output.handledGameOver()
+            );
+
+            List<String> socketIds = output.game().getParticipants().getParticipants().stream()
+                    .map(Participant::getSocketId)
+                    .toList();
+
+            notifier.notifyAll(socketIds, dto);
+        });
     }
 
     private void send(PlayerActionOutput output) {
