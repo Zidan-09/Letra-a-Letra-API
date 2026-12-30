@@ -49,10 +49,19 @@ public class InMemoryWsConnectionRegistry implements WsConnectionRegistry, WsSes
         String sessionId = session.getId();
         String userId = session.getUserId();
 
+        // Sessao anonima (handshake permitAll sem token valido): no Spring
+        // ela era registrada no mapa por sessionId com userId null e
+        // descartada nas mensagens. ConcurrentHashMap rejeita valor null:
+        // nao registrar (o put com null lancava NPE no @OnOpen e o
+        // websockets-next fechava a conexao com 1011 — paridade Fase 9).
+        if (userId == null) {
+            return;
+        }
+
         ReentrantLock lock = lockFor(userId);
         lock.lock();
         try {
-            String oldSessionId = userId == null ? null : sessionIdByUserId.put(userId, sessionId);
+            String oldSessionId = sessionIdByUserId.put(userId, sessionId);
 
             if (oldSessionId != null && !oldSessionId.equals(sessionId)) {
                 userIdBySessionId.remove(oldSessionId);

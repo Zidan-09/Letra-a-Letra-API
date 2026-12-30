@@ -53,6 +53,7 @@ import io.vertx.ext.web.RoutingContext;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
@@ -251,6 +252,12 @@ public class AdminResource {
     @Consumes(MediaType.APPLICATION_JSON)
     public Response activate(@QueryParam("token") String token,
                              @Valid ActivateAccountRequest request) {
+        // `@RequestParam String token` obrigatorio no Spring: ausente ->
+        // 400 INVALID_REQUEST antes do use case. `@QueryParam` JAX-RS
+        // devolve null; sem esta guarda o hash(null) virava 500 (Fase 9).
+        if (token == null || token.isBlank()) {
+            throw new BadRequestException();
+        }
         ActivateAccountInput input = ActivateAccountMapper.toInput(token, request);
 
         activateAccountUseCase.execute(input);

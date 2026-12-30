@@ -1,8 +1,14 @@
-// Snapshot semântico HTTP + WS (Fase 0 — docs/QUARKUS_MIGRATION_PLAN.md §9.2).
+// Snapshot semântico HTTP + WS (Fase 0 — docs/QUARKUS_MIGRATION_PLAN.md §9.2;
+// reutilizado no dual-run da Fase 9, §9.5, contra bancos gêmeos).
 // Uso: API local de pé (profile test) + MailHog;  node tools/snapshot.js
 // Saída: docs/baseline/snapshots/{http,ws}-snapshot.{json,md}
+// Fase 9 (env vars, todas opcionais):
+//   SNAPSHOT_OUT_DIR   diretório de saída (default docs/baseline/snapshots)
+//   SNAPSHOT_VARIANT   rótulo spring|quarkus gravado no metadado
+//   SNAPSHOT_FIXED_USER=1  e-mail fixo do usuário snapshot (sem stamp temporal)
+//                      para que as duas metades do dual-run partam do mesmo dado
 
-import { readFileSync, readdirSync, mkdirSync, writeFileSync } from "node:fs";
+import { readFileSync, readdirSync, mkdirSync, writeFileSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
@@ -14,7 +20,14 @@ import { Admin } from "./models/Admin.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, "..");
-const outDir = join(root, "docs", "baseline", "snapshots");
+const outDir = process.env.SNAPSHOT_OUT_DIR
+    ? join(root, process.env.SNAPSHOT_OUT_DIR)
+    : join(root, "docs", "baseline", "snapshots");
+const variant = process.env.SNAPSHOT_VARIANT || null;
+// Controllers vivem em api/ desde a Fase 2 (extração do lal-core); fallback à raiz (Fase 0).
+const controllersDir = existsSync(join(root, "api", "src", "main", "java"))
+    ? join(root, "api", "src", "main", "java")
+    : join(root, "src", "main", "java");
 
 const VOLATILE_HEADERS = new Set(["date", "connection", "keep-alive", "transfer-encoding", "content-length"]);
 const RELEVANT_HEADERS = ["content-type", "www-authenticate", "allow", "retry-after", "location"];
@@ -65,7 +78,7 @@ function annotationPaths(args) {
 }
 
 function extractEndpoints() {
-    const controllers = collectControllers(join(root, "src", "main", "java")).sort();
+    const controllers = collectControllers(controllersDir).sort();
     const endpoints = [];
 
     for (const file of controllers) {
@@ -161,9 +174,9 @@ async function probe(method, path, body, token) {
 
 function writeMarkdown(result) {
     const lines = [];
-    lines.push("# Snapshot HTTP semântico — baseline Spring (Fase 0)");
+    lines.push(`# Snapshot HTTP semântico — ${result.variant || "baseline Spring (Fase 0)"}`);
     lines.push("");
-    lines.push(`Gerado por \`tools/snapshot.js\` em ${result.generatedAt} — API ${endpoint} (profile test, H2 em memória).`);
+    lines.push(`Gerado por \`tools/snapshot.js\` em ${result.generatedAt} — API ${endpoint} (profile test).`);
     lines.push("");
     lines.push("Cada endpoint é sondado duas vezes: **anon** (sem `Authorization`) e **auth** (Bearer do usuário snapshot; endpoints `/admin` usam o super-admin).");
     lines.push("Corpos são normalizados (UUID → `<uuid>`, timestamps → `<timestamp>`) e ordenados por chave; `bodySchema` resume a estrutura.");
@@ -241,7 +254,7 @@ async function wsScenario(name, url, { sendAfterOpen } = {}) {
 
 function writeWsMarkdown(result) {
     const lines = [];
-    lines.push("# Snapshot WS — baseline Spring (Fase 0)");
+    lines.push(`# Snapshot WS — ${result.variant || "baseline Spring (Fase 0)"}`);
     lines.push("");
     lines.push(`Gerado por \`tools/snapshot.js\` em ${result.generatedAt}.`);
     lines.push("");
@@ -270,13 +283,14 @@ if (endpoints.length === 0) {
 console.log(`Endpoints extraídos: ${endpoints.length}`);
 
 const byController = new Map(endpoints.map(e => [e.controller, e]));
-const emptyControllers = collectControllers(join(root, "src", "main", "java"))
+const emptyControllers = collectControllers(controllersDir)
     .map(f => f.split(/[\\/]/).pop().replace(".java", ""))
     .filter(name => !byController.has(name));
 if (emptyControllers.length) console.log(`Controllers sem endpoint extraído: ${emptyControllers.join(", ")}`);
 
 const stamp = Date.now();
-const user = new User("snapshooter", `snapshooter-${stamp}@email.com`, "12345678");
+const fixedEmail = process.env.SNAPSHOT_FIXED_USER === "1";
+const user = new User("snapshooter", fixedEmail ? "snapshooter-fase9@email.com" : `snapshooter-${stamp}@email.com`, "12345678");
 
 try {
     await AuthFlow.register(user);
@@ -310,6 +324,7 @@ console.log("");
 const httpResult = {
     generatedAt: new Date().toISOString(),
     api: endpoint,
+    variant,
     total: results.length,
     endpoints: results
 };
@@ -317,6 +332,7 @@ const httpResult = {
 const wsResult = {
     generatedAt: new Date().toISOString(),
     api: endpoint,
+    variant,
     scenarios: []
 };
 

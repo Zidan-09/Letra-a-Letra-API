@@ -1,0 +1,26 @@
+﻿ admin|1|c14367d4dea5844a3b35a71e1e89971a
+ admin_password_reset_token|0|<empty>
+ admin_permission|3|6f9484d0eb9cdc8e7159cdafb9502da9
+ admin_setup_password_token|0|<empty>
+ audit_event|1|e46c02a9b1e3aaa6752c261e9da15831
+ ban_history|0|<empty>
+ friend|0|<empty>
+ game|0|<empty>
+ item_definition|0|<empty>
+ level|0|<empty>
+ level_reward|0|<empty>
+ match_players|0|<empty>
+ match_spectators|0|<empty>
+ matches|0|<empty>
+ offer|0|<empty>
+ offer_reward|0|<empty>
+ password_reset_code|0|<empty>
+ ticket|0|<empty>
+ transaction|0|<empty>
+ "user"|1|473fb287de713f8f0a287190abd8c13c
+ user_active_effect|0|<empty>
+ user_item|0|<empty>
+ user_session|1|74a06985ff6e34dbb2fdd188808aeee8
+ user_stats|1|bb12c56ac75e5b836244af731b9625f9
+ user_wallet|1|ab6b0f60d08dd94e2d626d29d92e616d
+

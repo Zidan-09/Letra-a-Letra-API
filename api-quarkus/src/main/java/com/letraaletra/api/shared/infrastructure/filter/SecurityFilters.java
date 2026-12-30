@@ -46,6 +46,48 @@ import java.util.concurrent.ExecutorService;
 @ApplicationScoped
 public class SecurityFilters {
 
+    /**
+     * Segmentos literais de rotas irmãs capturados pelas rotas vert.x com
+     * `:param` (ex.: {@code /ticket/my} casa {@code /ticket/:ticketId}).
+     * Nunca são {@code UUID} e nunca disparam a guarda.
+     */
+    private static final java.util.Set<String> LITERAL_SEGMENTS = java.util.Set.of(
+            "my", "public", "active", "username", "transactions", "pending", "sent",
+            "request", "accept", "reject", "remove", "cancel", "code", "room-name",
+            "untracked", "resource", "items", "wallet", "disable", "enable",
+            "google", "refresh", "logout", "forgot-password", "verify-reset-code",
+            "reset-password", "nickname", "me", "auth", "activate", "email",
+            "value", "resolve", "offers", "buy",
+            // /admin/:adminId captura literais de 2 segmentos sob /admin
+            "ticket", "audit", "logs"
+    );
+
+    /** Templates JAX-RS cujos `@PathParam *Id` são `UUID` (espelho dos resources Quarkus). */
+    private static final String[] UUID_PATH_TEMPLATES = {
+            "/user/:userId/items",
+            "/user/items/:itemId/consume",
+            "/user/items/:itemId/equip",
+            "/user/items/:itemId",
+            "/user/:userId/ban",
+            "/user/:userId/unban",
+            "/user/:userId/grant-reward",
+            "/user/:userId/wallet/revoke",
+            "/admin/:adminId",
+            "/admin/items/:itemId",
+            "/admin/items/:itemId/enable",
+            "/admin/items/:itemId/disable",
+            "/admin/ticket/:ticketId/resolve",
+            "/admin/audit/user/:userId",
+            "/offer/:offerId",
+            "/offer/enable/:offerId",
+            "/offer/disable/:offerId",
+            "/shop/offers/:offerId/buy",
+            "/level/:levelId",
+            "/ticket/:ticketId",
+            "/transaction/:transactionId",
+            "/transaction/user/:userId",
+    };
+
     @Inject
     MdcOperationContext operationContext;
 
@@ -68,13 +110,46 @@ public class SecurityFilters {
         router.route().order(0).handler(this::correlationAndAudit);
         router.route().order(1).handler(this::authenticateAndAuthorize);
         router.route().order(2).handler(rateLimitFilter::filter);
+        // Rotas Vert.x com params nomeados para popular `context.pathParams()`
+        // nos templates UUID conhecidos, para que `hasInvalidUuidPathParam`
+        // enxergue os valores antes do matching JAX-RS (que trata UUID
+        // invalido como 404). `gameId` (logs) e `id` (auditoria) sao
+        // String no Spring e ficam de fora — a guarda os ignora.
+        for (String template : UUID_PATH_TEMPLATES) {
+            router.route(template).order(-1).handler(context -> context.next());
+        }
     }
 
     private void correlationAndAudit(RoutingContext context) {
         String requestId = UUID.randomUUID().toString();
         String sourceDetail = context.request().method().name() + " " + context.request().path();
         operationContext.bindRequest(requestId, sourceDetail);
+        // Headers de seguranca do Spring Security (defaults de
+        // `headers()`/`cacheControl`): cache-control/expires/pragma +
+        // x-content-type-options/x-xss-protection; `vary` e emitido pelo
+        // CORS do Quarkus quando ha Origin valida. Paridade Fase 9 (diff
+        // semantico de headers, plano §9.3).
+        context.response().headers()
+                .add("Cache-Control", "no-cache, no-store, max-age=0, must-revalidate")
+                .add("Expires", "0")
+                .add("Pragma", "no-cache")
+                .add("X-Content-Type-Options", "nosniff")
+                .add("X-XSS-Protection", "0")
+                .add("Vary", "Origin, Access-Control-Request-Method, Access-Control-Request-Headers");
+
         context.addHeadersEndHandler(event -> {
+            // O Spring emite Content-Type mesmo sem corpo (204 logout);
+            // o 401 vazio do filtro nao o recebe (paridade Fase 9).
+            if (context.response().getStatusCode() == 204
+                    && !context.response().headers().contains("Content-Type")) {
+                context.response().putHeader("Content-Type", "application/json");
+            }
+            // O writer do RESTEasy emite "application/json;charset=UTF-8";
+            // o Spring nao inclui charset (paridade Fase 9).
+            String ct = context.response().headers().get("Content-Type");
+            if (ct != null && ct.startsWith("application/json;")) {
+                context.response().putHeader("Content-Type", "application/json");
+            }
             try {
                 audit(context);
             } finally {
@@ -83,6 +158,50 @@ public class SecurityFilters {
             }
         });
         context.next();
+    }
+
+    /**
+     * Paridade de conversão de {@code @PathVariable UUID} do Spring
+     * ({@code MethodArgumentTypeMismatchException} → 400
+     * {@code INVALID_REQUEST}): o RESTEasy Reactive trata
+     * {@code @PathParam UUID} inválido como rota não-casada (404), então
+     * todo template {@code *Id} (valor não-UUID) é respondido aqui.
+     *
+     * <p>Roda no filtro de autenticação — <b>depois</b> do 401 anon do
+     * Spring Security — porque no duplo snapshot da Fase 9 as rotas
+     * protegidas respondem 401 sem token mesmo com UUID inválido no path;
+     * só com token válido/inválido cai em 400/401 pela cadeia normal.
+     * Os únicos {@code *Id} declarados {@code String}/{@code @PathVariable
+     * String} no Spring são {@code gameId} (logs de jogo) e {@code id}
+     * (auditoria de recurso), cujos valores não-UUID passam intactos.</p>
+     */
+    private boolean hasInvalidUuidPathParam(RoutingContext context) {
+        for (Map.Entry<String, String> entry : context.pathParams().entrySet()) {
+            String name = entry.getKey();
+            if (!name.endsWith("Id") || "gameId".equals(name)) {
+                continue;
+            }
+            String value = entry.getValue();
+            // A rota vert.x captura segmentos literais de rotas irmas
+            // (ex.: GET /ticket/my casa /ticket/:ticketId com
+            // ticketId="my"); literais conhecidos nunca sao UUID.
+            if (LITERAL_SEGMENTS.contains(value)) {
+                continue;
+            }
+            if (!isUuid(value)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean isUuid(String value) {
+        try {
+            UUID.fromString(value);
+            return true;
+        } catch (RuntimeException ignored) {
+            return false;
+        }
     }
 
     private void authenticateAndAuthorize(RoutingContext context) {
@@ -100,6 +219,23 @@ public class SecurityFilters {
                 // sendError(401) Spring: corpo vazio, sem JSON de erro.
                 context.response().setStatusCode(401).end();
             }
+            return;
+        }
+
+        // Ordem do Spring: seguranca (401) -> media type (415) ->
+        // conversao de path param (400). Rotas multipart com
+        // Content-Type nao-multipart devem cair no 415 do JAX-RS,
+        // nao na guarda UUID (paridade Fase 9, PUT /admin/items).
+        String contentType = context.request().getHeader("Content-Type");
+        // So PUT /admin/items/{itemId} (e POST /admin/items) sao multipart:
+        // GET/DELETE/PATCH do mesmo prefixo mantem a guarda UUID (Spring 400).
+        boolean multipartMismatch = "PUT".equals(method) && path.startsWith("/admin/items")
+                && (contentType == null || !contentType.toLowerCase().contains("multipart/form-data"));
+        if (!multipartMismatch && hasInvalidUuidPathParam(context)) {
+            context.response()
+                    .setStatusCode(400)
+                    .putHeader("Content-Type", "application/json")
+                    .end("{\"success\":false,\"code\":\"INVALID_REQUEST\",\"message\":\"Requisição inválida.\"}");
             return;
         }
 
@@ -124,6 +260,13 @@ public class SecurityFilters {
                 if (principal != null) {
                     JwtPrincipalIdentityAccessor.set(principal);
                     JwtPrincipalIdentityAccessor.set(context, principal);
+                }
+                if (principal != null && !multipartMismatch && hasInvalidUuidPathParam(context)) {
+                    context.response()
+                            .setStatusCode(400)
+                            .putHeader("Content-Type", "application/json")
+                            .end("{\"success\":false,\"code\":\"INVALID_REQUEST\",\"message\":\"Requisição inválida.\"}");
+                    return;
                 }
                 if (permitAll || principal != null) {
                     context.next();

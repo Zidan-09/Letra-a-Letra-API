@@ -30,6 +30,13 @@ public class ParticipantDisconnectListener implements WsLifecycleListener {
     public void onDisconnected(WsSessionContext session) {
         String userId = session.getUserId();
 
+        // Mesma guarda do ParticipantReconnectListener: sessao anonima
+        // (handshake sem token valido) nao tem o que desconectar; sem ela
+        // o use case lancava NPE (paridade Fase 9).
+        if (userId == null) {
+            return;
+        }
+
         DisconnectParticipantInput input = DisconnectParticipantMapper.toInput(userId, session.getId());
 
         Optional<DisconnectParticipantOutput> output = useCase.execute(input);

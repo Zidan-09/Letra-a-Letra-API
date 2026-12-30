@@ -56,18 +56,36 @@ public class JsonBodyValidationFilter implements ContainerRequestFilter {
         if (entityStream == null) {
             return;
         }
-        requestContext.setEntityStream(new ValidatingInputStream(entityStream, objectMapper));
+        requestContext.setEntityStream(new ValidatingInputStream(entityStream, objectMapper, requestDto(requestContext)));
+    }
+
+    private Class<?> requestDto(ContainerRequestContext requestContext) {
+        // Em @PreMatching, getPath() retorna com barra inicial ("/offer").
+        String path = requestContext.getUriInfo().getPath();
+        if (path != null && path.startsWith("/")) {
+            path = path.substring(1);
+        }
+        String method = requestContext.getMethod();
+        // DTOs com primitivos obrigatórios (boolean/long/int) cuja
+        // ausência o Spring classifica como INVALID_INPUT. Mantido
+        // explícito para não var strong o classpath em runtime.
+        if ("POST".equals(method) && "offer".equals(path)) {
+            return com.letraaletra.api.features.offers.infrastructure.presentation.dto.request.RegisterOfferRequest.class;
+        }
+        return null;
     }
 
     /** Le tudo na primeira leitura, valida a sintaxe JSON e sinaliza falha de parse. */
     static final class ValidatingInputStream extends FilterInputStream {
         private final ObjectMapper mapper;
+        private final Class<?> dtoType;
         private ByteArrayInputStream validated;
         private boolean initialized;
 
-        ValidatingInputStream(InputStream in, ObjectMapper mapper) {
+        ValidatingInputStream(InputStream in, ObjectMapper mapper, Class<?> dtoType) {
             super(in);
             this.mapper = mapper;
+            this.dtoType = dtoType;
         }
 
         private void init() throws IOException {
@@ -78,7 +96,25 @@ public class JsonBodyValidationFilter implements ContainerRequestFilter {
             byte[] body = in.readAllBytes();
             if (body.length > 0) {
                 try {
-                    mapper.readTree(new String(body, StandardCharsets.UTF_8));
+                    com.fasterxml.jackson.databind.JsonNode root =
+                            mapper.readTree(new String(body, StandardCharsets.UTF_8));
+                    // Paridade com o Jackson do Spring: DTO com campo
+                    // primitivo obrigatorio ausente (ex.: boolean
+                    // `repeatable` em RegisterOfferRequest) falha na
+                    // desserializacao (HttpMessageNotReadable -> 400
+                    // INVALID_INPUT) antes da Bean Validation. O
+                    // RESTEasy desserializa com defaults e a validacao
+                    // dispararia depois (INVALID_REQUEST).
+                    if (dtoType != null && root != null && root.isObject()) {
+                        for (java.lang.reflect.Field field : dtoType.getDeclaredFields()) {
+                            if (!field.isSynthetic() && field.getType().isPrimitive()
+                                    && !root.has(field.getName())) {
+                                throw new com.fasterxml.jackson.core.JsonParseException(null,
+                                        "Missing required primitive field '" + field.getName()
+                                                + "' for " + dtoType.getSimpleName());
+                            }
+                        }
+                    }
                 } catch (JsonProcessingException ex) {
                     JsonBodyValidationFilter.LOG.warnf("Unreadable body (stream validation): %s", ex.getMessage());
                     // JsonProcessingException e IOException: propaga direto.

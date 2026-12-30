@@ -1,0 +1,3992 @@
+{
+  "generatedAt": "2026-12-29T23:50:34.429Z",
+  "api": "http://localhost:8080",
+  "variant": "quarkus",
+  "total": 87,
+  "endpoints": [
+    {
+      "method": "PATCH",
+      "path": "/friend/accept",
+      "controller": "AcceptFriendRequestController",
+      "pathTemplate": "/friend/accept",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/admin/activate",
+      "controller": "ActivateAdminController",
+      "pathTemplate": "/admin/activate",
+      "probeAnon": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/admin/auth",
+      "controller": "AuthAdminController",
+      "pathTemplate": "/admin/auth",
+      "probeAnon": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/user/auth",
+      "controller": "AuthUserController",
+      "pathTemplate": "/user/auth",
+      "probeAnon": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/user/1/ban",
+      "controller": "BanUserController",
+      "pathTemplate": "/user/{userId}/ban",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/shop/offers/1/buy",
+      "controller": "BuyStoreOfferController",
+      "pathTemplate": "/shop/offers/{offerId}/buy",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/friend/cancel",
+      "controller": "CancelFriendRequestController",
+      "pathTemplate": "/friend/cancel",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/user/nickname",
+      "controller": "ChangeNicknameController",
+      "pathTemplate": "/user/nickname",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/user/items/1/consume",
+      "controller": "ConsumeItemController",
+      "pathTemplate": "/user/items/{itemId}/consume",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/admin/items",
+      "controller": "CreateItemController",
+      "pathTemplate": "/admin/items",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 415,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/level",
+      "controller": "CreateLevelController",
+      "pathTemplate": "/level",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/ticket",
+      "controller": "CreateTicketController",
+      "pathTemplate": "/ticket",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/user",
+      "controller": "CreateUserController",
+      "pathTemplate": "/user",
+      "probeAnon": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/admin/1",
+      "controller": "DeleteAdminController",
+      "pathTemplate": "/admin/{adminId}",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/admin/items/1",
+      "controller": "DeleteItemController",
+      "pathTemplate": "/admin/items/{itemId}",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/offer/1",
+      "controller": "DeleteOfferController",
+      "pathTemplate": "/offer/{offerId}",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/admin/items/1/disable",
+      "controller": "DisableItemController",
+      "pathTemplate": "/admin/items/{itemId}/disable",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/offer/disable/1",
+      "controller": "DisableOfferController",
+      "pathTemplate": "/offer/disable/{offerId}",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/admin/items/1/enable",
+      "controller": "EnableItemController",
+      "pathTemplate": "/admin/items/{itemId}/enable",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/offer/enable/1",
+      "controller": "EnableOfferController",
+      "pathTemplate": "/offer/enable/{offerId}",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/user/items/1/equip",
+      "controller": "EquipItemController",
+      "pathTemplate": "/user/items/{itemId}/equip",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/game/active/room-name/1",
+      "controller": "FindActiveGameByRoomNameController",
+      "pathTemplate": "/game/active/room-name/{roomName}",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "data": {
+            "content": [],
+            "first": true,
+            "last": true,
+            "page": 0,
+            "size": 20,
+            "totalElements": 0,
+            "totalPages": 0
+          },
+          "success": true
+        },
+        "bodySchema": {
+          "data": {
+            "content": [],
+            "first": "boolean",
+            "last": "boolean",
+            "page": "number",
+            "size": "number",
+            "totalElements": "number",
+            "totalPages": "number"
+          },
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/admin/email/1",
+      "controller": "FindAdminByEmailController",
+      "pathTemplate": "/admin/email/{email}",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 404,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "ADMIN_NOT_FOUND",
+          "message": "the administrator was not found",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/admin/logs/admin",
+      "controller": "FindAdminLogsController",
+      "pathTemplate": "/admin/logs/admin",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "PERMISSION_DENIED",
+          "message": "permission was denied",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/admin/logs/admin/1",
+      "controller": "FindAdminLogsController",
+      "pathTemplate": "/admin/logs/admin/{file}",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "PERMISSION_DENIED",
+          "message": "permission was denied",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/game/code/SNAP",
+      "controller": "FindGameByCodeController",
+      "pathTemplate": "/game/code/{code}",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 404,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "GAME_NOT_FOUND",
+          "message": "the game was not found",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/admin/logs/game",
+      "controller": "FindGameLogsController",
+      "pathTemplate": "/admin/logs/game",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "PERMISSION_DENIED",
+          "message": "permission was denied",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/admin/logs/game/1",
+      "controller": "FindGameLogsController",
+      "pathTemplate": "/admin/logs/game/{date}",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "PERMISSION_DENIED",
+          "message": "permission was denied",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/admin/logs/game/1/1",
+      "controller": "FindGameLogsController",
+      "pathTemplate": "/admin/logs/game/{date}/{gameId}",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "PERMISSION_DENIED",
+          "message": "permission was denied",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/admin/logs/game/1/1/1",
+      "controller": "FindGameLogsController",
+      "pathTemplate": "/admin/logs/game/{date}/{gameId}/{file}",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "PERMISSION_DENIED",
+          "message": "permission was denied",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/admin/logs/game/untracked",
+      "controller": "FindGameLogsController",
+      "pathTemplate": "/admin/logs/game/untracked",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "PERMISSION_DENIED",
+          "message": "permission was denied",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/admin/logs/game/untracked/1",
+      "controller": "FindGameLogsController",
+      "pathTemplate": "/admin/logs/game/untracked/{file}",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "PERMISSION_DENIED",
+          "message": "permission was denied",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/level/value/1",
+      "controller": "FindLevelByValueController",
+      "pathTemplate": "/level/value/{value}",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 404,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "LEVEL_NOT_FOUND",
+          "message": "the level was not found",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/level/1",
+      "controller": "FindLevelController",
+      "pathTemplate": "/level/{levelId}",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/offer/1",
+      "controller": "FindOfferController",
+      "pathTemplate": "/offer/{offerId}",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/admin/ticket/user/username/snapshooter",
+      "controller": "FindTicketsByUserUsernameController",
+      "pathTemplate": "/admin/ticket/user/username/{username}",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "PERMISSION_DENIED",
+          "message": "permission was denied",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/transaction/user/1",
+      "controller": "FindTransactionByUserController",
+      "pathTemplate": "/transaction/user/{userId}",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/transaction/user/username/snapshooter",
+      "controller": "FindTransactionByUserUsernameController",
+      "pathTemplate": "/transaction/user/username/{username}",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_USER_DATA",
+          "message": "the provided user data is invalid",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/transaction/1",
+      "controller": "FindTransactionController",
+      "pathTemplate": "/transaction/{transactionId}",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/user/username/snapshooter",
+      "controller": "FindUserByUsernameController",
+      "pathTemplate": "/user/username/{username}",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "data": {
+            "content": [],
+            "first": true,
+            "last": true,
+            "page": 0,
+            "size": 20,
+            "totalElements": 0,
+            "totalPages": 0
+          },
+          "success": true
+        },
+        "bodySchema": {
+          "data": {
+            "content": [],
+            "first": "boolean",
+            "last": "boolean",
+            "page": "number",
+            "size": "number",
+            "totalElements": "number",
+            "totalPages": "number"
+          },
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/admin/auth/forgot-password",
+      "controller": "ForgotAdminPasswordController",
+      "pathTemplate": "/admin/auth/forgot-password",
+      "probeAnon": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/user/auth/forgot-password",
+      "controller": "ForgotPasswordController",
+      "pathTemplate": "/user/auth/forgot-password",
+      "probeAnon": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/game/active",
+      "controller": "GetActiveGamesController",
+      "pathTemplate": "/game/active",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_USER_DATA",
+          "message": "the provided user data is invalid",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/shop/offers",
+      "controller": "GetActiveOffersController",
+      "pathTemplate": "/shop/offers",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "data": {
+            "offers": []
+          },
+          "success": true
+        },
+        "bodySchema": {
+          "data": {
+            "offers": []
+          },
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/admin",
+      "controller": "GetAdminsController",
+      "pathTemplate": "/admin",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "data": {
+            "content": [
+              {
+                "email": "admin@localhost.com",
+                "id": "<uuid>",
+                "isSuper": true,
+                "permissions": [
+                  {
+                    "actions": [
+                      "VIEW",
+                      "EDIT",
+                      "CREATE"
+                    ],
+                    "key": "ADMIN"
+                  }
+                ],
+                "username": "admin"
+              }
+            ],
+            "first": true,
+            "last": true,
+            "page": 0,
+            "size": 20,
+            "totalElements": 1,
+            "totalPages": 1
+          },
+          "success": true
+        },
+        "bodySchema": {
+          "data": {
+            "content": [
+              {
+                "email": "string",
+                "id": "string",
+                "isSuper": "boolean",
+                "permissions": [
+                  {
+                    "actions": [
+                      "string"
+                    ],
+                    "key": "string"
+                  }
+                ],
+                "username": "string"
+              }
+            ],
+            "first": "boolean",
+            "last": "boolean",
+            "page": "number",
+            "size": "number",
+            "totalElements": "number",
+            "totalPages": "number"
+          },
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/admin/audit",
+      "controller": "GetAuditEventsController",
+      "pathTemplate": "/admin/audit",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "PERMISSION_DENIED",
+          "message": "permission was denied",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/friend",
+      "controller": "GetFriendListController",
+      "pathTemplate": "/friend",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "data": {
+            "content": [],
+            "first": true,
+            "last": true,
+            "page": 0,
+            "size": 20,
+            "totalElements": 0,
+            "totalPages": 0
+          },
+          "success": true
+        },
+        "bodySchema": {
+          "data": {
+            "content": [],
+            "first": "boolean",
+            "last": "boolean",
+            "page": "number",
+            "size": "number",
+            "totalElements": "number",
+            "totalPages": "number"
+          },
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/friend/pending",
+      "controller": "GetFriendPendingRequestsController",
+      "pathTemplate": "/friend/pending",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "data": {
+            "requests": []
+          },
+          "success": true
+        },
+        "bodySchema": {
+          "data": {
+            "requests": []
+          },
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/game",
+      "controller": "GetGamesController",
+      "pathTemplate": "/game",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_USER_DATA",
+          "message": "the provided user data is invalid",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/admin/items/1",
+      "controller": "GetItemController",
+      "pathTemplate": "/admin/items/{itemId}",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/level",
+      "controller": "GetLevelsController",
+      "pathTemplate": "/level",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "data": {
+            "content": [],
+            "first": true,
+            "last": true,
+            "page": 0,
+            "size": 20,
+            "totalElements": 0,
+            "totalPages": 0
+          },
+          "success": true
+        },
+        "bodySchema": {
+          "data": {
+            "content": [],
+            "first": "boolean",
+            "last": "boolean",
+            "page": "number",
+            "size": "number",
+            "totalElements": "number",
+            "totalPages": "number"
+          },
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/admin/me",
+      "controller": "GetMyAdminProfileController",
+      "pathTemplate": "/admin/me",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "data": {
+            "admin": {
+              "email": "admin@localhost.com",
+              "id": "<uuid>",
+              "isSuper": true,
+              "permissions": [
+                {
+                  "actions": [
+                    "VIEW",
+                    "EDIT",
+                    "CREATE"
+                  ],
+                  "key": "ADMIN"
+                }
+              ],
+              "username": "admin"
+            }
+          },
+          "success": true
+        },
+        "bodySchema": {
+          "data": {
+            "admin": {
+              "email": "string",
+              "id": "string",
+              "isSuper": "boolean",
+              "permissions": [
+                {
+                  "actions": [
+                    "string"
+                  ],
+                  "key": "string"
+                }
+              ],
+              "username": "string"
+            }
+          },
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/user/me",
+      "controller": "GetMyProfileController",
+      "pathTemplate": "/user/me",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "data": {
+            "user": {
+              "banInfo": {
+                "banned": false,
+                "expiresAt": null,
+                "reason": null,
+                "type": null
+              },
+              "email": "snapshooter-fase9@email.com",
+              "equipped": [],
+              "nickname": "RavenInvoker207",
+              "stats": {
+                "experience": 0,
+                "level": 1,
+                "rankingPoints": 0,
+                "totalMatches": 0,
+                "totalWins": 0,
+                "winStreak": 0
+              },
+              "userId": "<uuid>",
+              "wallet": {
+                "coins": 0,
+                "gems": 0
+              }
+            }
+          },
+          "success": true
+        },
+        "bodySchema": {
+          "data": {
+            "user": {
+              "banInfo": {
+                "banned": "boolean",
+                "expiresAt": "null",
+                "reason": "null",
+                "type": "null"
+              },
+              "email": "string",
+              "equipped": [],
+              "nickname": "string",
+              "stats": {
+                "experience": "number",
+                "level": "number",
+                "rankingPoints": "number",
+                "totalMatches": "number",
+                "totalWins": "number",
+                "winStreak": "number"
+              },
+              "userId": "string",
+              "wallet": {
+                "coins": "number",
+                "gems": "number"
+              }
+            }
+          },
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/ticket/my",
+      "controller": "GetMyTicketsController",
+      "pathTemplate": "/ticket/my",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "data": {
+            "content": [],
+            "first": true,
+            "last": true,
+            "page": 0,
+            "size": 20,
+            "totalElements": 0,
+            "totalPages": 0
+          },
+          "success": true
+        },
+        "bodySchema": {
+          "data": {
+            "content": [],
+            "first": "boolean",
+            "last": "boolean",
+            "page": "number",
+            "size": "number",
+            "totalElements": "number",
+            "totalPages": "number"
+          },
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/user/transactions",
+      "controller": "GetMyTransactionsController",
+      "pathTemplate": "/user/transactions",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "data": {
+            "content": [],
+            "first": true,
+            "last": true,
+            "page": 0,
+            "size": 20,
+            "totalElements": 0,
+            "totalPages": 0
+          },
+          "success": true
+        },
+        "bodySchema": {
+          "data": {
+            "content": [],
+            "first": "boolean",
+            "last": "boolean",
+            "page": "number",
+            "size": "number",
+            "totalElements": "number",
+            "totalPages": "number"
+          },
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/offer",
+      "controller": "GetOffersController",
+      "pathTemplate": "/offer",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "data": {
+            "content": [],
+            "first": true,
+            "last": true,
+            "page": 0,
+            "size": 20,
+            "totalElements": 0,
+            "totalPages": 0
+          },
+          "success": true
+        },
+        "bodySchema": {
+          "data": {
+            "content": [],
+            "first": "boolean",
+            "last": "boolean",
+            "page": "number",
+            "size": "number",
+            "totalElements": "number",
+            "totalPages": "number"
+          },
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/game/public",
+      "controller": "GetPublicGamesController",
+      "pathTemplate": "/game/public",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "data": {
+            "content": [],
+            "first": true,
+            "last": true,
+            "page": 0,
+            "size": 20,
+            "totalElements": 0,
+            "totalPages": 0
+          },
+          "success": true
+        },
+        "bodySchema": {
+          "data": {
+            "content": [],
+            "first": "boolean",
+            "last": "boolean",
+            "page": "number",
+            "size": "number",
+            "totalElements": "number",
+            "totalPages": "number"
+          },
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/admin/audit/resource/1/1",
+      "controller": "GetResourceAuditHistoryController",
+      "pathTemplate": "/admin/audit/resource/{type}/{id}",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "PERMISSION_DENIED",
+          "message": "permission was denied",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/friend/pending/sent",
+      "controller": "GetSentPendingRequestsController",
+      "pathTemplate": "/friend/pending/sent",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "data": {
+            "requests": []
+          },
+          "success": true
+        },
+        "bodySchema": {
+          "data": {
+            "requests": []
+          },
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/ticket/1",
+      "controller": "GetTicketByIdController",
+      "pathTemplate": "/ticket/{ticketId}",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/admin/ticket",
+      "controller": "GetTicketsController",
+      "pathTemplate": "/admin/ticket",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "PERMISSION_DENIED",
+          "message": "permission was denied",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/transaction",
+      "controller": "GetTransactionsController",
+      "pathTemplate": "/transaction",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_USER_DATA",
+          "message": "the provided user data is invalid",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/admin/audit/user/1",
+      "controller": "GetUserAuditHistoryController",
+      "pathTemplate": "/admin/audit/user/{userId}",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/user/1/items",
+      "controller": "GetUserItemsByIdController",
+      "pathTemplate": "/user/{userId}/items",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/user/items",
+      "controller": "GetUserItemsController",
+      "pathTemplate": "/user/items",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "data": {
+            "items": []
+          },
+          "success": true
+        },
+        "bodySchema": {
+          "data": {
+            "items": []
+          },
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/user",
+      "controller": "GetUsersController",
+      "pathTemplate": "/user",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "data": {
+            "content": [
+              {
+                "banInfo": {
+                  "banned": false,
+                  "expiresAt": null,
+                  "reason": null,
+                  "type": null
+                },
+                "email": "snapshooter-fase9@email.com",
+                "equipped": [],
+                "nickname": "RavenInvoker207",
+                "stats": {
+                  "experience": 0,
+                  "level": 1,
+                  "rankingPoints": 0,
+                  "totalMatches": 0,
+                  "totalWins": 0,
+                  "winStreak": 0
+                },
+                "userId": "<uuid>",
+                "wallet": {
+                  "coins": 0,
+                  "gems": 0
+                }
+              }
+            ],
+            "first": true,
+            "last": true,
+            "page": 0,
+            "size": 20,
+            "totalElements": 1,
+            "totalPages": 1
+          },
+          "success": true
+        },
+        "bodySchema": {
+          "data": {
+            "content": [
+              {
+                "banInfo": {
+                  "banned": "boolean",
+                  "expiresAt": "null",
+                  "reason": "null",
+                  "type": "null"
+                },
+                "email": "string",
+                "equipped": [],
+                "nickname": "string",
+                "stats": {
+                  "experience": "number",
+                  "level": "number",
+                  "rankingPoints": "number",
+                  "totalMatches": "number",
+                  "totalWins": "number",
+                  "winStreak": "number"
+                },
+                "userId": "string",
+                "wallet": {
+                  "coins": "number",
+                  "gems": "number"
+                }
+              }
+            ],
+            "first": "boolean",
+            "last": "boolean",
+            "page": "number",
+            "size": "number",
+            "totalElements": "number",
+            "totalPages": "number"
+          },
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/user/auth/google",
+      "controller": "GoogleAuthController",
+      "pathTemplate": "/user/auth/google",
+      "probeAnon": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/user/1/grant-reward",
+      "controller": "GrantUserRewardController",
+      "pathTemplate": "/user/{userId}/grant-reward",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/admin/items",
+      "controller": "ListItemsController",
+      "pathTemplate": "/admin/items",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "PERMISSION_DENIED",
+          "message": "permission was denied",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/user/auth/logout",
+      "controller": "LogoutController",
+      "pathTemplate": "/user/auth/logout",
+      "probeAnon": {
+        "status": 500,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INTERNAL_ERROR",
+          "message": "an unexpected internal server error occurred",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      },
+      "probeAuth": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/user/auth/refresh",
+      "controller": "RefreshSessionController",
+      "pathTemplate": "/user/auth/refresh",
+      "probeAnon": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/admin",
+      "controller": "RegisterAdminController",
+      "pathTemplate": "/admin",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/offer",
+      "controller": "RegisterOfferController",
+      "pathTemplate": "/offer",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_INPUT",
+          "message": "O corpo da requisição é inválido.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/friend/reject",
+      "controller": "RejectFriendRequestController",
+      "pathTemplate": "/friend/reject",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/friend/remove",
+      "controller": "RemoveFriendController",
+      "pathTemplate": "/friend/remove",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/admin/auth/reset-password",
+      "controller": "ResetAdminPasswordController",
+      "pathTemplate": "/admin/auth/reset-password",
+      "probeAnon": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/user/auth/reset-password",
+      "controller": "ResetPasswordController",
+      "pathTemplate": "/user/auth/reset-password",
+      "probeAnon": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/admin/ticket/1/resolve",
+      "controller": "ResolveTicketController",
+      "pathTemplate": "/admin/ticket/{ticketId}/resolve",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/user/items/1",
+      "controller": "RevokeItemController",
+      "pathTemplate": "/user/items/{itemId}",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/user/1/wallet/revoke",
+      "controller": "RevokeUserWalletController",
+      "pathTemplate": "/user/{userId}/wallet/revoke",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/friend/request",
+      "controller": "SendFriendRequestController",
+      "pathTemplate": "/friend/request",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/user/1/unban",
+      "controller": "UnbanUserController",
+      "pathTemplate": "/user/{userId}/unban",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/admin/1",
+      "controller": "UpdateAdminController",
+      "pathTemplate": "/admin/{adminId}",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/admin/items/1",
+      "controller": "UpdateItemController",
+      "pathTemplate": "/admin/items/{itemId}",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 415,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/level/1",
+      "controller": "UpdateLevelController",
+      "pathTemplate": "/level/{levelId}",
+      "probeAnon": {
+        "status": 401,
+        "headers": {
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": null,
+        "bodySchema": "null"
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/user/auth/verify-reset-code",
+      "controller": "VerifyResetCodeController",
+      "pathTemplate": "/user/auth/verify-reset-code",
+      "probeAnon": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/admin/auth/verify-reset-token",
+      "controller": "VerifyResetTokenController",
+      "pathTemplate": "/admin/auth/verify-reset-token",
+      "probeAnon": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      },
+      "probeAuth": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+          "expires": "0",
+          "pragma": "no-cache",
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+          "x-content-type-options": "nosniff",
+          "x-xss-protection": "0"
+        },
+        "body": {
+          "code": "INVALID_REQUEST",
+          "message": "Requisição inválida.",
+          "success": false
+        },
+        "bodySchema": {
+          "code": "string",
+          "message": "string",
+          "success": "boolean"
+        }
+      }
+    }
+  ]
+}
