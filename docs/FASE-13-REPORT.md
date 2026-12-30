@@ -94,6 +94,18 @@ em host de 2 CPUs); cancelado e substituído por `docker save` local + SCP +
   rede externa `proxy`; o compose liga o serviço `app` nessa rede
   (`external: true`). Sem ela, o painel toma 502 — corrigido e verificado
   ponta a ponta (`/api/actuator/health` via nginx = `UP`).
+- **Matchmaking "infinitamente na fila" (commit `c0930a1d`)**: no Quarkus o
+  fechamento da sessão substituída é síncrono (`closeAndAwait` dentro do
+  `save` da sessão nova), então o `@OnClose` atrasado executava o
+  `DisconnectUseCase`, que removia o jogador da fila mesmo já reconectado —
+  e o cliente (que se achava na fila) nunca era pareado. Correção em 3
+  camadas: `QueueRepository` ganhou `findOnQueue`/`updateSession`
+  (preserva tipo e posição FIFO), `DisconnectUseCase` só remove quando a
+  sessão que fechou é a da fila, `ReconnectUseCase` atualiza a sessão de
+  quem está apenas na fila, e o `ParticipantDisconnectListener` do Quarkus
+  ignora `@OnClose` de sessão substituída. No Spring o `close()` era
+  assíncrono e a corrida não ocorria; o fix no core beneficia as duas
+  builds. Reator verde (697 + 434 + 150) e imagem `2.0.2` reconstruída.
 
 ## 8. Carga longa (adiada da Fase 10, decisão do usuário)
 
@@ -117,10 +129,10 @@ técnico: harness e metodologia em `docs/benchmark/FASE-10-REPORT.md`.
 ## 10. Reexecução do build final
 
 ```bash
-docker build -t letra-a-letra-api:2.0.1 .
-docker save -o api-2.0.1.tar letra-a-letra-api:2.0.1   # build no servidor travou: importar
-scp api-2.0.1.tar samuel@192.168.0.9:/opt/projects/
-ssh samuel@192.168.0.9 "docker load -i /opt/projects/api-2.0.1.tar"
+docker build -t letra-a-letra-api:2.0.2 .
+docker save -o api-2.0.2.tar letra-a-letra-api:2.0.2   # build no servidor travou: importar
+scp api-2.0.2.tar samuel@192.168.0.9:/opt/projects/
+ssh samuel@192.168.0.9 "docker load -i /opt/projects/api-2.0.2.tar"
 docker compose -f docker-compose.prod.yml --env-file .env up -d
 SMOKE_USER=... SMOKE_PASS=... scripts/smoke.sh
 ```
