@@ -31,7 +31,7 @@ services:
       retries: 12
 
   app:
-    image: letra-a-letra-api:2.0.3
+    image: letra-a-letra-api:2.0.4
     container_name: letra-a-letra-api
     restart: unless-stopped
     depends_on:
