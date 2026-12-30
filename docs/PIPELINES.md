@@ -1,0 +1,94 @@
+# Pipelines CI/CD — GitHub Actions
+
+> **Status**: ativos desde `bugfix/pipelines` (dez/2026).
+> API praticamente finalizada; deploy 100% automatizado em push na `main`.
+
+## Visão geral
+
+```
+push/PR ──► CI pipeline (.github/workflows/ci.yml)
+              ├─ build + testes JVM (lal-core, api, api-quarkus)  ← Dev Services sobe Postgres real
+              ├─ E2E tools/ contra Quarkus JVM (profile test)    ← Postgres 16 + MailHog services
+              └─ docker build Native + smoke (só push main)      ← valida a imagem de produção
+                    │
+                    └─ workflow_run success (branch main)
+                          ▼
+                       CD (.github/workflows/cd.yml)
+                          ├─ SSH com chave dedicada
+                          ├─ rsync do código (sem .env/logs/target)
+                          └─ scripts/deploy.sh no servidor
+                               build → compose up → health → [rollback auto se falhar]
+```
+
+## CI — `.github/workflows/ci.yml`
+
+| Job | Quando | O que faz |
+|---|---|---|
+| `build-and-unit-tests` | push/PR `main`+`develop` | `./mvnw clean package` (reactor inteiro, incl. `@QuarkusTest` com Dev Services) |
+| `integration-tests` | após job 1 | Sobe Quarkus JVM (`profile=test`, Postgres de service, schema de `docker/postgres/*.sql`) e roda `tools/runner.js` |
+| `docker-image` | só push `main` verde | `docker build` do `Dockerfile` Native + smoke (`/actuator/health`) |
+
+Notas:
+
+- O job E2E **não** roda `turn.test.js` (flaky de WS, ~35–60s — ver `docs/FASE-13-REPORT.md`). É removido em runtime via `sed` no `runner.ci.js`; o arquivo original não é tocado.
+- `tools/core/config.js` lê `API_BASE_URL`/`API_WS_URL` (default `localhost:8080`). Para rodar os testes contra outro host: `API_BASE_URL=https://… node tools/runner.js`.
+- Artefatos nomeados explicitamente (`api-1.2.0-SNAPSHOT.jar`, `api-quarkus-…-runner.jar`) — sem glob ambíguo.
+
+## CD — `.github/workflows/cd.yml`
+
+Disparo: `workflow_run` concluído com sucesso na branch `main`
+(nunca em PR). Concorrência serializada (`cancel-in-progress: false`).
+
+Fluxo no servidor (via `scripts/deploy.sh`, idempotente):
+
+1. Valida `.env` (segredos) e Docker.
+2. `docker build -t letra-a-letra-api:<short-sha> .`
+3. Atualiza a tag em `docker-compose.prod.yml` (`sed`) e `docker compose up -d`.
+4. Aguarda `/actuator/health` por ~3 min; falha ⇒ **rollback automático** para a imagem anterior.
+5. Limpa imagens antigas (mantém as 3 mais recentes).
+
+O build roda **no servidor** (escolha registrada): o `git pull`/build manual
+deixa de existir, mas builds Native demoram — monitore a primeira execução.
+
+## Secrets necessários (GitHub → Settings → Secrets and variables → Actions)
+
+| Secret | Descrição |
+|---|---|
+| `SERVER_HOST` | Host/IP do servidor (ex.: `1.2.3.4`) |
+| `SERVER_USER` | Usuário SSH com Docker (ex.: `ubuntu`) |
+| `SERVER_SSH_KEY` | Chave privada (OpenSSH) **dedicada ao CI** |
+| `SERVER_PATH` | *(opcional)* Diretório do clone no servidor; default `~/app` |
+
+Nada de senha/credenciais de banco no GitHub: os segredos da aplicação ficam
+só no `.env` do servidor (o rsync exclui `.env`/`.env.*`,
+`logs/`, `target/`).
+
+## Setup único no servidor
+
+```bash
+# 1) Chave dedicada ao CI (no seu PC, uma vez):
+ssh-keygen -t ed25519 -f ~/.ssh/lal-ci -C "github-cd"
+ssh-copy-id -i ~/.ssh/lal-ci.pub <user>@<host>     # ou cole a .pub no authorized_keys
+# cadastre o conteúdo de ~/.ssh/lal-ci em SERVER_SSH_KEY
+
+# 2) Clone + .env de produção (uma vez; depois o CD só sincroniza o código):
+git clone https://github.com/Zidan-09/Letra-a-Letra-API.git ~/app
+#    garanta ~/app/.env com os segredos reais (nunca commite)
+
+# 3) Rede externa usada pelo painel nginx (já existe no servidor atual):
+docker network create proxy 2>/dev/null || true
+
+# 4) (Opcional) Environment 'production' no GitHub com reviewers,
+#    se você quiser aprovação manual antes de cada deploy.
+```
+
+## Rollback manual
+
+```bash
+cd ~/app
+export IMAGE_TAG=<tag-anterior>
+bash scripts/deploy.sh
+```
+
+Ou, direto: edite a tag em `docker-compose.prod.yml` e
+`docker compose -f docker-compose.prod.yml --env-file .env up -d app`.
