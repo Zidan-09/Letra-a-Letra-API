@@ -1,6 +1,13 @@
 package com.letraaletra.api.features.game;
 
+import com.letraaletra.api.features.game.domain.board.position.Position;
 import com.letraaletra.api.features.matchmaking.domain.MatchmakingStatus;
+import com.letraaletra.api.features.player.domain.effect.BlindEffect;
+import com.letraaletra.api.features.player.domain.effect.DetectTrapsEffect;
+import com.letraaletra.api.features.player.domain.effect.FreezeEffect;
+import com.letraaletra.api.features.player.domain.effect.ImmunityEffect;
+import com.letraaletra.api.features.player.domain.effect.PlayerEffect;
+import com.letraaletra.api.features.player.domain.effect.SpyEffect;
 import com.letraaletra.api.features.queue.domain.repository.QueueRepository;
 import com.letraaletra.api.features.user.domain.User;
 import com.letraaletra.api.features.user.domain.repository.UserRepository;
@@ -124,6 +131,36 @@ class GameWebSocketContractTest {
             Thread.sleep(25);
         }
         fail("timeout esperando: " + what);
+    }
+
+    @Test
+    @DisplayName("efeitos de jogador serializam no payload WS (regressao pos-Fase 13: native sem reflection)")
+    void playerEffectsSerialize() throws Exception {
+        ObjectMapper wsMapper = jakarta.enterprise.inject.spi.CDI.current()
+                .select(ObjectMapper.class, jakarta.enterprise.inject.literal.NamedLiteral.of("wsObjectMapper"))
+                .get();
+
+        DetectTrapsEffect detectTraps = new DetectTrapsEffect();
+        detectTraps.setTraps(List.of(new Position(1, 2), new Position(3, 4)));
+
+        Map<String, PlayerEffect> effects = Map.of(
+                "blind", new BlindEffect(),
+                "detectTraps", detectTraps,
+                "freeze", new FreezeEffect(),
+                "immunity", new ImmunityEffect(),
+                "spy", new SpyEffect(new Position(5, 6)));
+
+        for (var entry : effects.entrySet()) {
+            JsonNode node = wsMapper.readTree(wsMapper.writeValueAsString(entry.getValue()));
+            assertNotNull(node.get("duration"), entry.getKey() + ": " + node);
+            assertTrue(node.get("duration").asInt() > 0, entry.getKey() + ": " + node);
+        }
+
+        JsonNode detectNode = wsMapper.readTree(wsMapper.writeValueAsString(detectTraps));
+        assertEquals(2, detectNode.get("traps").size(), detectNode.toString());
+        JsonNode spyNode = wsMapper.readTree(wsMapper.writeValueAsString(new SpyEffect(new Position(5, 6))));
+        assertEquals(5, spyNode.get("position").get("x").asInt(), spyNode.toString());
+        assertEquals(6, spyNode.get("position").get("y").asInt(), spyNode.toString());
     }
 
     @Test

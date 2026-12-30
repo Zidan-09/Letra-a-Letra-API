@@ -181,6 +181,14 @@ import io.quarkus.runtime.annotations.RegisterForReflection;
         "com.letraaletra.api.shared.infrastructure.presentation.dto.response.WsResponse",
         // ---------- dominio exposto em DTOs (UserResponse carrega UserStats) ----------
         "com.letraaletra.api.features.user.domain.stats.UserStats",
+        // ---------- efeitos de jogador no payload de GameStateResponse ----------
+        // (PlayerResponse.effects lista PlayerEffect do dominio; sem registro
+        // a serializacao nativa falha e o PLAYER_ACTION_RESULT nao sai)
+        "com.letraaletra.api.features.player.domain.effect.BlindEffect",
+        "com.letraaletra.api.features.player.domain.effect.DetectTrapsEffect",
+        "com.letraaletra.api.features.player.domain.effect.FreezeEffect",
+        "com.letraaletra.api.features.player.domain.effect.ImmunityEffect",
+        "com.letraaletra.api.features.player.domain.effect.SpyEffect",
         // ---------- outputs serializados direto no /ws/admin (METRICS) ----------
         "com.letraaletra.api.features.admin.application.output.CpuOutput",
         "com.letraaletra.api.features.admin.application.output.GetApplicationStatusOutput",
