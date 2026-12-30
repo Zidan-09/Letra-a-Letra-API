@@ -2,6 +2,7 @@ package com.letraaletra.api.features.admin.infrastructure.logging;
 
 import com.letraaletra.api.features.admin.application.port.AdminNotifier;
 import io.quarkus.runtime.StartupEvent;
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
@@ -36,6 +37,7 @@ import java.util.logging.Level;
  * {@code AUDIT_GAME} como anonymous (corrigido lendo do RoutingContext).
  */
 @ApplicationScoped
+@RegisterForReflection(classNames = "org.slf4j.impl.Slf4jLogger", fields = true)
 public class LogbackInitializer {
 
     @Inject

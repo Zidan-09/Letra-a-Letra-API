@@ -1,0 +1,47 @@
+# Fase 12 — builder musl p/ Quarkus Native (avaliacao local).
+# Mandrel NAO suporta --libc=musl/--static (README oficial), entao o binario
+# musl exige GraalVM CE 21.0.2 sobre host glibc com toolchain musl
+# (padrao da comunidade Quarkus). Build dentro do container:
+#   mvn -pl lal-core,api-quarkus -am install -DskipTests \
+#     -Dquarkus.native.enabled=true -Dquarkus.native.container-build=false \
+#     -Dquarkus.native.additional-build-args=--libc=musl,--static
+# com JAVA_HOME=/opt/graalvm-ce e GRAALVM_HOME=/opt/graalvm-ce.
+FROM fedora:39
+RUN dnf -y install gcc gcc-c++ musl-gcc musl-devel zlib-devel zlib-static freetype-devel maven git \
+    && dnf clean all
+RUN curl -fsSL -o /tmp/graalvm.tar.gz \
+      https://github.com/graalvm/graalvm-ce-builds/releases/download/jdk-21.0.2/graalvm-community-jdk-21.0.2_linux-x64_bin.tar.gz \
+ && mkdir -p /opt && tar -xzf /tmp/graalvm.tar.gz -C /opt && rm /tmp/graalvm.tar.gz \
+ && ln -sfn /opt/graalvm-community-openjdk-21.0.2+13.1 /opt/graalvm-ce
+# O GraalVM procura o compilador musl com o nome do triple; o Fedora so
+# expoe musl-gcc — symlink bakeado (sem ele: "x86_64-linux-musl-gcc not found").
+RUN ln -sf /usr/bin/musl-gcc /usr/local/bin/x86_64-linux-musl-gcc \
+ && ln -sf /usr/bin/musl-gcc /usr/local/bin/musl-gcc
+# zlib MUSL real: o -lz do native-image resolvia para o /usr/lib64/libz.a
+# GLIBC (LFS: U lseek64@@GLIBC_2.2.5), contaminando o link musl com
+# referencias @@GLIBC_* (fstat64@@GLIBC_2.33) inexistentes no musl.
+# Compilamos o zlib 1.3.1 com musl-gcc e o colocamos no path de busca musl;
+# LIBRARY_PATH garante que ele vença o glibc no -lz (sem ele: link falha).
+RUN cd /tmp \
+ && curl -fsSL -o zlib.tar.gz https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz \
+ && tar -xzf zlib.tar.gz && cd zlib-1.3.1 \
+ && CC=x86_64-linux-musl-gcc ./configure --static \
+ && make -j4 libz.a \
+ && cp libz.a /usr/x86_64-linux-musl/lib64/libz.a \
+ && cd /tmp && rm -rf zlib-1.3.1 zlib.tar.gz
+# Shim fstat64: o backend do GraalVM CE (compilado p/ glibc) emite a
+# referencia fstat64 (LFS glibc) no runner.o mesmo com --libc=musl
+# (relocacao na tabela JNI de UnixNativeDispatcher). O musl expoe apenas
+# fstat, cuja struct stat x86_64 tem layout identico ao stat64 glibc (144B).
+# Shim compilado com musl-gcc, injetado no link via -H:NativeLinkerOption.
+RUN printf '#include <sys/stat.h>\nint fstat64(int fd, struct stat *buf) { return fstat(fd, buf); }\n' > /tmp/fstat64shim.c \
+ && x86_64-linux-musl-gcc -c /tmp/fstat64shim.c -o /tmp/fstat64shim.o \
+ && ar rcs /usr/x86_64-linux-musl/lib64/libfstat64shim.a /tmp/fstat64shim.o \
+ && rm /tmp/fstat64shim.c /tmp/fstat64shim.o
+ENV LIBRARY_PATH=/usr/x86_64-linux-musl/lib64:$LIBRARY_PATH
+RUN x86_64-linux-musl-gcc -print-file-name=libz.a
+ENV GRAALVM_HOME=/opt/graalvm-ce
+ENV JAVA_HOME=/opt/graalvm-ce
+ENV PATH=/opt/graalvm-ce/bin:$PATH
+RUN native-image --version
+WORKDIR /project

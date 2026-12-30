@@ -6,10 +6,10 @@ import com.letraaletra.api.features.game.domain.board.power.PowerType;
 import com.letraaletra.api.features.game.domain.board.position.Position;
 
 import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
 public class CellFactory {
-    private final static Random random = new Random();
     private final static Map<PowerRarity, List<PowerType>> powersByRarity = Arrays.stream(PowerType.values())
             .collect(Collectors.groupingBy(PowerType::getPowerRarity));
 
@@ -26,13 +26,13 @@ public class CellFactory {
     private static Optional<PowerType> selectDrop(GameMode gameMode) {
         double chancePerCell = gameMode.getChancePerCell();
 
-        double hasDrop = random.nextDouble();
+        double hasDrop = ThreadLocalRandom.current().nextDouble();
 
         if (hasDrop >= chancePerCell) return Optional.empty();
 
         Map<PowerRarity, Double> percentages = gameMode.getPercentages();
 
-        double roll = random.nextDouble();
+        double roll = ThreadLocalRandom.current().nextDouble();
 
         double cumulative = 0;
 
@@ -51,6 +51,6 @@ public class CellFactory {
     private static PowerType getRandomPower(PowerRarity rarity) {
         List<PowerType> list = powersByRarity.get(rarity);
 
-        return list.get(random.nextInt(list.size()));
+        return list.get(ThreadLocalRandom.current().nextInt(list.size()));
     }
 }

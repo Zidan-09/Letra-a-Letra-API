@@ -8,9 +8,7 @@ import java.security.SecureRandom;
 
 @ApplicationScoped
 public class GenerateRoomCodeService implements RoomCodeService {
-    
-    private final SecureRandom random = new SecureRandom();
-    
+
     @jakarta.inject.Inject
     GameQueryService gameQueryService;
 
@@ -27,6 +25,7 @@ public class GenerateRoomCodeService implements RoomCodeService {
 
     private String getCode() {
         int length = 6;
+        java.util.Random random = new SecureRandom();
         StringBuilder code = new StringBuilder(length);
 
         for (int i = 0; i < length; i++) {

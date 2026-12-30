@@ -1,0 +1,13 @@
+{
+  "resources": [
+    {
+      "glob": "META-INF/services/io.jsonwebtoken.io.Serializer"
+    },
+    {
+      "glob": "META-INF/services/io.jsonwebtoken.io.Deserializer"
+    },
+    {
+      "glob": "META-INF/services/io.jsonwebtoken.CompressionCodec"
+    }
+  ]
+}

@@ -10,12 +10,10 @@ import java.util.Base64;
 public class SecureRandomRefreshTokenGenerator implements RefreshTokenGenerator {
     private static final int TOKEN_BYTES = 32;
 
-    private final SecureRandom secureRandom = new SecureRandom();
-
     @Override
     public String generate() {
         byte[] bytes = new byte[TOKEN_BYTES];
-        secureRandom.nextBytes(bytes);
+        new SecureRandom().nextBytes(bytes);
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 }

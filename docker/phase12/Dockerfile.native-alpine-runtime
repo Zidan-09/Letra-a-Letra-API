@@ -1,0 +1,14 @@
+# Fase 12 — imagem runtime MINIMA do binario nativo musl-estatico (avaliacao
+# local; producao definitiva e Fase 13). O binario e 100% estatico (sem
+# INTERP/NEEDED), roda em alpine vazio; CA certs incluidos p/ chamadas TLS
+# externas (google/AWS) — sem eles o TLS falharia em runtime.
+FROM alpine:3.19
+RUN apk add --no-cache ca-certificates \
+ && addgroup -S appgroup && adduser -S appuser -G appgroup \
+ && mkdir -p /app/logs/admin /app/logs/game
+WORKDIR /app
+COPY api-quarkus/target/api-quarkus-1.2.0-SNAPSHOT-runner /app/api
+RUN chown -R appuser:appgroup /app && chmod +x /app/api
+USER appuser
+EXPOSE 8080
+ENTRYPOINT ["/app/api"]

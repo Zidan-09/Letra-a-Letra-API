@@ -18,6 +18,7 @@ import com.letraaletra.api.features.player.infrastructure.presentation.dto.reque
 import com.letraaletra.api.features.ranking.infrastructure.presentation.dto.request.ExitRankingGameWsRequest;
 import com.letraaletra.api.features.ranking.infrastructure.presentation.dto.request.JoinRankingGameWsRequest;
 import com.letraaletra.api.shared.infrastructure.presentation.dto.response.ErrorWsResponse;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Produces;
 import jakarta.inject.Named;
@@ -40,7 +41,12 @@ public class WsJacksonConfig {
         // Nao injetar o ObjectMapper default aqui: o parametro resolve para
         // este proprio produtor (ciclo -> StackOverflow). Novo mapper com
         // os modulos do classpath replica o default do Quarkus.
-        ObjectMapper baseMapper = new ObjectMapper().findAndRegisterModules();
+        // Fase 12 (Native): em JVM o findAndRegisterModules descobre o
+        // JavaTimeModule via ServiceLoader; em imagem nativa o ServiceLoader
+        // nao enxerga modulos nao registrados e Instant/LocalDateTime dos
+        // payloads WS falham ("Java 8 date/time type not supported").
+        // Registro explicito — em JVM e redundante, mas inofensivo.
+        ObjectMapper baseMapper = new ObjectMapper().findAndRegisterModules().registerModule(new JavaTimeModule());
         // Lista explicita (nao injetar List<RoomRequestHandler<?>> @Any aqui:
         // parametro de metodo produtor nao resolve a colecao no ArC 3.20.3,
         // chegando null e quebrando a serializacao REST e WS).

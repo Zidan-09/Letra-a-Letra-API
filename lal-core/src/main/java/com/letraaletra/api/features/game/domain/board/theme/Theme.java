@@ -3,14 +3,11 @@ package com.letraaletra.api.features.game.domain.board.theme;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Random;
 
 public class Theme {
     private final String id;
     private final String name;
     private final List<String> words;
-
-    private final Random random = new Random();
 
     public Theme(String id, String name, List<String> words) {
         this.id = id;
@@ -32,7 +29,7 @@ public class Theme {
 
     public List<String> pickRandomWords(int amount) {
         List<String> shuffled = new ArrayList<>(this.words);
-        Collections.shuffle(shuffled, random);
+        Collections.shuffle(shuffled);
 
         return shuffled.stream()
                 .limit(amount)

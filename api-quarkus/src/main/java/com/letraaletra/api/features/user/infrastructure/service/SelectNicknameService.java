@@ -5,16 +5,14 @@ import com.letraaletra.api.features.user.domain.repository.UserRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
-import java.util.Random;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 
 @ApplicationScoped
 public class SelectNicknameService implements NicknameService {
 
     @Inject
     UserRepository userRepository;
-
-    private final Random random = new Random();
 
     private static final String[] firstPart = {
             "Wolf", "Falcon", "Tiger", "Eagle", "Panther",
@@ -40,8 +38,8 @@ public class SelectNicknameService implements NicknameService {
     public String get() {
         while (true) {
 
-            String first = firstPart[random.nextInt(firstPart.length)];
-            String second = secondPart[random.nextInt(secondPart.length)];
+            String first = firstPart[ThreadLocalRandom.current().nextInt(firstPart.length)];
+            String second = secondPart[ThreadLocalRandom.current().nextInt(secondPart.length)];
 
             if (first.equalsIgnoreCase(second)) continue;
 
