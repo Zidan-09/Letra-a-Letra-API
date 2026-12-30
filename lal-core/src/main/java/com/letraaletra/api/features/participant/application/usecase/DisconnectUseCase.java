@@ -41,9 +41,13 @@ public class DisconnectUseCase implements UseCase<DisconnectParticipantInput, Op
         UUID userId = input.user();
         if (userId == null) return Optional.empty();
 
-        if (queueRepository.onQueue(userId)) {
-            queueRepository.remove(userId);
-        }
+        // So remove da fila se a sessao que fechou e a mesma da fila:
+        // o close sincrono da sessao substituida (Quarkus) pode chegar
+        // depois do reconnect e nao deve ejetar quem ja reentrou.
+        queueRepository.findOnQueue(userId)
+                .filter(queued -> queued.session() == null
+                        || queued.session().equals(input.session()))
+                .ifPresent(queued -> queueRepository.remove(userId));
 
         User user = userRepository.find(userId)
                 .orElseThrow(UserNotFoundException::new);

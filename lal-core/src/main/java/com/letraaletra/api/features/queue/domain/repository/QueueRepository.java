@@ -4,5 +4,7 @@ public interface QueueRepository extends
         EnqueueUser,
         PollPair,
         RemoveUser,
-        UserIsOnQueue
+        UserIsOnQueue,
+        FindOnQueue,
+        UpdateQueuedSession
 {}

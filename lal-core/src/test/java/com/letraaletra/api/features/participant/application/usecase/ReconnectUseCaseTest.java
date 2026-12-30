@@ -20,6 +20,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
 import java.util.UUID;
+
+import com.letraaletra.api.features.queue.domain.repository.QueueRepository;
 import java.util.concurrent.CompletableFuture;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -36,6 +38,9 @@ class ReconnectUseCaseTest {
 
     @Mock
     private UserRepository userRepository;
+
+    @Mock
+    private QueueRepository queueRepository;
 
     @InjectMocks
     private ReconnectUseCase useCase;
@@ -94,6 +99,8 @@ class ReconnectUseCaseTest {
 
         assertTrue(result.isEmpty());
         verifyNoInteractions(actorManager, disconnectScheduler);
+        // fora de partida: so atualiza a sessao na fila (se houver)
+        verify(queueRepository).updateSession(userId, sessionToken);
     }
 
     @Test

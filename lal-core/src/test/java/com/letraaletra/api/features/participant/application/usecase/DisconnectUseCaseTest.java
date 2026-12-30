@@ -83,7 +83,8 @@ class DisconnectUseCaseTest {
     @DisplayName("Should remove user from matchmaking queue if they are currently waiting in line")
     void shouldRemoveUserFromQueueWhenUserIsOnMatchmaking() {
         // Arrange
-        when(queueRepository.onQueue(userId)).thenReturn(true);
+        when(queueRepository.findOnQueue(userId))
+                .thenReturn(Optional.of(new com.letraaletra.api.features.queue.domain.OnlineUser(userId, "session")));
         when(userRepository.find(userId)).thenReturn(Optional.of(mockUser));
         when(mockUser.isNotInGame()).thenReturn(true);
 
@@ -92,7 +93,7 @@ class DisconnectUseCaseTest {
 
         // Assert
         assertTrue(result.isEmpty());
-        verify(queueRepository).onQueue(userId);
+        verify(queueRepository).findOnQueue(userId);
         verify(queueRepository).remove(userId);
         verify(userRepository).find(userId);
         verifyNoInteractions(gameActorManager, disconnectScheduler);
@@ -102,7 +103,7 @@ class DisconnectUseCaseTest {
     @DisplayName("Should throw UserNotFoundException when target user does not exist in repository")
     void shouldThrowUserNotFoundExceptionWhenUserDoesNotExist() {
         // Arrange
-        when(queueRepository.onQueue(userId)).thenReturn(false);
+        when(queueRepository.findOnQueue(userId)).thenReturn(Optional.empty());
         when(userRepository.find(userId)).thenReturn(Optional.empty());
 
         // Act & Assert
@@ -116,7 +117,7 @@ class DisconnectUseCaseTest {
     @DisplayName("Should return empty Optional when user context exists but user profile state is not in a live game")
     void shouldReturnEmptyWhenUserIsNotInAGame() {
         // Arrange
-        when(queueRepository.onQueue(userId)).thenReturn(false);
+        when(queueRepository.findOnQueue(userId)).thenReturn(Optional.empty());
         when(userRepository.find(userId)).thenReturn(Optional.of(mockUser));
         when(mockUser.isNotInGame()).thenReturn(true);
 
@@ -130,10 +131,27 @@ class DisconnectUseCaseTest {
     }
 
     @Test
+    @DisplayName("Should NOT remove from queue when the closing session differs from the queued session (superseded reconnect)")
+    void shouldNotRemoveFromQueueWhenClosingSessionIsSuperseded() {
+        // Arrange: fila tem a sessao NOVA; o @OnClose tardio e da antiga
+        when(queueRepository.findOnQueue(userId))
+                .thenReturn(Optional.of(new com.letraaletra.api.features.queue.domain.OnlineUser(userId, "new-session")));
+        when(userRepository.find(userId)).thenReturn(Optional.of(mockUser));
+        when(mockUser.isNotInGame()).thenReturn(true);
+
+        // Act
+        Optional<DisconnectParticipantOutput> result = useCase.execute(input);
+
+        // Assert
+        assertTrue(result.isEmpty());
+        verify(queueRepository, never()).remove(any());
+    }
+
+    @Test
     @DisplayName("Should successfully handle active game participant disconnect, scheduling disconnect timer")
     void shouldDisconnectActiveParticipantSuccessfully() {
         // Arrange
-        when(queueRepository.onQueue(userId)).thenReturn(false);
+        when(queueRepository.findOnQueue(userId)).thenReturn(Optional.empty());
         when(userRepository.find(userId)).thenReturn(Optional.of(mockUser));
         when(mockUser.isNotInGame()).thenReturn(false);
         when(mockUser.getCurrentGameId()).thenReturn(gameId);
@@ -159,7 +177,7 @@ class DisconnectUseCaseTest {
     @DisplayName("Should force user state cleanup and save changes locally if actor mailbox signals game state is dead")
     void shouldCleanUpUserStateWhenActorReturnsEmptyGameState() {
         // Arrange
-        when(queueRepository.onQueue(userId)).thenReturn(false);
+        when(queueRepository.findOnQueue(userId)).thenReturn(Optional.empty());
         when(userRepository.find(userId)).thenReturn(Optional.of(mockUser));
         when(mockUser.isNotInGame()).thenReturn(false);
         when(mockUser.getCurrentGameId()).thenReturn(gameId);
@@ -182,7 +200,7 @@ class DisconnectUseCaseTest {
     @DisplayName("Should propagate CompletionException directly when actor asynchronous queue command processing execution crashes")
     void shouldPropagateExceptionWhenActorCommandPipelineFails() {
         // Arrange
-        when(queueRepository.onQueue(userId)).thenReturn(false);
+        when(queueRepository.findOnQueue(userId)).thenReturn(Optional.empty());
         when(userRepository.find(userId)).thenReturn(Optional.of(mockUser));
         when(mockUser.isNotInGame()).thenReturn(false);
         when(mockUser.getCurrentGameId()).thenReturn(gameId);

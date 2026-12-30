@@ -58,6 +58,51 @@ public class InMemoryQueueRepository implements QueueRepository {
     }
 
     @Override
+    public Optional<OnlineUser> findOnQueue(UUID userId) {
+        return Optional.ofNullable(users.get(userId));
+    }
+
+    @Override
+    public boolean updateSession(UUID userId, String session) {
+        synchronized (lock) {
+            OnlineUser current = users.get(userId);
+            if (current == null) return false;
+
+            OnlineUser updated = new OnlineUser(userId, session);
+            users.put(userId, updated);
+
+            for (QueueType type : queues.keySet()) {
+                Deque<OnlineUser> queue = queues.get(type);
+                int index = 0;
+                for (OnlineUser queued : queue) {
+                    if (queued.userId().equals(userId)) {
+                        queue.remove(queued);
+                        if (index <= 0) {
+                            queue.offerFirst(updated);
+                        } else if (index >= queue.size()) {
+                            queue.offerLast(updated);
+                        } else {
+                            Deque<OnlineUser> rebuilt = new java.util.ArrayDeque<>();
+                            int i = 0;
+                            for (OnlineUser element : queue) {
+                                if (i == index) rebuilt.offerLast(updated);
+                                rebuilt.offerLast(element);
+                                i++;
+                            }
+                            if (i == index) rebuilt.offerLast(updated);
+                            queues.put(type, rebuilt);
+                        }
+                        break;
+                    }
+                    index++;
+                }
+            }
+
+            return true;
+        }
+    }
+
+    @Override
     public Optional<QueueMatch> pollPair(QueueType type) {
         Deque<OnlineUser> queue = queues.get(type);
 

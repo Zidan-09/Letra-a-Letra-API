@@ -58,6 +58,35 @@ class QueueRepositoryTest {
     }
 
     @Test
+    @DisplayName("updateSession preserva fila, posicao FIFO e expoe a nova sessao via findOnQueue")
+    void updateSessionPreservesPositionAndType() {
+        InMemoryQueueRepository repository = new InMemoryQueueRepository();
+        OnlineUser a = user("s-a-old");
+        OnlineUser b = user("s-b");
+        OnlineUser c = user("s-c");
+
+        repository.add(QueueType.CASUAL, a);
+        repository.add(QueueType.CASUAL, b);
+        repository.add(QueueType.CASUAL, c);
+
+        assertEquals("s-a-old", repository.findOnQueue(a.userId()).orElseThrow().session());
+        assertTrue(repository.updateSession(a.userId(), "s-a-new"));
+        assertEquals("s-a-new", repository.findOnQueue(a.userId()).orElseThrow().session());
+
+        // destaque: A manteve a cabeca da fila (posicao 0)
+        Optional<QueueMatch> match = repository.pollPair(QueueType.CASUAL);
+        assertTrue(match.isPresent());
+        assertEquals(a.userId(), match.get().pair().first().userId());
+        assertEquals("s-a-new", match.get().pair().first().session());
+        assertEquals(b.userId(), match.get().pair().second().userId());
+        assertTrue(repository.onQueue(c.userId()));
+
+        // usuario fora da fila: nao atualiza
+        assertFalse(repository.updateSession(b.userId(), "x"));
+        assertTrue(repository.findOnQueue(b.userId()).isEmpty());
+    }
+
+    @Test
     @DisplayName("pollPair com menos de 2 na fila volta vazio e preserva a fila")
     void pollPairWithLessThanTwo() {
         InMemoryQueueRepository repository = new InMemoryQueueRepository();

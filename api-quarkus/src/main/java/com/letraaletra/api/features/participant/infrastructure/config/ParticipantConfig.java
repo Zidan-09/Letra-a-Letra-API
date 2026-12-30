@@ -102,13 +102,15 @@ public class ParticipantConfig {
     public UseCase<ReconnectParticipantInput, Optional<ReconnectParticipantOutput>> reconnectUseCase(
             ActorManager<Game> actorManager,
             DisconnectScheduler disconnectScheduler,
-            UserRepository userRepository
+            UserRepository userRepository,
+            QueueRepository queueRepository
     ) {
         return new TransactionalUseCase<>(
                 new ReconnectUseCase(
                         actorManager,
                         disconnectScheduler,
-                        userRepository
+                        userRepository,
+                        queueRepository
                 ),
                 transactions
         );

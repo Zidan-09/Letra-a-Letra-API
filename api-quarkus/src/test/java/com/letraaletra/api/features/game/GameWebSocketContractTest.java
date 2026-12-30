@@ -174,17 +174,25 @@ class GameWebSocketContractTest {
             assertNotNull(searching.get("eventId"));
             awaitTrue(() -> queueRepository.onQueue(user.getUserId()), 3000, "usuario na fila casual");
 
-            // segunda conexao do mesmo usuario fecha a primeira; o onClose
-            // da primeira (ParticipantDisconnectListener) ja tira da fila.
+            // segunda conexao do mesmo usuario fecha a primeira. Correcao
+            // pos-Fase 13 (bug "infinitamente na fila"): o @OnClose da sessao
+            // antiga NAO pode tirar da fila quem ja reconectou — a sessao da
+            // fila e atualizada para a nova conexao (ReconnectUseCase), e o
+            // usuario permanece na fila com a sessao vigente.
             Client second = connect("/ws/game?token=" + token);
             try {
                 awaitTrue(() -> first.closed.isDone(), 5000, "primeira sessao fechada pela segunda");
-                awaitTrue(() -> !queueRepository.onQueue(user.getUserId()), 3000, "usuario fora da fila apos close");
+                awaitTrue(() -> queueRepository.findOnQueue(user.getUserId())
+                                .map(queued -> !queued.session().equals(first.connection.id()))
+                                .orElse(false),
+                        3000, "sessao da fila atualizada apos reconexao");
+                assertTrue(queueRepository.onQueue(user.getUserId()),
+                        "usuario deve PERMANECER na fila apos reconexao (sessao substituida)");
 
-                // rejoin na nova sessao e sai explicitamente
+                // rejoin na nova sessao (ainda na fila) -> sai explicitamente
                 second.connection.sendTextAndAwait("{\"type\":\"MATCHMAKING_GAME\",\"gameMode\":\"NORMAL\"}");
                 JsonNode searching2 = awaitFrame(second, 0, 5000);
-                assertEquals(MatchmakingStatus.SEARCHING.name(), searching2.get("status").asText(), searching2.toString());
+                assertEquals("ERROR", searching2.get("event").asText(), searching2.toString());
 
                 second.connection.sendTextAndAwait("{\"type\":\"EXIT_MATCHMAKING\"}");
                 JsonNode left = awaitFrame(second, 1, 5000);

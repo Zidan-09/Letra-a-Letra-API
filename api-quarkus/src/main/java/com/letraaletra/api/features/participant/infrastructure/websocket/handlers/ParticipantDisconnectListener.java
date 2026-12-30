@@ -7,6 +7,7 @@ import com.letraaletra.api.features.participant.application.output.DisconnectPar
 import com.letraaletra.api.features.participant.infrastructure.presentation.dto.response.DisconnectParticipantResponse;
 import com.letraaletra.api.features.participant.infrastructure.presentation.mapper.DisconnectParticipantMapper;
 import com.letraaletra.api.shared.application.usecase.UseCase;
+import com.letraaletra.api.shared.infrastructure.websocket.WsConnectionRegistry;
 import com.letraaletra.api.shared.infrastructure.websocket.WsLifecycleListener;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -21,6 +22,8 @@ public class ParticipantDisconnectListener implements WsLifecycleListener {
     UseCase<DisconnectParticipantInput, Optional<DisconnectParticipantOutput>> useCase;
     @Inject
     ParticipantNotifier participantNotifier;
+    @Inject
+    WsConnectionRegistry connectionRegistry;
 
     @Override
     public void onConnected(WsSessionContext session) {
@@ -37,6 +40,18 @@ public class ParticipantDisconnectListener implements WsLifecycleListener {
             return;
         }
 
+        // Sessao substituida: o closeAndAwait sincrono do save() da sessao
+        // nova dispara o @OnClose da antiga ainda dentro do @OnOpen. Se o
+        // registro ja aponta para outra sessao, o jogador nao desconectou
+        // de verdade — ignorar o evento (correcao pos-Fase 13; no Spring o
+        // close era assincrono e nao gerava esta corrida).
+        boolean superseded = connectionRegistry.findByUserId(parseUserId(userId))
+                .map(current -> !session.getId().equals(current.id()))
+                .orElse(false);
+        if (superseded) {
+            return;
+        }
+
         DisconnectParticipantInput input = DisconnectParticipantMapper.toInput(userId, session.getId());
 
         Optional<DisconnectParticipantOutput> output = useCase.execute(input);
@@ -50,6 +65,14 @@ public class ParticipantDisconnectListener implements WsLifecycleListener {
 
             participantNotifier.notifyAll(socketIds, dto);
         });
+    }
+
+    private java.util.UUID parseUserId(String userId) {
+        try {
+            return java.util.UUID.fromString(userId);
+        } catch (Exception e) {
+            return null;
+        }
     }
 }
 
