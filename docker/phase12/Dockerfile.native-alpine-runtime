@@ -8,7 +8,13 @@ RUN apk add --no-cache ca-certificates \
  && mkdir -p /app/logs/admin /app/logs/game
 WORKDIR /app
 COPY api-quarkus/target/api-quarkus-1.2.0-SNAPSHOT-runner /app/api
-RUN chown -R appuser:appgroup /app && chmod +x /app/api
+# Variante mista (Fase 12 adendo): cwebp musl-estatico compilado no builder
+# (libwebp 1.6.0 --static). O ItemImageConverterRouter o invoca via pipes
+# quando presente; sem ele, a variante JVM usa ImageIO. Build do runtime
+# exige a imagem lal-musl-builder:phase12 ja construida.
+COPY --from=lal-musl-builder:phase12 /usr/local/bin/cwebp /usr/local/bin/cwebp
+RUN chown -R appuser:appgroup /app && chmod +x /app/api /usr/local/bin/cwebp \
+ && /usr/local/bin/cwebp -version
 USER appuser
 EXPOSE 8080
 ENTRYPOINT ["/app/api"]

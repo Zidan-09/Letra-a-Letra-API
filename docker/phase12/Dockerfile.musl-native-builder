@@ -28,6 +28,7 @@ RUN cd /tmp \
  && CC=x86_64-linux-musl-gcc ./configure --static \
  && make -j4 libz.a \
  && cp libz.a /usr/x86_64-linux-musl/lib64/libz.a \
+ && mkdir -p /usr/x86_64-linux-musl/include && cp zlib.h zconf.h /usr/x86_64-linux-musl/include/ \
  && cd /tmp && rm -rf zlib-1.3.1 zlib.tar.gz
 # Shim fstat64: o backend do GraalVM CE (compilado p/ glibc) emite a
 # referencia fstat64 (LFS glibc) no runner.o mesmo com --libc=musl
@@ -38,6 +39,30 @@ RUN printf '#include <sys/stat.h>\nint fstat64(int fd, struct stat *buf) { retur
  && x86_64-linux-musl-gcc -c /tmp/fstat64shim.c -o /tmp/fstat64shim.o \
  && ar rcs /usr/x86_64-linux-musl/lib64/libfstat64shim.a /tmp/fstat64shim.o \
  && rm /tmp/fstat64shim.c /tmp/fstat64shim.o
+# cwebp MUSL estatico (variante mista Native, Fase 12 adendo): o conversor
+# WebP nao roda dentro do binario nativo (ImageIO exige quarkus-awt e o
+# driver webp-imageio e .so glibc). O cwebp do autotools sai dinamico-musl
+# (o libtool relinka sem -static: INTERP ld-musl) e com deps dinamicas
+# ("Error relocating ... png_read_info: symbol not found"). Solucao
+# robusta: main.c minimo (stdin -> decode PNG/JPEG via stb_image.h ->
+# encode WebP lossy q75 via libwebp estatica). O binario final vai p/ a
+# imagem runtime em /usr/local/bin/cwebp e e invocado via ProcessBuilder
+# (stdin/stdout). O .a do libwebp e combinado com libsharpyuv (o libtool
+# do print de link usa as mesmas libwebp.a+libsharpyuv.a, 2x por ordem de
+# resolucao do ld).
+COPY webpconv.c /tmp/webpconv.c
+RUN cd /tmp \
+ && curl -fsSL -o libwebp.tar.gz https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-1.6.0.tar.gz \
+ && tar -xzf libwebp.tar.gz && cd libwebp-1.6.0 \
+ && CC=x86_64-linux-musl-gcc ./configure --disable-shared --enable-static --disable-gl --disable-sdl >/dev/null \
+ && make -j4 >/dev/null \
+ && curl -fsSL -o /tmp/stb_image.h https://raw.githubusercontent.com/nothings/stb/master/stb_image.h \
+ && x86_64-linux-musl-gcc -static -O2 -I/tmp -I/tmp/libwebp-1.6.0/src \
+    -o /usr/local/bin/cwebp /tmp/webpconv.c \
+    src/.libs/libwebp.a sharpyuv/.libs/libsharpyuv.a \
+    src/.libs/libwebp.a sharpyuv/.libs/libsharpyuv.a -lm \
+ && cd /tmp && rm -rf libwebp-1.6.0 libwebp.tar.gz stb_image.h webpconv.c
+RUN /usr/local/bin/cwebp -version && ! readelf -l /usr/local/bin/cwebp | grep -qi interp && ls -la /usr/local/bin/cwebp
 ENV LIBRARY_PATH=/usr/x86_64-linux-musl/lib64:$LIBRARY_PATH
 RUN x86_64-linux-musl-gcc -print-file-name=libz.a
 ENV GRAALVM_HOME=/opt/graalvm-ce

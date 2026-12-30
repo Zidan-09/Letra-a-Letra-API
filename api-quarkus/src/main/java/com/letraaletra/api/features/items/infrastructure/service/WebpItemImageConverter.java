@@ -17,8 +17,11 @@ import java.io.ByteArrayOutputStream;
 
 /**
  * Port Quarkus do {@code WebpItemImageConverter} Spring: conversao para WebP
- * via ImageIO (mesmos limites e excecoes de dominio).
+ * via ImageIO (mesmos limites e excecoes de dominio). Variante JVM atras de
+ * {@link ItemImageConverterRouter}; em Native (sem quarkus-awt) o roteador
+ * delega ao processo externo {@code cwebp} quando o binario esta presente.
  */
+@ImageIoItemImageConverter
 @ApplicationScoped
 public class WebpItemImageConverter implements ItemImageConverter {
     @Override

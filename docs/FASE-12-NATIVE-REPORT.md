@@ -13,6 +13,8 @@ formal de inviabilidade com fallback para JVM aprovado*.
   registro de inviabilidade parcial + **fallback JVM (Fase 11, já aprovado)** como
   recomendação de produção. A imagem nativa fica disponível e testada para uma
   eventual variante "sem upload de imagem" — decisão final na Fase 13 (§12).
+  **Adendo (§9)**: a variante **mista** (Native + `webpconv` externo) fecha o gate
+  WebP e atinge **14/14** — recomendação revisada na §9.1.
 
 ## 2. Builder (por que não Mandrel)
 
@@ -160,3 +162,68 @@ Resíduo inalterado: S3/R2 com credenciais reais só é confirmável em staging.
 3. `docker build -f docker/phase12/Dockerfile.native-alpine-runtime -t lal-native-quarkus:phase12 .`
 4. Container na rede `lal-alpine` com DB do dump da Fase 9 + envs completas (ver
    relatório da Fase 11), `QUARKUS_PROFILE=test`.
+
+## 9. Adendo — variante mista (Native + conversor WebP externo)
+
+Decisão do usuário ("sim, implemente" à opção mista): manter o binário nativo
+para a API e converter imagens num **processo externo** `cwebp` ao lado dele, no
+mesmo container — eliminando o gate WebP da §4.1 sem tocar no núcleo.
+
+**Implementação Java** (`api-quarkus`, feature `items/service`, porta de domínio
+`ItemImageConverter` intacta):
+
+- `@ImageIoItemImageConverter` no conversor atual (JVM) e
+  `@ExternalItemImageConverter` no novo `CwebpProcessItemImageConverter`
+  (`ProcessBuilder(cwebpPath, "-q", "75")`, stdin→stdout, leitura concorrente
+  de stdout/stderr limitada, timeout 15s por `waitFor`; falha/timeout →
+  `ImageConversionException`). Mesmo pattern de qualifiers da Fase 7 onda 3.
+- `ItemImageConverterRouter` como único `@Default`: valida nulo/5MB
+  (`ImageTooLarge`), tipo `image/*` (`InvalidImageType`) e vazio
+  (`InvalidItem`) **antes** de delegar, na mesma ordem do conversor ImageIO
+  (null antes do tipo; tipo antes do vazio) — contrato idêntico nos dois
+  caminhos. Delega ao externo somente se `app.items.webp.cwebp-path` (default
+  `/usr/local/bin/cwebp`) for arquivo executável; senão, ImageIO. Decisão em
+  **runtime** (nunca `@IfBuildProfile`).
+- Config: `app.items.webp.cwebp-path=${CWEBP_PATH:/usr/local/bin/cwebp}` e
+  `app.items.webp.timeout-seconds=${CWEBP_TIMEOUT_SECONDS:15}`.
+- Teste unitário `CwebpProcessItemImageConverterTest` (5 testes): fallback
+  ImageIO converte PNG 1x1→WebP (RIFF/WEBP), delegação com executável presente,
+  processo ausente → `ImageConversionException`, ordenação das validações.
+
+**Binário externo** (`docker/phase12/webpconv.c`): `main.c` mínimo compilado com
+musl-gcc estático — decode PNG/JPEG/GIF/BMP via `stb_image.h` single-header,
+encode WebP lossy q75 via **libwebp 1.6.0 estática** (`WebPEncodeRGBA`), linkado
+com `libsharpyuv.a` 2× (ordem de resolução do ld). 2.985.512 B, sem INTERP
+(verificado no builder: PNG 1x1 → WebP válido 44 B `RIFF…WEBP…VP8 `; entrada
+inválida → exit 1).
+
+**Becos sem saída documentados** (não repetir):
+
+- `cwebp` do autotools sai **dinâmico-musl** (INTERP `ld-musl`) mesmo com
+  `CC="musl-gcc -static"`/`LDFLAGS=-static` — o libtool das `examples` relinka
+  sem a flag.
+- Replay manual da linha de link do libtool falha com `cannot find -lpng16`:
+  não há libpng musl `.a` no builder (só a `.so` glibc do sistema).
+- Build do libpng musl falha com `zlib.h: No such file or directory` até os
+  headers do zlib musl serem copiados para `/usr/x86_64-linux-musl/include`
+  (feito na etapa do zlib; a etapa do libpng foi removida com a solução final).
+- `--static` **não existe** no `configure` do libwebp/libpng (só `--disable-shared
+  --enable-static`) — erro clássico copiado do ritual do zlib.
+
+**Resultado (rebuldado e medido):**
+
+- E2E no binário misto: **14/14** (exceto `turn`) — `audit`/`user` verdes agora
+  via conversão externa; demais módulos verdes sem regressão.
+- Startup 0,127 s (restart), memória 103 MiB sob E2E rodando, imagem 434 MB
+  (+~3 MB do `webpconv` sobre os 430 MB anteriores).
+- JVM revalidada: `api-quarkus` **148/148** (143 + 5 novos), reator completo
+  `clean package` verde.
+
+### 9.1 Recomendação revisada (P12)
+
+Com a variante mista, o binário nativo cobre **100% das features** (critério
+estrito da §1 atendido), mantendo startup ~12× mais rápido e ~⅓ da memória da
+Fase 11. A decisão final produção (mista vs JVM Alpine) cabe à **Fase 13** com
+staging real (incl. S3/R2 com credenciais): a mista adiciona um processo filho
+por conversão (fork/exec + pipes, ~ms) e uma superfície de reflection a manter;
+a JVM é mais simples de operar. Resíduo inalterado: S3/R2 real só em staging.
