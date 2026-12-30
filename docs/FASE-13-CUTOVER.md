@@ -93,6 +93,15 @@ docker run -d --name letra-a-letra-api --restart unless-stopped \
 > `postgres:5432` e o compose mantém a rede `letra-a-letra_default`; o
 > container avulso precisa estar na mesma rede). Validado em staging local na
 > Parte A: a imagem Spring sobe no mesmo banco com `ddl-auto=validate`.
+>
+> **Rede do painel (obrigatória)**: o nginx (`adminlal`) resolve a API pelo
+> nome `letra-a-letra-api:8080` na rede **externa `proxy`** (onde `adminlal`
+> e `cloudflared` já vivem). O compose de produção declara essa rede como
+> `external: true` e conecta o serviço `app` nela — sem isso o painel toma
+> **502 Bad Gateway** (foi o que aconteceu na primeira subida). O container
+> de rollback avulso também precisa dela: adicione
+> `--network proxy` (e, para alcançar o Postgres, conecte também à rede do
+> compose: `docker network connect letra-a-letra_default letra-a-letra-api`).
 
 ## Notas operacionais
 

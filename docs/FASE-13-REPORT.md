@@ -90,6 +90,10 @@ em host de 2 CPUs); cancelado e substituído por `docker save` local + SCP +
   diretório `logs/` ao `appuser`.
 - Rollback retido: `letra-a-letra-api:v_1.3-spring` (897 MB) no servidor.
 - Containers preexistentes (`adminlal`, `cloudflared`) intactos.
+- **Painel admin**: o nginx `adminlal` resolve `letra-a-letra-api:8080` na
+  rede externa `proxy`; o compose liga o serviço `app` nessa rede
+  (`external: true`). Sem ela, o painel toma 502 — corrigido e verificado
+  ponta a ponta (`/api/actuator/health` via nginx = `UP`).
 
 ## 8. Carga longa (adiada da Fase 10, decisão do usuário)
 

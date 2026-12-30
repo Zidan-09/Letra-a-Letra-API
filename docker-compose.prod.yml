@@ -48,6 +48,20 @@ services:
       - ./logs:/app/logs
     ports:
       - "8080:8080"
+    networks:
+      # default: rede interna do compose (acesso ao postgres)...
+      - default
+      # ...+ rede 'proxy' (externa, pre-existente): o nginx do painel
+      # (adminlal) resolve a API pelo nome do servico (letra-a-letra-api:8080)
+      # nesta rede; sem ela o painel toma 502 Bad Gateway.
+      - proxy
 
 volumes:
   postgres_data:
+
+networks:
+  # Rede externa pre-existente (adminlal + cloudflared ja estao nela);
+  # declarada external p/ o compose nao recria-la.
+  proxy:
+    external: true
+    name: proxy
