@@ -1,0 +1,15 @@
+# Fase 11 — imagem Quarkus JVM sobre Alpine/musl (validacao local isolada).
+# NAO e o Dockerfile de producao (Fase 13): base eclipse-temurin:21-jre-alpine,
+# usuario nao-root, logs/ pre-criado para os handlers de arquivo da Fase 8.
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR src
+COPY . .
+RUN mvn -pl lal-core,api-quarkus -am package -DskipTests -q
+
+FROM eclipse-temurin:21-jre-alpine
+WORKDIR /app/quarkus-app
+COPY --from=build /src/api-quarkus/target/quarkus-app/ ./
+RUN mkdir -p logs/admin logs/game && addgroup -S appgroup && adduser -S appuser -G appgroup && chown -R appuser:appgroup /app
+USER appuser
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "quarkus-run.jar"]
