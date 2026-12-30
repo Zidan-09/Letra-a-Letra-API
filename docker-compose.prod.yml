@@ -1,0 +1,53 @@
+# Fase 13 — Compose de PRODUÇÃO (servidor próprio, sem Neon):
+# Postgres local no volume postgres_data + API Quarkus Native (imagem 2.0.1
+# importada via docker load — sem build no servidor).
+#
+# Pre-condicao: dump do Neon restaurado por scripts/migrate-db.sh ANTES do
+# primeiro `up` da API (o restore usa um psql avulso contra o servico postgres).
+#
+# Uso:
+#   docker compose -f docker-compose.prod.yml --env-file .env up -d postgres
+#   ./scripts/migrate-db.sh            # restaura o dump mais recente
+#   docker compose -f docker-compose.prod.yml --env-file .env up -d
+name: letra-a-letra
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: lal-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:?defina DB_NAME no .env}
+      POSTGRES_USER: ${DB_USER:?defina DB_USER no .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD no .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    # Sem porta no host: acesso apenas da rede interna do compose
+    # (a API resolve pelo nome do servico: postgres:5432).
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  app:
+    image: letra-a-letra-api:2.0.1
+    container_name: letra-a-letra-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      # Banco local do compose (rede interna). O .env de producao ja foi
+      # reescrito p/ este mesmo valor no cutover (backup em .env.neon.bak);
+      # a sobrescrita aqui e redundante por seguranca.
+      DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME}
+    volumes:
+      - ./logs:/app/logs
+    ports:
+      - "8080:8080"
+
+volumes:
+  postgres_data:
