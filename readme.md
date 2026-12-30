@@ -13,7 +13,8 @@ Backend do jogo **Letra a Letra**: um jogo de palavras multiplayer em tempo real
 | | |
 |---|---|
 | Linguagem | Java 21 |
-| Framework | Spring Boot 4.0.5 (Maven) |
+| Framework | Quarkus 3.20.3 LTS (Maven) — runtime de produção **Native (musl-static)** desde a Fase 13; módulo Spring (`api/`) mantido apenas como referência/rollback até o fim da estabilização |
+| Módulos | `lal-core` (domínio+aplicação compartilhados), `api-quarkus` (produção), `api` (Spring, legado) |
 | Banco de dados | PostgreSQL 16 (dev/prod) · H2 em memória (testes) |
 | Tempo real | WebSocket puro (`spring-boot-starter-websocket`) |
 | Autenticação | JWT próprio (HS256, expiração de 15min em prod) + Refresh Token opaco com rotação (90 dias deslizantes) + login com Google |

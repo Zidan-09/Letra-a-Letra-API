@@ -10,6 +10,23 @@ a versão e a data reais.
 
 ## [Unreleased]
 
+### Added — Migração Spring Boot → Quarkus (Fases 0–13)
+- Runtime de produção substituído pelo **Quarkus 3.20.3 LTS** em binário
+  **Native musl-static** (+ `webpconv` externo p/ conversão de imagens, já que
+  ImageIO/webp-imageio não roda em Native): startup ~0,13–0,20 s (vs ~8 s do
+  Spring), ~68 MiB idle (vs ~360 MiB), imagem 434 MB. Contratos HTTP/WS,
+  payloads de erro e schema do banco **inalterados** (diff semântico zero na
+  Fase 9; E2E 14/14 no binário).
+- Núcleo extraído para o módulo `lal-core` (domínio + aplicação,
+  Feature First/DDD/Clean Architecture preservados); persistência própria
+  sobre Agroal/Hibernate sem Panache; segurança JWT portada para filtros
+  Vert.x; WebSockets via `quarkus-websockets-next`; logging JBoss LogManager
+  com handlers de arquivo/sifting equivalentes.
+- Scripts de produção versionados (`scripts/start.sh|bat [TAG]`, default
+  `2.0.0`), smoke pós-cutover (`scripts/smoke.sh|bat`) e runbook de cutover/
+  rollback (`docs/FASE-13-CUTOVER.md`). Rollback testado em staging: a imagem
+  Spring da tag `v_1.3` sobe no mesmo banco sem migração de schema.
+
 ### Added
 - Cobertura de testes unitários para as funcionalidades de tickets e de auditoria.
 - Testes arquiteturais automatizados garantindo que o núcleo `shared` não dependa de nenhuma feature.

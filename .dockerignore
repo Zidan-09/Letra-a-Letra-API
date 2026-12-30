@@ -1,0 +1,12 @@
+# Fase 13 — contexto enxuto p/ o Dockerfile de produção (Native mista).
+# O build roda DENTRO do container (GraalVM+musl); nada de artefatos/targets
+# locais, segredos ou histórico git entra na imagem.
+.git
+.m2
+**/target
+.env
+.env.dev
+**/logs
+*.log
+.idea
+*.iml
