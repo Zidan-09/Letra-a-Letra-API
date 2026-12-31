@@ -318,7 +318,7 @@ class UpdateStatsServiceTest {
             service.update(mockUser, isWinner);
 
             verify(inventoryRepository).deleteItemsByOwner(userId);
-            verify(inventoryRepository).saveItem(eq(userId), any(UserItem.class));
+            verify(inventoryRepository).saveItems(eq(userId), org.mockito.ArgumentMatchers.anyList());
             verifyNoInteractions(walletTransactionRepository);
         }
 

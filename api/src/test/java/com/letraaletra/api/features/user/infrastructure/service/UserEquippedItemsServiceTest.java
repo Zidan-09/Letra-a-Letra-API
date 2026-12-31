@@ -23,6 +23,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -52,13 +53,14 @@ class UserEquippedItemsServiceTest {
         UUID unequippedId = UUID.randomUUID();
         UUID matchOnlyId = UUID.randomUUID();
 
-        when(inventoryRepository.findItemsByOwner(ownerId)).thenReturn(List.of(
+        when(inventoryRepository.findItemsByOwners(anyCollection())).thenReturn(java.util.Map.of(ownerId, List.of(
                 UserItem.restore(ownerId, equippedId, 1, true, LocalDateTime.now(), null),
                 UserItem.restore(ownerId, unequippedId, 1, false, LocalDateTime.now(), null),
-                UserItem.restore(ownerId, matchOnlyId, 1, true, LocalDateTime.now(), null)));
+                UserItem.restore(ownerId, matchOnlyId, 1, true, LocalDateTime.now(), null))));
 
-        when(itemRepository.findById(equippedId)).thenReturn(Optional.of(item(equippedId, EquippableCategory.AVATAR, EquippableContext.PROFILE)));
-        when(itemRepository.findById(matchOnlyId)).thenReturn(Optional.of(item(matchOnlyId, EquippableCategory.BOARD, EquippableContext.MATCH)));
+        when(itemRepository.findByIds(anyCollection())).thenReturn(List.of(
+                item(equippedId, EquippableCategory.AVATAR, EquippableContext.PROFILE),
+                item(matchOnlyId, EquippableCategory.BOARD, EquippableContext.MATCH)));
 
         List<EquippedItem> result = service.equipped(ownerId);
 
@@ -73,10 +75,10 @@ class UserEquippedItemsServiceTest {
         UUID second = UUID.randomUUID();
         UUID definitionId = UUID.randomUUID();
 
-        when(inventoryRepository.findItemsByOwner(first)).thenReturn(List.of(
-                UserItem.restore(first, definitionId, 1, true, LocalDateTime.now(), null)));
-        when(inventoryRepository.findItemsByOwner(second)).thenReturn(List.of());
-        when(itemRepository.findById(definitionId)).thenReturn(Optional.of(item(definitionId, EquippableCategory.AVATAR, EquippableContext.PROFILE)));
+        when(inventoryRepository.findItemsByOwners(anyCollection())).thenReturn(java.util.Map.of(
+                first, List.of(UserItem.restore(first, definitionId, 1, true, LocalDateTime.now(), null)),
+                second, List.<com.letraaletra.api.features.inventory.domain.UserItem>of()));
+        when(itemRepository.findByIds(anyCollection())).thenReturn(List.of(item(definitionId, EquippableCategory.AVATAR, EquippableContext.PROFILE)));
 
         Map<UUID, List<EquippedItem>> result = service.equippedFor(List.of(first, second));
 

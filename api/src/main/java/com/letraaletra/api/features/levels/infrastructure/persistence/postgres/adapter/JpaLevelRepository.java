@@ -22,6 +22,7 @@ import com.letraaletra.api.shared.domain.pagination.SortSpec;
 import com.letraaletra.api.shared.infrastructure.presentation.SpringPaginationMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -59,7 +60,11 @@ public class JpaLevelRepository implements LevelRepository {
     public PageResult<Level> get(LevelsPage page) {
         if (jdbcTemplate == null) {
             Pageable pageable = SpringPaginationMapper.toPageable(page.page(), page.size(), page.sort().and(SortSpec.by("level")));
-            return SpringPaginationMapper.toPageResult(repository.findAll(pageable).map(entity -> LevelMapper.toDomain(entity, loadRewards(entity.getId()))));
+            Page<com.letraaletra.api.features.levels.infrastructure.persistence.postgres.entity.LevelJpaEntity> entities = repository.findAll(pageable);
+            java.util.Map<UUID, List<LevelReward>> rewardsByLevel = loadRewardsGrouped(
+                    entities.stream().map(e -> e.getId()).toList());
+            return SpringPaginationMapper.toPageResult(entities.map(entity ->
+                    LevelMapper.toDomain(entity, rewardsByLevel.getOrDefault(entity.getId(), List.of()))));
         }
         try {
             int limit = page.size();
@@ -82,7 +87,11 @@ public class JpaLevelRepository implements LevelRepository {
         } catch (DataAccessException ex) {
             if (isProcedureMissing(ex)) {
                 Pageable pageable = SpringPaginationMapper.toPageable(page.page(), page.size(), page.sort().and(SortSpec.by("level")));
-                return SpringPaginationMapper.toPageResult(repository.findAll(pageable).map(entity -> LevelMapper.toDomain(entity, loadRewards(entity.getId()))));
+                Page<com.letraaletra.api.features.levels.infrastructure.persistence.postgres.entity.LevelJpaEntity> entities = repository.findAll(pageable);
+                java.util.Map<UUID, List<LevelReward>> rewardsByLevel = loadRewardsGrouped(
+                        entities.stream().map(e -> e.getId()).toList());
+                return SpringPaginationMapper.toPageResult(entities.map(entity ->
+                        LevelMapper.toDomain(entity, rewardsByLevel.getOrDefault(entity.getId(), List.of()))));
             }
             throw ProcedureExceptionTranslator.translate(ex);
         }
@@ -231,17 +240,28 @@ public class JpaLevelRepository implements LevelRepository {
     }
 
     private List<LevelReward> loadRewards(UUID levelId) {
-        return levelRewardRepository.findByLevelId(levelId).stream()
+        return loadRewardsGrouped(List.of(levelId)).getOrDefault(levelId, List.of());
+    }
+
+    private java.util.Map<UUID, List<LevelReward>> loadRewardsGrouped(java.util.Collection<UUID> levelIds) {
+        if (levelIds == null || levelIds.isEmpty()) {
+            return java.util.Map.of();
+        }
+        return levelRewardRepository.findByLevelIdIn(levelIds).stream()
                 .filter(entity -> entity.getRewardType() != RewardType.ITEM
                         || entity.getRewardReference() != null)
-                .map(entity -> {
-            Reward reward = switch (entity.getRewardType()) {
-                case COIN -> new SoftCoinsReward(entity.getQuantity());
-                case GEMS -> new HardGemsReward(entity.getQuantity());
-                case ITEM -> new ItemGrantReward(entity.getRewardReference(), entity.getQuantity());
-            };
-            return LevelRewardMapper.toDomain(entity, reward);
-        }).toList();
+                .collect(java.util.stream.Collectors.groupingBy(
+                        LevelRewardJpaEntity::getLevelId,
+                        java.util.stream.Collectors.mapping(JpaLevelRepository::toReward, java.util.stream.Collectors.toList())));
+    }
+
+    private static LevelReward toReward(LevelRewardJpaEntity entity) {
+        Reward reward = switch (entity.getRewardType()) {
+            case COIN -> new SoftCoinsReward(entity.getQuantity());
+            case GEMS -> new HardGemsReward(entity.getQuantity());
+            case ITEM -> new ItemGrantReward(entity.getRewardReference(), entity.getQuantity());
+        };
+        return LevelRewardMapper.toDomain(entity, reward);
     }
 
     private static String sortField(SortSpec sort) {

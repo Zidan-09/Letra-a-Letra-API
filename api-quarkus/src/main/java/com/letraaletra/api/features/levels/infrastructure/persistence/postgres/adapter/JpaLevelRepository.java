@@ -184,8 +184,11 @@ public class JpaLevelRepository implements LevelRepository {
         var query = entityManager.createQuery(base + orderBy(page.sort()), LevelJpaEntity.class);
         query.setFirstResult(page.page() * page.size());
         query.setMaxResults(page.size());
-        List<Level> content = query.getResultList().stream()
-                .map(e -> LevelMapper.toDomain(e, loadRewards(e.getId())))
+        List<LevelJpaEntity> entities = query.getResultList();
+        java.util.Map<UUID, List<LevelReward>> rewardsByLevel = loadRewardsGrouped(
+                entities.stream().map(LevelJpaEntity::getId).toList());
+        List<Level> content = entities.stream()
+                .map(e -> LevelMapper.toDomain(e, rewardsByLevel.getOrDefault(e.getId(), List.of())))
                 .toList();
         Long total = entityManager.createQuery("SELECT COUNT(l) FROM LevelJpaEntity l", Long.class)
                 .getSingleResult();
@@ -229,21 +232,32 @@ public class JpaLevelRepository implements LevelRepository {
     }
 
     private List<LevelReward> loadRewards(UUID levelId) {
+        return loadRewardsGrouped(List.of(levelId)).getOrDefault(levelId, List.of());
+    }
+
+    private java.util.Map<UUID, List<LevelReward>> loadRewardsGrouped(java.util.Collection<UUID> levelIds) {
+        if (levelIds == null || levelIds.isEmpty()) {
+            return java.util.Map.of();
+        }
         TypedQuery<LevelRewardJpaEntity> rewardsQuery = entityManager.createQuery(
-                "SELECT r FROM LevelRewardJpaEntity r WHERE r.levelId = :levelId",
+                "SELECT r FROM LevelRewardJpaEntity r WHERE r.levelId IN :levelIds",
                 LevelRewardJpaEntity.class);
-        rewardsQuery.setParameter("levelId", levelId);
+        rewardsQuery.setParameter("levelIds", new ArrayList<>(levelIds));
         return rewardsQuery.getResultList().stream()
                 .filter(entity -> entity.getRewardType() != RewardType.ITEM
                         || entity.getRewardReference() != null)
-                .map(entity -> {
-                    Reward reward = switch (entity.getRewardType()) {
-                        case COIN -> new SoftCoinsReward(entity.getQuantity());
-                        case GEMS -> new HardGemsReward(entity.getQuantity());
-                        case ITEM -> new ItemGrantReward(entity.getRewardReference(), entity.getQuantity());
-                    };
-                    return LevelRewardMapper.toDomain(entity, reward);
-                }).toList();
+                .collect(java.util.stream.Collectors.groupingBy(
+                        LevelRewardJpaEntity::getLevelId,
+                        java.util.stream.Collectors.mapping(JpaLevelRepository::toReward, java.util.stream.Collectors.toList())));
+    }
+
+    private static LevelReward toReward(LevelRewardJpaEntity entity) {
+        Reward reward = switch (entity.getRewardType()) {
+            case COIN -> new SoftCoinsReward(entity.getQuantity());
+            case GEMS -> new HardGemsReward(entity.getQuantity());
+            case ITEM -> new ItemGrantReward(entity.getRewardReference(), entity.getQuantity());
+        };
+        return LevelRewardMapper.toDomain(entity, reward);
     }
 
     private String orderBy(SortSpec sort) {

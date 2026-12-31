@@ -25,13 +25,47 @@ public record EquippedCosmetic(
         if (items == null || items.isEmpty()) {
             return List.of();
         }
+        var definitions = new java.util.HashMap<UUID, Item>();
         return items.stream()
                 .filter(UserItem::isEquipped)
-                .filter(item -> lookup.apply(item.getItemId()) instanceof EquippableItem equippable
+                .filter(item -> definitions.computeIfAbsent(item.getItemId(), lookup::apply)
+                        instanceof EquippableItem equippable
                         && equippable.getContext() == context
                         && isProfileCategory(equippable.getCategory()))
                 .map(item -> {
-                    EquippableItem equippable = (EquippableItem) lookup.apply(item.getItemId());
+                    EquippableItem equippable = (EquippableItem) definitions.get(item.getItemId());
+                    return new EquippedCosmetic(
+                            equippable.getId(),
+                            equippable.getName(),
+                            equippable.getCategory(),
+                            true,
+                            equippable.getAssetPath()
+                    );
+                })
+                .toList();
+    }
+
+    public static List<EquippedCosmetic> fromProfileItemsByDefinitions(
+            List<UserItem> items,
+            java.util.Map<UUID, ? extends Item> definitions,
+            EquippableContext context
+    ) {
+        if (items == null || items.isEmpty()) {
+            return List.of();
+        }
+        return items.stream()
+                .filter(UserItem::isEquipped)
+                .filter(item -> {
+                    Item definition = definitions.get(item.getItemId());
+                    if (definition == null) {
+                        throw new com.letraaletra.api.features.items.domain.exception.ItemNotFoundException();
+                    }
+                    return definition instanceof EquippableItem equippable
+                            && equippable.getContext() == context
+                            && isProfileCategory(equippable.getCategory());
+                })
+                .map(item -> {
+                    EquippableItem equippable = (EquippableItem) definitions.get(item.getItemId());
                     return new EquippedCosmetic(
                             equippable.getId(),
                             equippable.getName(),

@@ -19,6 +19,7 @@ import com.letraaletra.api.features.participant.domain.EquippedCosmetic;
 import com.letraaletra.api.features.items.domain.equippable.EquippableContext;
 
 import java.util.List;
+import java.util.UUID;
 
 public class CreateGameUseCase implements UseCase<CreateGameInput, CreateGameOutput> {
     private final UserRepository userRepository;
@@ -54,10 +55,14 @@ public class CreateGameUseCase implements UseCase<CreateGameInput, CreateGameOut
 
         List<UserItem> items = inventoryRepository.findItemsByOwner(user.getUserId());
 
-        List<EquippedCosmetic> equipped = EquippedCosmetic.fromProfileItems(
+        java.util.List<com.letraaletra.api.features.items.domain.Item> definitions = itemRepository.findByIds(
+                items.stream().filter(UserItem::isEquipped).map(UserItem::getItemId).toList());
+        java.util.Map<UUID, com.letraaletra.api.features.items.domain.Item> definitionsById = new java.util.HashMap<>();
+        definitions.forEach(definition -> definitionsById.put(definition.getId(), definition));
+
+        List<EquippedCosmetic> equipped = EquippedCosmetic.fromProfileItemsByDefinitions(
                 items,
-                itemId -> itemRepository.findById(itemId)
-                        .orElseThrow(com.letraaletra.api.features.items.domain.exception.ItemNotFoundException::new),
+                definitionsById,
                 EquippableContext.PROFILE
         );
 

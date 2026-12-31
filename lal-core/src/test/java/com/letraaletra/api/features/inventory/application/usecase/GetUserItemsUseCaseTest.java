@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
@@ -62,6 +63,17 @@ class GetUserItemsUseCaseTest {
 
         lenient().when(itemLookup.getById(avatar.getId())).thenReturn(avatar);
         lenient().when(itemLookup.getById(boost.getId())).thenReturn(boost);
+        lenient().when(itemLookup.getByIds(any())).thenAnswer(invocation -> {
+            java.util.Collection<UUID> ids = invocation.getArgument(0);
+            java.util.Map<UUID, com.letraaletra.api.features.items.domain.Item> result = new java.util.LinkedHashMap<>();
+            if (ids == null) {
+                return result;
+            }
+            for (UUID id : ids) {
+                result.put(id, itemLookup.getById(id));
+            }
+            return result;
+        });
         lenient().when(inventoryRepository.findItemsByOwner(userId)).thenReturn(List.of(
                 UserItem.restore(userId, avatar.getId(), 1, true, LocalDateTime.now(), null),
                 UserItem.restore(userId, boost.getId(), 3, false, LocalDateTime.now(), null)
@@ -102,7 +114,8 @@ class GetUserItemsUseCaseTest {
     @DisplayName("definição ausente deve falhar explícito")
     void missingDefinitionShouldFailExplicitly() {
         UUID unknownId = UUID.randomUUID();
-        when(itemLookup.getById(unknownId)).thenThrow(new ItemNotFoundException());
+        lenient().when(itemLookup.getById(unknownId)).thenThrow(new ItemNotFoundException());
+        when(itemLookup.getByIds(any())).thenThrow(new ItemNotFoundException());
         when(inventoryRepository.findItemsByOwner(userId)).thenReturn(List.of(
                 UserItem.restore(userId, unknownId, 1, false, LocalDateTime.now(), null)
         ));

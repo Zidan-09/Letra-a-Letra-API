@@ -50,10 +50,14 @@ public class JoinGameUseCase implements UseCase<JoinGameInput, JoinGameOutput> {
 
         List<UserItem> items = inventoryRepository.findItemsByOwner(user.getUserId());
 
-        List<EquippedCosmetic> equipped = EquippedCosmetic.fromProfileItems(
+        java.util.List<com.letraaletra.api.features.items.domain.Item> definitions = itemRepository.findByIds(
+                items.stream().filter(UserItem::isEquipped).map(UserItem::getItemId).toList());
+        java.util.Map<UUID, com.letraaletra.api.features.items.domain.Item> definitionsById = new java.util.HashMap<>();
+        definitions.forEach(definition -> definitionsById.put(definition.getId(), definition));
+
+        List<EquippedCosmetic> equipped = EquippedCosmetic.fromProfileItemsByDefinitions(
                 items,
-                itemId -> itemRepository.findById(itemId)
-                        .orElseThrow(com.letraaletra.api.features.items.domain.exception.ItemNotFoundException::new),
+                definitionsById,
                 EquippableContext.PROFILE
         );
 
