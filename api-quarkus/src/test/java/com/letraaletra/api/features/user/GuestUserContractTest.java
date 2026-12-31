@@ -29,6 +29,65 @@ class GuestUserContractTest {
     @Inject
     UserRepository userRepository;
 
+    @Test
+    @DisplayName("emails sao normalizados (trim+lowercase) em create, login, link email e link google")
+    void emailsAreNormalized() {
+        String s = suffix();
+        String password = "pw-" + s;
+
+        String createdEmail = "Norm-" + s + "@T.Local";
+        Response created = given()
+                .contentType("application/json")
+                .body(Map.of("email", createdEmail, "password", password))
+                .when().post("/user")
+                .then()
+                .statusCode(201)
+                .extract().response();
+        String createdId = created.jsonPath().getString("data.id");
+
+        Response login = given()
+                .contentType("application/json")
+                .body(Map.of("email", createdEmail.toUpperCase(), "password", password))
+                .when().post("/user/auth")
+                .then()
+                .statusCode(200)
+                .body("data.id", equalTo(createdId))
+                .extract().response();
+        String loginToken = login.jsonPath().getString("data.token");
+
+        getMyProfile(loginToken).then()
+                .body("data.user.email", equalTo("norm-" + s + "@t.local"));
+
+        Response guest = createGuest();
+        String guestId = guest.jsonPath().getString("data.id");
+        String guestToken = guest.jsonPath().getString("data.token");
+        String linkMedia = "LinkNorm-" + s + "@T.Local";
+
+        Response linked = linkEmail(guestToken, linkMedia, password);
+        linked.then()
+                .statusCode(200)
+                .body("data.email", equalTo("linknorm-" + s + "@t.local"));
+
+        Response relogin = given()
+                .contentType("application/json")
+                .body(Map.of("email", linkMedia.toUpperCase(), "password", password))
+                .when().post("/user/auth")
+                .then()
+                .statusCode(200)
+                .body("data.id", equalTo(guestId))
+                .extract().response();
+        assertSuccessEnvelope(relogin);
+
+        Response guest2 = createGuest();
+        String guest2Token = guest2.jsonPath().getString("data.token");
+        String googleId = "gsub-norm-" + s;
+
+        Response linkedGoogle = linkGoogle(guest2Token, googleToken("Gnorm-" + s + "@T.Local", googleId));
+        linkedGoogle.then()
+                .statusCode(200)
+                .body("data.email", equalTo("gnorm-" + s + "@t.local"));
+    }
+
     private String suffix() {
         return UUID.randomUUID().toString().replace("-", "").substring(0, 8);
     }

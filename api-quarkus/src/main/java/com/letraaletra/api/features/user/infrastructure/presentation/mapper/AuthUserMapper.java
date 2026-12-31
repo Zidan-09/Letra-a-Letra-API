@@ -8,7 +8,7 @@ import com.letraaletra.api.features.user.infrastructure.presentation.dto.respons
 public class AuthUserMapper {
     public static SignInInput toInput(AuthUserRequest dto) {
         return new SignInInput(
-                dto.email(),
+                EmailNormalizer.normalize(dto.email()),
                 dto.password()
         );
     }

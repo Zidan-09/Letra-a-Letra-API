@@ -1,6 +1,7 @@
 package com.letraaletra.api.features.user;
 
 import com.letraaletra.api.features.user.application.output.GoogleAuthData;
+import com.letraaletra.api.features.user.infrastructure.presentation.mapper.EmailNormalizer;
 import com.letraaletra.api.features.user.application.port.GoogleTokenService;
 import com.letraaletra.api.shared.domain.security.exceptions.InvalidTokenException;
 import jakarta.annotation.Priority;
@@ -25,6 +26,6 @@ public class TestGoogleTokenService implements GoogleTokenService {
             throw new InvalidTokenException();
         }
         boolean emailVerified = parts.length < 3 || !"false".equals(parts[2]);
-        return new GoogleAuthData(parts[0], parts[1], emailVerified);
+        return new GoogleAuthData(EmailNormalizer.normalize(parts[0]), parts[1], emailVerified);
     }
 }

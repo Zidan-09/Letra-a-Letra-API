@@ -17,7 +17,7 @@ public class LinkAccountMapper {
     }
 
     public static LinkEmailAccountInput toLinkEmailInput(UUID userId, LinkEmailAccountRequest request) {
-        return new LinkEmailAccountInput(userId, request.email(), request.password());
+        return new LinkEmailAccountInput(userId, EmailNormalizer.normalize(request.email()), request.password());
     }
 
     public static LinkGoogleAccountInput toLinkGoogleInput(UUID userId, LinkGoogleAccountRequest request) {
