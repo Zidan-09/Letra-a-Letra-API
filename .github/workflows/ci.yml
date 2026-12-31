@@ -15,6 +15,12 @@ concurrency:
 
 env:
   MAVEN_ARGS: "-B -ntp"
+  # Docker 29 (runner ubuntu-latest e Docker Desktop atual) exige API
+  # minima 1.40; o Testcontainers 1.20.6 do Quarkus 3.20 pede 1.32 por
+  # padrao e o Dev Services falha com 400. DOCKER_API_VERSION nao e
+  # honrado pelo docker-java 3.3.x do TC 1.20 — vale a propriedade
+  # api.version do .docker-java.properties (criado no step abaixo).
+  DOCKER_API_VERSION: "1.44"
 
 jobs:
   # ---------------------------------------------------------------------------
@@ -40,6 +46,12 @@ jobs:
           java-version: "21"
           distribution: "temurin"
           cache: maven
+
+      # api.version p/ Dev Services (Postgres/Redis) no Docker 29:
+      # sem isto o Testcontainers 1.20.6 usa API 1.32 (minimo aceito
+      # pelo daemon: 1.40) e todos os @QuarkusTest falham no boot.
+      - name: Docker API version p/ Dev Services (Docker 29)
+        run: printf 'api.version=%s\n' "$DOCKER_API_VERSION" > ~/.docker-java.properties
 
       - name: Build and run tests
         run: ./mvnw $MAVEN_ARGS clean package
