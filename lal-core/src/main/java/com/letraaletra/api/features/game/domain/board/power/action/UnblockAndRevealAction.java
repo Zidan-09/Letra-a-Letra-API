@@ -3,6 +3,7 @@ package com.letraaletra.api.features.game.domain.board.power.action;
 import com.letraaletra.api.features.game.domain.event.Event;
 import com.letraaletra.api.features.game.domain.state.GameState;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Stream;
@@ -22,9 +23,9 @@ public class UnblockAndRevealAction implements GameAction {
 
         List<Event> revealEvents = reveal.execute(state, userId);
 
-        return Stream.concat(
+        return new ArrayList<>(Stream.concat(
                 unblockEvents.stream(),
                 revealEvents.stream()
-        ).toList();
+        ).toList());
     }
 }
