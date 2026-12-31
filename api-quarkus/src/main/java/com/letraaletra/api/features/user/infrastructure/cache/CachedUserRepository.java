@@ -64,6 +64,35 @@ public class CachedUserRepository implements UserRepository {
     }
 
     @Override
+    public Optional<User> findByIdForUpdate(UUID id) {
+        return delegate.findByIdForUpdate(id);
+    }
+
+    @Override
+    public boolean linkEmailPassword(UUID userId, String email, String passwordHash) {
+        boolean linked = delegate.linkEmailPassword(userId, email, passwordHash);
+        if (linked) {
+            afterCommit.run(() -> {
+                UserCacheKeys.evictProfile(cache, userId);
+                cache.evict(PrincipalCacheKeys.userKey(userId));
+            });
+        }
+        return linked;
+    }
+
+    @Override
+    public boolean linkGoogle(UUID userId, String email, String googleId) {
+        boolean linked = delegate.linkGoogle(userId, email, googleId);
+        if (linked) {
+            afterCommit.run(() -> {
+                UserCacheKeys.evictProfile(cache, userId);
+                cache.evict(PrincipalCacheKeys.userKey(userId));
+            });
+        }
+        return linked;
+    }
+
+    @Override
     public boolean exists(UUID id) {
         return delegate.exists(id);
     }

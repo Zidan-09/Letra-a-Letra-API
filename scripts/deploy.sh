@@ -83,7 +83,21 @@ grep -q "letra-a-letra-api:$IMAGE_TAG" docker-compose.prod.yml || {
 }
 
 echo "==> [3/5] sobe postgres + redis + app + api-nginx"
-$COMPOSE up -d
+$COMPOSE up -d postgres redis
+
+# Migracoes incrementais idempotentes (apps 2.2.0+): o volume postgres_data
+# ja existe, entao /docker-entrypoint-initdb.d NAO roda de novo no boot.
+# Aplica via stdin (o container nao monta docker/postgres/migrations/).
+if compgen -G "docker/postgres/migrations/*.sql" >/dev/null; then
+    echo "==> [3b/5] aplica migracoes incrementais (banco existente)"
+    for f in docker/postgres/migrations/*.sql; do
+        echo "    aplicando $f"
+        $COMPOSE exec -T postgres psql -U "${DB_USER:?}" -d "${DB_NAME:?}" -v ON_ERROR_STOP=1 < "$f" \
+            || { echo "!! Migracao $f falhou — abortando antes de subir app/api-nginx."; exit 1; }
+    done
+fi
+
+$COMPOSE up -d app api-nginx
 
 echo "==> [4/5] aguarda health (até ~3min)"
 if ! wait_healthy; then

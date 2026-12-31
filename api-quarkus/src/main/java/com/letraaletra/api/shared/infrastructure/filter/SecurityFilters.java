@@ -56,7 +56,7 @@ public class SecurityFilters {
             "request", "accept", "reject", "remove", "cancel", "code", "room-name",
             "untracked", "resource", "items", "wallet", "disable", "enable",
             "google", "refresh", "logout", "forgot-password", "verify-reset-code",
-            "reset-password", "nickname", "me", "auth", "activate", "email",
+            "reset-password", "nickname", "me", "auth", "activate", "email", "guest", "link",
             "value", "resolve", "offers", "buy",
             // /admin/:adminId captura literais de 2 segmentos sob /admin
             "ticket", "audit", "logs"

@@ -5,15 +5,16 @@
 CREATE TABLE "user" (
     "user_id" UUID PRIMARY KEY NOT NULL,
     "username" VARCHAR(15) UNIQUE NOT NULL,
-    "email" VARCHAR(50) UNIQUE NOT NULL,
+    "email" VARCHAR(50) UNIQUE,
     "password_hash" VARCHAR(100),
     "token_version" UUID NOT NULL,
     "google_id" VARCHAR(100) UNIQUE,
     "current_game_id" UUID,
     "created_at" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT check_auth_method CHECK (
-        "password_hash" IS NOT NULL
-        OR "google_id" IS NOT NULL
+    CONSTRAINT check_account_identity CHECK (
+           ("email" IS NULL AND "password_hash" IS NULL AND "google_id" IS NULL)
+        OR ("email" IS NOT NULL AND "password_hash" IS NOT NULL AND "google_id" IS NULL)
+        OR ("email" IS NOT NULL AND "password_hash" IS NULL AND "google_id" IS NOT NULL)
     )
 );
 

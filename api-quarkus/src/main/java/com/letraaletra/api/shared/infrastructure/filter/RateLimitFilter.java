@@ -73,6 +73,7 @@ public class RateLimitFilter {
             if (isPasswordResetPath(path)) return true;
             if (path.equals("/user")) return true;
             if (path.startsWith("/user/auth")) return true;
+            if (path.startsWith("/user/link/")) return true;
             if (path.startsWith("/admin/auth")) return true;
             if (path.equals("/ticket")) return true;
             if (path.equals("/friend/request")) return true;

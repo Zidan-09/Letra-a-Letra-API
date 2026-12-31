@@ -12,6 +12,7 @@ public class UserResponseMapper {
                 user.getUserId(),
                 user.getUsername(),
                 user.getEmail(),
+                user.getAccountType().name(),
                 BanInfoResponseMapper.toResponse(user.getBanInfo()),
                 user.getStats(),
                 equipped == null ? List.of() : List.copyOf(equipped),
@@ -21,5 +22,19 @@ public class UserResponseMapper {
 
     public static UserResponse toResponseWithEquipped(User user, List<com.letraaletra.api.features.user.application.output.EquippedItem> equipped) {
         return toResponse(user, InventoryItemResponseMapper.toResponses(equipped));
+    }
+
+    public static UserResponse toResponseWithAccountType(User user, List<com.letraaletra.api.features.user.application.output.EquippedItem> equipped, String accountType) {
+        UserResponse response = toResponse(user, InventoryItemResponseMapper.toResponses(equipped));
+        return new UserResponse(
+                response.userId(),
+                response.nickname(),
+                response.email(),
+                accountType != null ? accountType : user.getAccountType().name(),
+                response.banInfo(),
+                response.stats(),
+                response.equipped(),
+                response.wallet()
+        );
     }
 }

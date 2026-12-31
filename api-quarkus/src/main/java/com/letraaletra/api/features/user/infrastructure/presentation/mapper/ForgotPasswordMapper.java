@@ -6,7 +6,7 @@ import com.letraaletra.api.features.user.infrastructure.presentation.dto.request
 public class ForgotPasswordMapper {
     public static ForgotPasswordInput toInput(ForgotPasswordRequest request) {
         return new ForgotPasswordInput(
-                request.email()
+                EmailNormalizer.normalize(request.email())
         );
     }
 }

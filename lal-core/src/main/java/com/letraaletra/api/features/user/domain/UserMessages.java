@@ -24,6 +24,8 @@ public enum UserMessages implements MessageCode {
 
     INVALID_USER_DATA("the provided user data is invalid"),
     INVALID_TOKEN("the provided token is invalid"),
+    ACCOUNT_NOT_GUEST("this account is not a guest account"),
+    GOOGLE_ALREADY_IN_USE("the google account is already in use"),
 
     MAX_ATTEMPTS_EXCEEDED("the maximum number of attempts has been exceeded"),
     SAME_PASSWORD("the new password must be different from the current password"),

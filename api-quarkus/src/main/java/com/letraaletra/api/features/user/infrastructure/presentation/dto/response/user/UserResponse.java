@@ -9,6 +9,7 @@ public record UserResponse(
         UUID userId,
         String nickname,
         String email,
+        String accountType,
         BanInfoResponse banInfo,
         UserStats stats,
         List<InventoryItemResponse> equipped,

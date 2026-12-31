@@ -1,6 +1,7 @@
 package com.letraaletra.api.features.user.infrastructure.controller;
 
 import com.letraaletra.api.features.user.application.input.AuthInput;
+import com.letraaletra.api.features.user.application.input.CreateGuestUserInput;
 import com.letraaletra.api.features.user.application.input.ForgotPasswordInput;
 import com.letraaletra.api.features.user.application.input.RefreshSessionInput;
 import com.letraaletra.api.features.user.application.input.ResetPasswordInput;
@@ -19,6 +20,7 @@ import com.letraaletra.api.features.user.infrastructure.presentation.dto.respons
 import com.letraaletra.api.features.user.infrastructure.presentation.mapper.AuthUserMapper;
 import com.letraaletra.api.features.user.infrastructure.presentation.mapper.ForgotPasswordMapper;
 import com.letraaletra.api.features.user.infrastructure.presentation.mapper.GoogleAuthMapper;
+import com.letraaletra.api.features.user.infrastructure.presentation.mapper.LinkAccountMapper;
 import com.letraaletra.api.features.user.infrastructure.presentation.mapper.RefreshSessionMapper;
 import com.letraaletra.api.features.user.infrastructure.presentation.mapper.ResetPasswordMapper;
 import com.letraaletra.api.features.user.infrastructure.presentation.mapper.VerifyResetCodeMapper;
@@ -58,6 +60,10 @@ public class AuthUserResource {
 
     @Inject
     @jakarta.enterprise.inject.Any
+    UseCase<CreateGuestUserInput, SignInOutput> createGuestUserUseCase;
+
+    @Inject
+    @jakarta.enterprise.inject.Any
     UseCase<RefreshSessionInput, RefreshSessionOutput> refreshSessionUseCase;
 
     @Inject
@@ -86,6 +92,19 @@ public class AuthUserResource {
         AuthUserResponse dto = AuthUserMapper.toResponse(output);
 
         return ApiResponseHandler.success(dto);
+    }
+
+    @Blocking
+    @POST
+    @Path("/guest")
+    public Response guest() {
+        CreateGuestUserInput input = LinkAccountMapper.toCreateGuestInput();
+
+        SignInOutput output = createGuestUserUseCase.execute(input);
+
+        AuthUserResponse dto = AuthUserMapper.toResponse(output);
+
+        return ApiResponseHandler.success(dto, 201);
     }
 
     @Blocking

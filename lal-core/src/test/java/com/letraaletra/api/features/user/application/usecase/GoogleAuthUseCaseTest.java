@@ -73,7 +73,7 @@ class GoogleAuthUseCaseTest {
         jwtToken = "generated.app.jwt_token";
         tokenVersion = UUID.randomUUID();
 
-        googleAuthData = new GoogleAuthData(email, googleId);
+        googleAuthData = new GoogleAuthData(email, googleId, true);
         mockUser = mock(User.class);
     }
 

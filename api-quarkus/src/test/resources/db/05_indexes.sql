@@ -20,6 +20,8 @@ CREATE INDEX IF NOT EXISTS idx_user_stats_wins ON "user_stats" ("total_wins" DES
 -- User
 CREATE INDEX IF NOT EXISTS idx_user_email ON "user" ("email");
 CREATE INDEX IF NOT EXISTS idx_user_username ON "user" ("username");
+CREATE INDEX IF NOT EXISTS idx_user_guest ON "user" ("created_at")
+    WHERE "email" IS NULL AND "password_hash" IS NULL AND "google_id" IS NULL;
 
 -- User session
 CREATE INDEX IF NOT EXISTS idx_user_session_current_hash ON "user_session" ("current_token_hash");

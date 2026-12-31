@@ -2,6 +2,8 @@ package com.letraaletra.api.features.user.domain;
 
 import com.letraaletra.api.features.game.domain.exception.GameNotFoundException;
 import com.letraaletra.api.features.user.domain.ban.BanInfo;
+import com.letraaletra.api.features.user.domain.exception.AccountNotGuestException;
+import com.letraaletra.api.features.user.domain.exception.InvalidUserDataException;
 import com.letraaletra.api.features.user.domain.exception.UserAlreadyInGameException;
 import com.letraaletra.api.features.user.domain.ban.exception.UserAlreadyWasBannedException;
 import com.letraaletra.api.features.user.domain.ban.exception.UserDoesNotHaveBanException;
@@ -15,10 +17,10 @@ import java.util.UUID;
 public class User {
     private final UUID userId;
     private String username;
-    private final String email;
+    private String email;
     private String passwordHash;
     private UUID tokenVersion;
-    private final String googleId;
+    private String googleId;
     private UUID currentGameId;
     private BanInfo banInfo;
     private final UserStats stats;
@@ -196,6 +198,42 @@ public class User {
 
     public void changePassword(String newPasswordHash) {
         this.passwordHash = newPasswordHash;
+    }
+
+    public boolean isGuest() {
+        return email == null && passwordHash == null && googleId == null;
+    }
+
+    public AccountType getAccountType() {
+        return AccountType.of(email, passwordHash, googleId);
+    }
+
+    public void linkEmailPassword(String email, String passwordHash) {
+        requireGuest();
+        requireIdentityArgument(email);
+        requireIdentityArgument(passwordHash);
+        this.email = email;
+        this.passwordHash = passwordHash;
+    }
+
+    public void linkGoogle(String email, String googleId) {
+        requireGuest();
+        requireIdentityArgument(email);
+        requireIdentityArgument(googleId);
+        this.email = email;
+        this.googleId = googleId;
+    }
+
+    private void requireGuest() {
+        if (!isGuest()) {
+            throw new AccountNotGuestException();
+        }
+    }
+
+    private static void requireIdentityArgument(String value) {
+        if (value == null || value.isBlank()) {
+            throw new InvalidUserDataException();
+        }
     }
 
     public void ban(LocalDateTime expiresAt, String reason) {

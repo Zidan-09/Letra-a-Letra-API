@@ -195,6 +195,9 @@ class CachedUserPrincipalResolverTest {
         @Override public void save(User u) { user.set(u); }
         @Override public void saveAll(List<User> users) { }
         @Override public Optional<User> find(UUID id) { return Optional.ofNullable(user.get()); }
+        @Override public Optional<User> findByIdForUpdate(UUID id) { return Optional.ofNullable(user.get()); }
+        @Override public boolean linkEmailPassword(UUID u, String email, String passwordHash) { return false; }
+        @Override public boolean linkGoogle(UUID u, String email, String googleId) { return false; }
         @Override public boolean exists(UUID id) { return user.get() != null; }
         @Override public List<User> findUsersById(List<UUID> ids) { return List.of(); }
         @Override public Optional<User> findByUsername(String username) { return Optional.empty(); }

@@ -3,6 +3,7 @@ package com.letraaletra.api.features.user.infrastructure.cache;
 import com.letraaletra.api.features.inventory.infrastructure.cache.UserItemSnapshot;
 import com.letraaletra.api.features.user.application.output.EquippedItem;
 import com.letraaletra.api.features.user.application.output.GetMyProfileOutput;
+import com.letraaletra.api.features.user.domain.AccountType;
 import com.letraaletra.api.features.user.domain.User;
 import com.letraaletra.api.features.user.domain.ban.BanInfo;
 import com.letraaletra.api.features.user.domain.ban.BanType;
@@ -37,6 +38,7 @@ public record UserProfileSnapshot(
         UUID userId,
         String username,
         String email,
+        String accountType,
         LocalDateTime createdAt,
         BanType banType,
         String banReason,
@@ -113,6 +115,7 @@ public record UserProfileSnapshot(
                 user.getUserId(),
                 user.getUsername(),
                 user.getEmail(),
+                output.accountType() != null ? output.accountType().name() : user.getAccountType().name(),
                 user.getCreatedAt(),
                 ban == null ? null : ban.type(),
                 ban == null ? null : ban.reason(),
@@ -140,6 +143,10 @@ public record UserProfileSnapshot(
             }
         }
 
+        AccountType resolvedAccountType = accountType != null
+                ? AccountType.valueOf(accountType)
+                : AccountType.of(email, null, null);
+
         User user = User.restore(
                 userId,
                 username,
@@ -158,6 +165,6 @@ public record UserProfileSnapshot(
                 ? List.of()
                 : equipped.stream().map(UserItemSnapshot::toEquipped).toList();
 
-        return new GetMyProfileOutput(user, equippedItems);
+        return new GetMyProfileOutput(user, equippedItems, resolvedAccountType);
     }
 }

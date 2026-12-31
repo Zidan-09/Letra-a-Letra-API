@@ -15,7 +15,10 @@ public class GetMyProfileMapper {
 
     public static GetMyProfileResponse toResponse(GetMyProfileOutput output) {
         return new GetMyProfileResponse(
-                UserResponseMapper.toResponseWithEquipped(output.user(), output.equipped())
+                UserResponseMapper.toResponseWithAccountType(
+                        output.user(),
+                        output.equipped(),
+                        output.accountType() == null ? null : output.accountType().name())
         );
     }
 }
