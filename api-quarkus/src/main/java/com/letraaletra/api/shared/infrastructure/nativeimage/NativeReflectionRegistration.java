@@ -219,6 +219,21 @@ import io.quarkus.runtime.annotations.RegisterForReflection;
         "com.letraaletra.api.features.game.domain.event.TrapTriggeredEvent",
         "com.letraaletra.api.features.game.domain.event.TurnPassedEvent",
         "com.letraaletra.api.features.game.domain.event.WordFoundedEvent",
+        // ---------- snapshots de cache Redis (Jackson manual) ----------
+        "com.letraaletra.api.features.items.infrastructure.cache.ItemSnapshot",
+        "com.letraaletra.api.features.offers.infrastructure.cache.OfferSnapshot",
+        "com.letraaletra.api.features.offers.infrastructure.cache.OfferSnapshot$RewardSnapshot",
+        "com.letraaletra.api.features.levels.infrastructure.cache.LevelSnapshot",
+        "com.letraaletra.api.features.levels.infrastructure.cache.LevelSnapshot$LevelRewardSnapshot",
+        "com.letraaletra.api.features.inventory.infrastructure.cache.UserItemSnapshot",
+        "com.letraaletra.api.features.user.infrastructure.cache.UserProfileSnapshot",
+        "com.letraaletra.api.features.user.infrastructure.cache.UserProfileSnapshot$EffectSnapshot",
+        "com.letraaletra.api.features.user.infrastructure.cache.UserPrincipalSnapshot",
+        "com.letraaletra.api.features.admin.infrastructure.cache.AdminPrincipalSnapshot",
+        // ---------- Arrays de snapshots lidos via CacheJson.read(Class[]) ----------
+        "[Lcom.letraaletra.api.features.offers.infrastructure.cache.OfferSnapshot;",
+        "[Lcom.letraaletra.api.features.inventory.infrastructure.cache.UserItemSnapshot;",
+        "[Lcom.letraaletra.api.features.user.infrastructure.cache.UserProfileSnapshot$EffectSnapshot;",
         // ---------- jjwt: impls carregadas por nome (SPI) ----------
         "io.jsonwebtoken.impl.DefaultJwtBuilder",
         "io.jsonwebtoken.impl.DefaultJwtParser",

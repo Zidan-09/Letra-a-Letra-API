@@ -49,31 +49,38 @@ class UserCacheHooksTest {
     }
 
     @Test
-    @DisplayName("CachedUserRepository.save/saveAll evictam o perfil; leituras nao tocam o cache")
-    void userRepositoryWritesShouldEvictProfileOnly() {
+    @DisplayName("CachedUserRepository.save/saveAll evictam perfil e principal; leituras nao tocam o cache")
+    void userRepositoryWritesShouldEvictProfileAndPrincipal() {
         FakeUserRepository delegate = new FakeUserRepository();
         CachedUserRepository repository = new CachedUserRepository(delegate, cache, afterCommit);
         User user = User.create("nick", "n@example.com", "hash", null);
         UUID id = user.getUserId();
+        String principalKey = com.letraaletra.api.shared.infrastructure.cache.PrincipalCacheKeys.userKey(id);
         cache.set(profileKey(id), "x", java.time.Duration.ofSeconds(30));
+        cache.set(principalKey, "p", java.time.Duration.ofSeconds(30));
         cache.set(inventoryKey(id), "y", java.time.Duration.ofSeconds(60));
 
         repository.save(user);
 
         assertEquals(1, delegate.saveCalls.get());
         assertFalse(cache.contains(profileKey(id)));
+        assertFalse(cache.contains(principalKey));
         assertTrue(cache.contains(inventoryKey(id)));
 
         cache.set(profileKey(id), "x", java.time.Duration.ofSeconds(30));
+        cache.set(principalKey, "p", java.time.Duration.ofSeconds(30));
         repository.saveAll(List.of(user));
 
         assertEquals(1, delegate.saveAllCalls.get());
         assertFalse(cache.contains(profileKey(id)));
+        assertFalse(cache.contains(principalKey));
 
         cache.set(profileKey(id), "x", java.time.Duration.ofSeconds(30));
+        cache.set(principalKey, "p", java.time.Duration.ofSeconds(30));
         repository.find(id);
         assertEquals(1, delegate.findCalls.get());
         assertTrue(cache.contains(profileKey(id)));
+        assertTrue(cache.contains(principalKey));
     }
 
     @Test

@@ -5,6 +5,7 @@ import com.letraaletra.api.features.user.domain.UsersPage;
 import com.letraaletra.api.features.user.domain.repository.UserRepository;
 import com.letraaletra.api.shared.application.port.CachePort;
 import com.letraaletra.api.shared.domain.pagination.PageResult;
+import com.letraaletra.api.shared.infrastructure.cache.PrincipalCacheKeys;
 import com.letraaletra.api.shared.infrastructure.websocket.AfterCommitRunner;
 
 import java.util.List;
@@ -13,13 +14,12 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Decorador somente-escrita de {@link UserRepository} (REDIS_CACHE_PLAN.md Fase 4).
+ * Decorador somente-escrita de {@link UserRepository} (REDIS_CACHE_PLAN.md Fases 3-4).
  *
- * <p>Todas as leituras delegam sem cachear — {@code find} serve ao resolver
- * de principal, que precisa de {@code tokenVersion}/ban atuais (Fase 3,
- * gate proprio). Em {@code save}/{@code saveAll} (ponto de convergencia de
- * stats fim de partida, ban, nickname, wallet, senha e rotacao de token)
- * evicta o perfil do usuario after-commit.</p>
+ * <p>Todas as leituras delegam sem cachear. Em {@code save}/{@code saveAll}
+ * (ponto de convergencia de stats fim de partida, ban, nickname, wallet,
+ * senha e rotacao de token) evicta after-commit o perfil do usuario
+ * (Fase 4) e o snapshot de principal (Fase 3, §6.6.2).</p>
  */
 public class CachedUserRepository implements UserRepository {
 
@@ -38,7 +38,10 @@ public class CachedUserRepository implements UserRepository {
         delegate.save(user);
         if (user != null) {
             UUID userId = user.getUserId();
-            afterCommit.run(() -> UserCacheKeys.evictProfile(cache, userId));
+            afterCommit.run(() -> {
+                UserCacheKeys.evictProfile(cache, userId);
+                cache.evict(PrincipalCacheKeys.userKey(userId));
+            });
         }
     }
 
@@ -49,7 +52,10 @@ public class CachedUserRepository implements UserRepository {
             return;
         }
         List<UUID> ids = users.stream().map(User::getUserId).toList();
-        afterCommit.run(() -> ids.forEach(id -> UserCacheKeys.evictProfile(cache, id)));
+        afterCommit.run(() -> ids.forEach(id -> {
+            UserCacheKeys.evictProfile(cache, id);
+            cache.evict(PrincipalCacheKeys.userKey(id));
+        }));
     }
 
     @Override
