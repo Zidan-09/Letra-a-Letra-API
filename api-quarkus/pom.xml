@@ -148,6 +148,13 @@
 			<artifactId>quarkus-websockets-next</artifactId>
 		</dependency>
 
+		<!-- Cache Redis (REDIS_CACHE_PLAN Fase 1): cliente Mutiny direto,
+		     timeouts e fail-open gerenciados pelo RedisCacheAdapter. -->
+		<dependency>
+			<groupId>io.quarkus</groupId>
+			<artifactId>quarkus-redis-client</artifactId>
+		</dependency>
+
 		<!-- Testes -->
 		<dependency>
 			<groupId>io.quarkus</groupId>
