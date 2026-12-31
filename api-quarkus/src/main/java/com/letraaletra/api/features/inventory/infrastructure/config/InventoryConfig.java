@@ -32,6 +32,8 @@ import com.letraaletra.api.shared.application.port.TransactionalExecutorService;
 import com.letraaletra.api.shared.application.usecase.TransactionalUseCase;
 import com.letraaletra.api.shared.application.usecase.UseCase;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Any;
+import jakarta.enterprise.inject.Instance;
 import jakarta.enterprise.inject.Produces;
 import jakarta.inject.Inject;
 
@@ -45,6 +47,10 @@ public class InventoryConfig {
 
     @Inject
     TransactionalExecutorService transactions;
+
+    @Inject
+    @Any
+    Instance<SecurityIdentity> securityIdentity;
 
     @Produces
     @ApplicationScoped
@@ -64,8 +70,7 @@ public class InventoryConfig {
     public UseCase<GetUserItemsInput, GetUserItemsOutput> getUserItemsUseCase(
             InventoryRepository inventoryRepository,
             ItemLookup itemLookup,
-            CachePort cache,
-            SecurityIdentity securityIdentity
+            CachePort cache
     ) {
         return new CachedGetUserItemsUseCase(
                 new TransactionalUseCase<>(
@@ -78,7 +83,13 @@ public class InventoryConfig {
                 cache,
                 () -> {
                     try {
-                        if (securityIdentity == null || securityIdentity.isAnonymous()) {
+                        // SecurityIdentity nao e bean CDI @Default injetavel
+                        // (proveniente de request via produtor qualificado):
+                        // resolve lazy via Instance @Any e fail-safe para null.
+                        SecurityIdentity identity = securityIdentity == null || securityIdentity.isUnsatisfied()
+                                ? null
+                                : securityIdentity.get();
+                        if (identity == null || identity.isAnonymous()) {
                             return null;
                         }
                         AuthenticatedUser principal = JwtPrincipalIdentityAccessor.current();
@@ -91,7 +102,7 @@ public class InventoryConfig {
                         // Cast raw: AuthenticatedUser nao estende Principal,
                         // mas o isInstance dentro de JwtPrincipalIdentity resolve.
                         @SuppressWarnings({"rawtypes", "unchecked"})
-                        Object fromIdentity = securityIdentity.getPrincipal((Class) AuthenticatedUser.class);
+                        Object fromIdentity = identity.getPrincipal((Class) AuthenticatedUser.class);
                         return fromIdentity instanceof AuthenticatedUser authenticated
                                 ? authenticated.auth()
                                 : null;
