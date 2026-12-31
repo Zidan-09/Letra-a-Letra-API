@@ -63,6 +63,7 @@ import com.letraaletra.api.features.user.domain.repository.UserRepository;
 import com.letraaletra.api.features.user.domain.reset.repository.ResetCodeRepository;
 import com.letraaletra.api.features.user.domain.session.repository.UserSessionRepository;
 import com.letraaletra.api.features.user.infrastructure.cache.CachedGetMyProfileUseCase;
+import com.letraaletra.api.features.user.infrastructure.cache.CachedGetMyTransactionsUseCase;
 import com.letraaletra.api.shared.application.port.AdminChecker;
 import com.letraaletra.api.shared.application.port.CachePort;
 import com.letraaletra.api.shared.application.port.TransactionalExecutorService;
@@ -269,11 +270,15 @@ public class UserConfig {
     @Produces
     @ApplicationScoped
     public UseCase<GetMyTransactionsInput, GetMyTransactionsOutput> getMyTransactionsUseCase(
-            TransactionRepository transactionRepository
+            TransactionRepository transactionRepository,
+            CachePort cache
     ) {
-        return new TransactionalUseCase<>(
-                new GetMyTransactionsUseCase(transactionRepository),
-                transactions
+        return new CachedGetMyTransactionsUseCase(
+                new TransactionalUseCase<>(
+                        new GetMyTransactionsUseCase(transactionRepository),
+                        transactions
+                ),
+                cache
         );
     }
 

@@ -21,7 +21,9 @@ import com.letraaletra.api.features.ticket.application.usecase.GetTicketsUseCase
 import com.letraaletra.api.features.ticket.application.usecase.ResolveTicketUseCase;
 import com.letraaletra.api.features.ticket.domain.repository.FindTicket;
 import com.letraaletra.api.features.ticket.domain.repository.TicketRepository;
+import com.letraaletra.api.features.ticket.infrastructure.cache.CachedGetMyTicketsUseCase;
 import com.letraaletra.api.shared.application.port.AdminChecker;
+import com.letraaletra.api.shared.application.port.CachePort;
 import com.letraaletra.api.shared.application.port.TransactionalExecutorService;
 import com.letraaletra.api.shared.application.usecase.TransactionalUseCase;
 import com.letraaletra.api.shared.application.usecase.UseCase;
@@ -53,11 +55,15 @@ public class TicketConfig {
     @Produces
     @ApplicationScoped
     public UseCase<GetMyTicketsInput, GetMyTicketsOutput> getMyTicketsUseCase(
-            TicketRepository ticketRepository
+            TicketRepository ticketRepository,
+            CachePort cache
     ) {
-        return new TransactionalUseCase<>(
-                new GetMyTicketsUseCase(ticketRepository),
-                transactions
+        return new CachedGetMyTicketsUseCase(
+                new TransactionalUseCase<>(
+                        new GetMyTicketsUseCase(ticketRepository),
+                        transactions
+                ),
+                cache
         );
     }
 

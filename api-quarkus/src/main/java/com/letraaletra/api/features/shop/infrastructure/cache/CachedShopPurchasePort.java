@@ -4,6 +4,7 @@ import com.letraaletra.api.features.shop.application.port.ShopPurchasePort;
 import com.letraaletra.api.features.shop.application.port.ShopPurchaseResult;
 import com.letraaletra.api.features.user.infrastructure.cache.UserCacheKeys;
 import com.letraaletra.api.shared.application.port.CachePort;
+import com.letraaletra.api.shared.infrastructure.cache.SocialCacheKeys;
 import com.letraaletra.api.shared.infrastructure.websocket.AfterCommitRunner;
 
 import java.util.Objects;
@@ -33,7 +34,10 @@ public class CachedShopPurchasePort implements ShopPurchasePort {
     @Override
     public ShopPurchaseResult purchase(UUID userId, UUID offerId) {
         ShopPurchaseResult result = delegate.purchase(userId, offerId);
-        afterCommit.run(() -> UserCacheKeys.evictInventoryAndProfile(cache, userId));
+        afterCommit.run(() -> {
+            UserCacheKeys.evictInventoryAndProfile(cache, userId);
+            cache.increment(SocialCacheKeys.transactionsVersionKey(userId));
+        });
         return result;
     }
 }

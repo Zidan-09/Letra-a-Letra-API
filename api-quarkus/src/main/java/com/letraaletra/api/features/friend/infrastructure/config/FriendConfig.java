@@ -22,8 +22,12 @@ import com.letraaletra.api.features.friend.application.usecase.RejectFriendReque
 import com.letraaletra.api.features.friend.application.usecase.RemoveFriendUseCase;
 import com.letraaletra.api.features.friend.application.usecase.SendFriendRequestUseCase;
 import com.letraaletra.api.features.friend.domain.repository.FriendRepository;
+import com.letraaletra.api.features.friend.infrastructure.cache.CachedGetFriendListUseCase;
+import com.letraaletra.api.features.friend.infrastructure.cache.CachedGetFriendPendingRequestsUseCase;
+import com.letraaletra.api.features.friend.infrastructure.cache.CachedGetSentPendingRequestsUseCase;
 import com.letraaletra.api.features.user.application.port.UserEquippedItemsProvider;
 import com.letraaletra.api.features.user.domain.repository.UserRepository;
+import com.letraaletra.api.shared.application.port.CachePort;
 import com.letraaletra.api.shared.application.port.TransactionalExecutorService;
 import com.letraaletra.api.shared.application.usecase.TransactionalUseCase;
 import com.letraaletra.api.shared.application.usecase.UseCase;
@@ -93,15 +97,19 @@ public class FriendConfig {
     public UseCase<GetFriendListInput, GetFriendListOutput> getFriendListUseCase(
             FriendRepository friendRepository,
             UserRepository userRepository,
-            UserEquippedItemsProvider equippedItemsProvider
+            UserEquippedItemsProvider equippedItemsProvider,
+            CachePort cache
     ) {
-        return new TransactionalUseCase<>(
-                new GetFriendListUseCase(
-                        friendRepository,
-                        userRepository,
-                        equippedItemsProvider
+        return new CachedGetFriendListUseCase(
+                new TransactionalUseCase<>(
+                        new GetFriendListUseCase(
+                                friendRepository,
+                                userRepository,
+                                equippedItemsProvider
+                        ),
+                        transactions
                 ),
-                transactions
+                cache
         );
     }
 
@@ -140,15 +148,19 @@ public class FriendConfig {
     public UseCase<GetFriendPendingRequestsInput, GetFriendPendingRequestsOutput> getFriendPendingRequestsUseCase(
             FriendRepository friendRepository,
             UserRepository userRepository,
-            UserEquippedItemsProvider equippedItemsProvider
+            UserEquippedItemsProvider equippedItemsProvider,
+            CachePort cache
     ) {
-        return new TransactionalUseCase<>(
-                new GetFriendPendingRequestsUseCase(
-                        friendRepository,
-                        userRepository,
-                        equippedItemsProvider
+        return new CachedGetFriendPendingRequestsUseCase(
+                new TransactionalUseCase<>(
+                        new GetFriendPendingRequestsUseCase(
+                                friendRepository,
+                                userRepository,
+                                equippedItemsProvider
+                        ),
+                        transactions
                 ),
-                transactions
+                cache
         );
     }
 
@@ -156,14 +168,18 @@ public class FriendConfig {
     @ApplicationScoped
     public UseCase<GetSentPendingRequestsInput, GetSentPendingRequestsOutput> getSentPendingRequestsUseCase(
             FriendRepository friendRepository,
-            UserRepository userRepository
+            UserRepository userRepository,
+            CachePort cache
     ) {
-        return new TransactionalUseCase<>(
-                new GetSentPendingRequestsUseCase(
-                        friendRepository,
-                        userRepository
+        return new CachedGetSentPendingRequestsUseCase(
+                new TransactionalUseCase<>(
+                        new GetSentPendingRequestsUseCase(
+                                friendRepository,
+                                userRepository
+                        ),
+                        transactions
                 ),
-                transactions
+                cache
         );
     }
 }
