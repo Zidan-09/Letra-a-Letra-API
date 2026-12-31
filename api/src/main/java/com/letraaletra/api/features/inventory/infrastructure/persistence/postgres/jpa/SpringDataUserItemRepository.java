@@ -30,6 +30,23 @@ public interface SpringDataUserItemRepository extends JpaRepository<UserItemJpaE
             @Param("ownerId") UUID ownerId
     );
 
+    @Query("""
+        SELECT
+            i.userItemId.userId AS userId,
+            i.userItemId.itemId AS itemId,
+            i.quantity AS quantity,
+            i.equipped AS equipped,
+            i.acquiredAt AS acquiredAt,
+            i.expiresAt AS expiresAt
+
+        FROM UserItemJpaEntity i
+
+        WHERE i.userItemId.userId IN :ownerIds
+    """)
+    List<UserItemProjection> findItemsByOwners(
+            @Param("ownerIds") java.util.Collection<UUID> ownerIds
+    );
+
     @Modifying
     @Query("""
     DELETE FROM UserItemJpaEntity i

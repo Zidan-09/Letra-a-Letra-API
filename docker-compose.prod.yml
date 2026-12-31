@@ -1,5 +1,5 @@
 # Fase 13 — Compose de PRODUÇÃO (servidor próprio, sem Neon):
-# Postgres local no volume postgres_data + API Quarkus Native (imagem 2.0.5
+# Postgres local no volume postgres_data + API Quarkus Native (imagem 2.1.0
 # importada via docker load — sem build no servidor) atras do nginx LOCAL
 # da API (docker/nginx/), que expoe a API somente na rede `proxy`.
 #
@@ -31,12 +31,35 @@ services:
       timeout: 5s
       retries: 12
 
+  redis:
+    image: redis:7-alpine
+    container_name: lal-redis
+    restart: unless-stopped
+    command: >
+      redis-server
+      --requirepass ${REDIS_PASSWORD:?defina REDIS_PASSWORD no .env}
+      --maxmemory 256mb
+      --maxmemory-policy volatile-lru
+      --appendonly no
+      --save ""
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?defina REDIS_PASSWORD no .env}
+    # Sem porta no host (prod): a API resolve pelo nome do servico
+    # (redis:6379) apenas na rede interna do compose, como o postgres.
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a $${REDIS_PASSWORD} --no-auth-warning ping | grep PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
   app:
-    image: letra-a-letra-api:2.0.5
+    image: letra-a-letra-api:2.1.0
     container_name: letra-a-letra-api
     restart: unless-stopped
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     env_file:
       - .env
@@ -45,6 +68,13 @@ services:
       # reescrito p/ este mesmo valor no cutover (backup em .env.neon.bak);
       # a sobrescrita aqui e redundante por seguranca.
       DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME}
+      # Cache Redis (Fases 1-5): ligado em prod. Fail-open: se o Redis
+      # cair, a API continua do Postgres (sem cache, sem 5xx).
+      CACHE_ENABLED: "true"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?defina REDIS_PASSWORD no .env}
+      REDIS_KEY_PREFIX: "lal:prod:"
     volumes:
       - ./logs:/app/logs
     # SEM ports: a 8080 nao e publicada no host. Quem expoe a API e o

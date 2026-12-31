@@ -62,7 +62,10 @@ import com.letraaletra.api.features.user.domain.ban.repository.BanHistoryReposit
 import com.letraaletra.api.features.user.domain.repository.UserRepository;
 import com.letraaletra.api.features.user.domain.reset.repository.ResetCodeRepository;
 import com.letraaletra.api.features.user.domain.session.repository.UserSessionRepository;
+import com.letraaletra.api.features.user.infrastructure.cache.CachedGetMyProfileUseCase;
+import com.letraaletra.api.features.user.infrastructure.cache.CachedGetMyTransactionsUseCase;
 import com.letraaletra.api.shared.application.port.AdminChecker;
+import com.letraaletra.api.shared.application.port.CachePort;
 import com.letraaletra.api.shared.application.port.TransactionalExecutorService;
 import com.letraaletra.api.shared.application.port.WsSessionCloser;
 import com.letraaletra.api.shared.application.usecase.TransactionalUseCase;
@@ -228,11 +231,15 @@ public class UserConfig {
     @ApplicationScoped
     public UseCase<GetMyProfileInput, GetMyProfileOutput> getMyProfileUseCase(
             UserRepository userRepository,
-            UserEquippedItemsProvider equippedItemsProvider
+            UserEquippedItemsProvider equippedItemsProvider,
+            CachePort cache
     ) {
-        return new TransactionalUseCase<>(
-                new GetMyProfileUseCase(userRepository, equippedItemsProvider),
-                transactions
+        return new CachedGetMyProfileUseCase(
+                new TransactionalUseCase<>(
+                        new GetMyProfileUseCase(userRepository, equippedItemsProvider),
+                        transactions
+                ),
+                cache
         );
     }
 
@@ -263,11 +270,15 @@ public class UserConfig {
     @Produces
     @ApplicationScoped
     public UseCase<GetMyTransactionsInput, GetMyTransactionsOutput> getMyTransactionsUseCase(
-            TransactionRepository transactionRepository
+            TransactionRepository transactionRepository,
+            CachePort cache
     ) {
-        return new TransactionalUseCase<>(
-                new GetMyTransactionsUseCase(transactionRepository),
-                transactions
+        return new CachedGetMyTransactionsUseCase(
+                new TransactionalUseCase<>(
+                        new GetMyTransactionsUseCase(transactionRepository),
+                        transactions
+                ),
+                cache
         );
     }
 

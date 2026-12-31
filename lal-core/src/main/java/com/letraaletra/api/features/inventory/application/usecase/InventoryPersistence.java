@@ -13,10 +13,6 @@ public final class InventoryPersistence {
 
     public static void save(InventoryRepository repository, UUID ownerId, Inventory inventory) {
         repository.deleteItemsByOwner(ownerId);
-
-        List<UserItem> items = inventory.getItems();
-        for (UserItem item : items) {
-            repository.saveItem(ownerId, item);
-        }
+        repository.saveItems(ownerId, inventory.getItems());
     }
 }

@@ -11,6 +11,8 @@ import java.util.UUID;
 public interface SpringDataLevelRewardRepository extends JpaRepository<LevelRewardJpaEntity, UUID> {
     List<LevelRewardJpaEntity> findByLevelId(UUID levelId);
 
+    List<LevelRewardJpaEntity> findByLevelIdIn(java.util.Collection<UUID> levelIds);
+
     @Transactional
     @Modifying
     void deleteByLevelId(UUID levelId);

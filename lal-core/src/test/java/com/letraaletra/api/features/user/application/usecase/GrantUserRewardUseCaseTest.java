@@ -481,7 +481,7 @@ class GrantUserRewardUseCaseTest {
             assertNull(result);
             verify(adminChecker).check(principal, PermissionKey.USER, PermissionAction.EDIT);
             verify(inventoryRepository).deleteItemsByOwner(targetUserId);
-            verify(inventoryRepository).saveItem(eq(targetUserId), any(UserItem.class));
+            verify(inventoryRepository).saveItems(eq(targetUserId), org.mockito.ArgumentMatchers.anyList());
             verify(userRepository).save(mockUser);
             verify(transactionRepository, never()).save(any(Transaction.class));
         }

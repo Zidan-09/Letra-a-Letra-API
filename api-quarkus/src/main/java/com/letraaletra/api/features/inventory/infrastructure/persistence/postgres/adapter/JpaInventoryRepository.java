@@ -50,6 +50,52 @@ public class JpaInventoryRepository implements InventoryRepository {
     }
 
     @Override
+    public java.util.Map<UUID, List<UserItem>> findItemsByOwners(java.util.Collection<UUID> ownerIds) {
+        java.util.Map<UUID, List<UserItem>> result = new java.util.LinkedHashMap<>();
+        if (ownerIds == null || ownerIds.isEmpty()) {
+            return result;
+        }
+        for (UUID ownerId : ownerIds) {
+            result.putIfAbsent(ownerId, new java.util.ArrayList<>());
+        }
+        List<Object[]> rows = entityManager.createQuery("""
+                        SELECT i.userItemId.userId AS userId,
+                            i.userItemId.itemId AS itemId,
+                            i.quantity AS quantity,
+                            i.equipped AS equipped,
+                            i.acquiredAt AS acquiredAt,
+                            i.expiresAt AS expiresAt
+                        FROM UserItemJpaEntity i
+                        WHERE i.userItemId.userId IN :ownerIds
+                        """, Object[].class)
+                .setParameter("ownerIds", new java.util.ArrayList<>(ownerIds))
+                .getResultList();
+        for (Object[] row : rows) {
+            UserItemProjection projection = toProjection(row);
+            result.computeIfAbsent(projection.getUserId(), ignored -> new java.util.ArrayList<>())
+                    .add(UserItemJpaMapper.toDomain(projection));
+        }
+        return result;
+    }
+
+    @Override
+    @Transactional
+    public void saveItems(UUID ownerId, List<UserItem> items) {
+        if (items == null || items.isEmpty()) {
+            return;
+        }
+        for (UserItem item : items) {
+            UserItemJpaEntity entity = UserItemJpaMapper.toEntity(ownerId, item);
+            UserItemJpaEntity managed = entityManager.find(UserItemJpaEntity.class, entity.getUserItemId());
+            if (managed == null) {
+                entityManager.persist(entity);
+            } else {
+                entityManager.merge(entity);
+            }
+        }
+    }
+
+    @Override
     @Transactional
     public void saveItem(UUID ownerId, UserItem item) {
         UserItemJpaEntity entity = UserItemJpaMapper.toEntity(ownerId, item);

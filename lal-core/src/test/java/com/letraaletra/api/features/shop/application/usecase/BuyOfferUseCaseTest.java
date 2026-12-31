@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -206,13 +207,14 @@ class BuyOfferUseCaseTest {
         when(purchasePort.purchase(input.auth(), input.offerId())).thenReturn(mockPurchaseResult);
         when(offerRepository.findById(input.offerId())).thenReturn(Optional.of(mockOffer));
         when(userRepository.find(input.auth())).thenReturn(Optional.of(mockUser));
-        when(itemRepository.findById(boost.getId())).thenReturn(Optional.of(boost));
+        lenient().when(itemRepository.findById(boost.getId())).thenReturn(Optional.of(boost));
+        when(itemRepository.findByIds(any())).thenReturn(List.of(boost));
         when(inventoryRepository.findItemsByOwner(userId)).thenReturn(List.of());
 
         BuyOfferOutput output = useCase.execute(input);
 
         assertNotNull(output);
         verify(inventoryRepository).deleteItemsByOwner(userId);
-        verify(inventoryRepository).saveItem(eq(userId), any(UserItem.class));
+        verify(inventoryRepository).saveItems(eq(userId), anyList());
     }
 }

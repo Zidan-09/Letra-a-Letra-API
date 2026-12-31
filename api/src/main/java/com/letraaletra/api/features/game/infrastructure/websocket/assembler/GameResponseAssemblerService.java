@@ -100,10 +100,12 @@ public class GameResponseAssemblerService implements GameResponseAssembler {
             return List.of();
         }
         List<UserItem> items = inventoryRepository.findItemsByOwner(userId);
-        return EquippedCosmetic.fromProfileItems(
+        var definitionsById = new java.util.HashMap<UUID, com.letraaletra.api.features.items.domain.Item>();
+        itemRepository.findByIds(items.stream().filter(UserItem::isEquipped).map(UserItem::getItemId).toList())
+                .forEach(item -> definitionsById.put(item.getId(), item));
+        return EquippedCosmetic.fromProfileItemsByDefinitions(
                 items,
-                itemId -> itemRepository.findById(itemId)
-                        .orElseThrow(com.letraaletra.api.features.items.domain.exception.ItemNotFoundException::new),
+                definitionsById,
                 EquippableContext.PROFILE
         );
     }

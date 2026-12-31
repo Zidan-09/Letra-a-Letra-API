@@ -26,6 +26,31 @@ public class JpaInventoryRepository implements InventoryRepository {
     }
 
     @Override
+    public java.util.Map<UUID, List<UserItem>> findItemsByOwners(java.util.Collection<UUID> ownerIds) {
+        java.util.Map<UUID, List<UserItem>> result = new java.util.LinkedHashMap<>();
+        if (ownerIds == null || ownerIds.isEmpty()) {
+            return result;
+        }
+        for (UUID ownerId : ownerIds) {
+            result.putIfAbsent(ownerId, new java.util.ArrayList<>());
+        }
+        repository.findItemsByOwners(new java.util.ArrayList<>(ownerIds)).forEach(projection ->
+                result.computeIfAbsent(projection.getUserId(), ignored -> new java.util.ArrayList<>())
+                        .add(UserItemJpaMapper.toDomain(projection)));
+        return result;
+    }
+
+    @Override
+    public void saveItems(UUID ownerId, List<UserItem> items) {
+        if (items == null || items.isEmpty()) {
+            return;
+        }
+        repository.saveAll(items.stream()
+                .map(item -> UserItemJpaMapper.toEntity(ownerId, item))
+                .toList());
+    }
+
+    @Override
     public void saveItem(UUID ownerId, UserItem item) {
         UserItemJpaEntity entity = UserItemJpaMapper.toEntity(ownerId, item);
         repository.save(entity);
