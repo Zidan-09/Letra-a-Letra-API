@@ -1,6 +1,7 @@
 package com.letraaletra.api.shared.infrastructure.websocket;
 
 import com.letraaletra.api.shared.application.port.AuditService;
+import com.letraaletra.api.shared.domain.exception.ExceptionMessageFormatter;
 import com.letraaletra.api.shared.infrastructure.audit.MdcOperationContext;
 import com.letraaletra.api.shared.infrastructure.presentation.dto.request.WsRequest;
 import com.letraaletra.api.shared.infrastructure.websocket.handlers.RoomRequestHandler;
@@ -93,7 +94,7 @@ public class WsRequestRouter {
                             "Usuário {} falhou ao executar {} = Exception: {}",
                             userDisplay,
                             actionName,
-                            result.getMessage()
+                            ExceptionMessageFormatter.format(result)
                     );
                 } else {
                     auditService.game(
@@ -101,7 +102,7 @@ public class WsRequestRouter {
                             "Usuário {} falhou ao executar {} = Exception: {}",
                             userDisplay,
                             actionName,
-                            result.getMessage()
+                            ExceptionMessageFormatter.format(result)
                     );
                 }
 
