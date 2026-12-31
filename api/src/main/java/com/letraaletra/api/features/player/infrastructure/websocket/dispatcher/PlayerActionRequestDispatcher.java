@@ -13,6 +13,7 @@ import com.letraaletra.api.features.player.infrastructure.presentation.dto.reque
 import com.letraaletra.api.features.player.infrastructure.websocket.handlers.action.InGameActionHandler;
 import com.letraaletra.api.features.user.domain.repository.UserRepository;
 import com.letraaletra.api.shared.application.port.AuditService;
+import com.letraaletra.api.shared.domain.exception.ExceptionMessageFormatter;
 import com.letraaletra.api.features.audit.application.port.BusinessAuditRecorder;
 import com.letraaletra.api.shared.infrastructure.audit.MdcOperationContext;
 import org.slf4j.event.Level;
@@ -112,7 +113,7 @@ public class PlayerActionRequestDispatcher {
                     "Jogador {} falhou ao executar [{}] = Exception: {}",
                     userDisplay,
                     actionType,
-                    result.getMessage()
+                    ExceptionMessageFormatter.format(result)
             );
 
             recordCommandFailure(session, gameId, actionType, result);

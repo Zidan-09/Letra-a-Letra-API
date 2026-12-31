@@ -82,21 +82,35 @@ public class BuyOfferUseCase implements UseCase<BuyOfferInput, BuyOfferOutput> {
 
     private List<com.letraaletra.api.features.inventory.domain.InventoryMovement> grantItemRewards(User user, Offer offer) {
         List<com.letraaletra.api.features.inventory.domain.InventoryMovement> movements = new ArrayList<>();
-        for (OfferReward offerReward : offer.getRewards()) {
-            if (offerReward.reward() instanceof ItemGrantReward itemReward) {
-                Item item = itemRepository.findById(itemReward.definitionId())
-                        .orElseThrow(ItemNotFoundException::new);
 
-                Inventory inventory = Inventory.restore(
-                        user.getUserId(),
-                        inventoryRepository.findItemsByOwner(user.getUserId())
-                );
+        List<ItemGrantReward> itemRewards = offer.getRewards().stream()
+                .filter(offerReward -> offerReward.reward() instanceof ItemGrantReward)
+                .map(offerReward -> (ItemGrantReward) offerReward.reward())
+                .toList();
 
-                movements.addAll(inventory.grant(item, itemReward.quantity()));
-
-                InventoryPersistence.save(inventoryRepository, user.getUserId(), inventory);
-            }
+        if (itemRewards.isEmpty()) {
+            return movements;
         }
+
+        java.util.Map<UUID, Item> definitionsById = new java.util.HashMap<>();
+        itemRepository.findByIds(itemRewards.stream().map(ItemGrantReward::definitionId).toList())
+                .forEach(item -> definitionsById.put(item.getId(), item));
+
+        Inventory inventory = Inventory.restore(
+                user.getUserId(),
+                inventoryRepository.findItemsByOwner(user.getUserId())
+        );
+
+        for (ItemGrantReward itemReward : itemRewards) {
+            Item item = definitionsById.get(itemReward.definitionId());
+            if (item == null) {
+                throw new ItemNotFoundException();
+            }
+            movements.addAll(inventory.grant(item, itemReward.quantity()));
+        }
+
+        InventoryPersistence.save(inventoryRepository, user.getUserId(), inventory);
+
         return movements;
     }
 

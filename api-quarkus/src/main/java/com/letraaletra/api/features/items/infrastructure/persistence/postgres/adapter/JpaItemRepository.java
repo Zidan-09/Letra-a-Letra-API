@@ -58,6 +58,37 @@ public class JpaItemRepository implements ItemRepository, ItemLookup {
     }
 
     @Override
+    public List<Item> findByIds(java.util.Collection<UUID> itemIds) {
+        if (itemIds == null || itemIds.isEmpty()) {
+            return List.of();
+        }
+        entityManager.clear();
+        return entityManager.createQuery(
+                        "SELECT e FROM ItemJpaEntity e WHERE e.id IN :ids", ItemJpaEntity.class)
+                .setParameter("ids", new ArrayList<>(itemIds))
+                .getResultList()
+                .stream()
+                .map(ItemJpaMapper::toDomain)
+                .toList();
+    }
+
+    @Override
+    public java.util.Map<UUID, Item> getByIds(java.util.Collection<UUID> itemIds) {
+        java.util.Map<UUID, Item> result = new java.util.LinkedHashMap<>();
+        for (Item item : findByIds(itemIds)) {
+            result.put(item.getId(), item);
+        }
+        if (itemIds != null) {
+            for (UUID itemId : itemIds) {
+                if (!result.containsKey(itemId)) {
+                    throw new ItemNotFoundException();
+                }
+            }
+        }
+        return result;
+    }
+
+    @Override
     public Optional<Item> findByName(String name) {
         entityManager.clear();
         return entityManager.createQuery(

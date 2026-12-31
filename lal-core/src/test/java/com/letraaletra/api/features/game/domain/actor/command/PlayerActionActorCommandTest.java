@@ -8,6 +8,7 @@ import com.letraaletra.api.features.game.domain.board.cell.CellFactory;
 import com.letraaletra.api.features.game.domain.board.position.Position;
 import com.letraaletra.api.features.game.domain.board.power.PowerType;
 import com.letraaletra.api.features.game.domain.board.power.action.*;
+import com.letraaletra.api.features.game.domain.event.Event;
 import com.letraaletra.api.features.game.domain.event.StateEvent;
 import com.letraaletra.api.features.game.domain.state.GameState;
 import com.letraaletra.api.features.game.domain.turn.port.TurnTimeoutManager;
@@ -258,6 +259,32 @@ class PlayerActionActorCommandTest {
             assertTrue(hasTurnPassed, "Deveria ter TURN_PASSED para jogador congelado sem defesa");
             // After execution, current turn should be back to playerOnTurn (since other was skipped)
             assertEquals(playerOnTurnId, state.currentPlayerTurn(), "Turno deveria voltar para o jogador que agiu, pulando o congelado");
+        }
+
+        @Test
+        @DisplayName("Regressão prod 2026-12-31: UNBLOCK com próximo jogador congelado sem defesa não deve lançar UnsupportedOperationException")
+        void regressionUnblockWhenNextPlayerFrozenWithoutDefense() {
+            initGameWithTwoPlayers();
+            otherPlayer.getActiveEffects().applyEffect(new FreezeEffect());
+            assertTrue(otherPlayer.canNotPlay());
+
+            String unblockId = addPowerToPlayer(playerOnTurn, PowerType.UNBLOCK);
+            Position position = new Position(0, 0);
+            GameAction action = new UnblockAndRevealAction(
+                    new UnblockCellAction(unblockId, position),
+                    new RevealCellAction(position)
+            );
+            PlayerActionActorCommand cmd = new PlayerActionActorCommand(playerOnTurnId, action, turnTimeoutManager);
+
+            var result = assertDoesNotThrow(() -> cmd.execute(game),
+                    "UNBLOCK não deve falhar ao adicionar TURN_PASSED à lista de eventos");
+            assertDoesNotThrow(() -> result.events().add(new Event(StateEvent.TURN_PASSED,
+                    new com.letraaletra.api.features.game.domain.event.TurnPassedEvent(otherPlayerId.toString()))),
+                    "Lista de eventos do UNBLOCK deve ser mutável");
+            assertTrue(result.events().stream().anyMatch(e -> e.event() == StateEvent.TURN_PASSED),
+                    "Deveria ter TURN_PASSED para jogador congelado sem defesa");
+            assertEquals(playerOnTurnId, state.currentPlayerTurn(),
+                    "Turno deveria voltar para quem agiu, pulando o congelado");
         }
 
         @Test

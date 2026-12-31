@@ -15,6 +15,8 @@ import com.letraaletra.api.features.items.domain.repository.ItemLookup;
 import com.letraaletra.api.shared.application.usecase.UseCase;
 
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 public class GetUserItemsUseCase implements UseCase<GetUserItemsInput, GetUserItemsOutput> {
     private final InventoryRepository inventoryRepository;
@@ -30,18 +32,16 @@ public class GetUserItemsUseCase implements UseCase<GetUserItemsInput, GetUserIt
 
     @Override
     public GetUserItemsOutput execute(GetUserItemsInput input) {
-        List<UserItemDetails> items = inventoryRepository.findItemsByOwner(input.userId()).stream()
-                .map(this::toDetails)
+        List<UserItem> ownedItems = inventoryRepository.findItemsByOwner(input.userId());
+        Map<UUID, Item> definitions = itemLookup.getByIds(
+                ownedItems.stream().map(UserItem::getItemId).toList());
+
+        List<UserItemDetails> items = ownedItems.stream()
+                .map(owned -> new UserItemDetails(owned, definitions.get(owned.getItemId())))
                 .filter(details -> matches(details, input))
                 .toList();
 
         return new GetUserItemsOutput(items);
-    }
-
-    private UserItemDetails toDetails(UserItem owned) {
-        Item item = itemLookup.getById(owned.getItemId());
-
-        return new UserItemDetails(owned, item);
     }
 
     private boolean matches(UserItemDetails details, GetUserItemsInput input) {

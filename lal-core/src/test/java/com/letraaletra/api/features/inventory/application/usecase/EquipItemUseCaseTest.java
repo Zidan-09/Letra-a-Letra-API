@@ -24,6 +24,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -73,7 +74,7 @@ class EquipItemUseCaseTest {
         assertEquals(1, output.movements().size());
         assertEquals(InventoryChangeKind.EQUIPPED, output.movements().get(0).kind());
         verify(inventoryRepository).deleteItemsByOwner(userId);
-        verify(inventoryRepository).saveItem(any(UUID.class), any());
+        verify(inventoryRepository).saveItems(any(UUID.class), anyList());
         verify(auditRecorder, atLeastOnce()).record(any(
                 com.letraaletra.api.features.audit.domain.AuditEvent.class));
     }
