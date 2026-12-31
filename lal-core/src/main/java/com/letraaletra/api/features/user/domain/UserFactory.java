@@ -10,6 +10,15 @@ public class UserFactory {
         );
     }
 
+    public static User createGuest(String nickname) {
+        return User.create(
+                nickname,
+                null,
+                null,
+                null
+        );
+    }
+
     public static User createGoogle(String nickname, String email, String googleId) {
         return User.create(
                 nickname,
