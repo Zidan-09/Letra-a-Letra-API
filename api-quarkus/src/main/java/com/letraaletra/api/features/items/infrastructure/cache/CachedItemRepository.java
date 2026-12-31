@@ -36,7 +36,7 @@ import java.util.UUID;
 public class CachedItemRepository implements ItemRepository, ItemLookup {
 
     static final Duration ITEM_TTL = Duration.ofSeconds(300);
-    static final String VERSION_KEY = "items:version";
+    public static final String VERSION_KEY = "items:version";
 
     private final ItemRepository delegate;
     private final CachePort cache;

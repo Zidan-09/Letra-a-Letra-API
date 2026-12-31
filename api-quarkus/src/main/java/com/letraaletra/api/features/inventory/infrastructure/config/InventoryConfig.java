@@ -22,7 +22,12 @@ import com.letraaletra.api.features.inventory.application.usecase.RevokeItemUseC
 import com.letraaletra.api.features.inventory.domain.repository.InventoryRepository;
 import com.letraaletra.api.features.items.domain.repository.ItemLookup;
 import com.letraaletra.api.features.user.domain.repository.UserRepository;
+import com.letraaletra.api.features.inventory.infrastructure.cache.CachedGetUserItemsUseCase;
 import com.letraaletra.api.shared.application.port.AdminChecker;
+import com.letraaletra.api.shared.application.port.CachePort;
+import com.letraaletra.api.shared.domain.AuthenticatedUser;
+import com.letraaletra.api.shared.infrastructure.config.JwtPrincipalIdentityAccessor;
+import io.quarkus.security.identity.SecurityIdentity;
 import com.letraaletra.api.shared.application.port.TransactionalExecutorService;
 import com.letraaletra.api.shared.application.usecase.TransactionalUseCase;
 import com.letraaletra.api.shared.application.usecase.UseCase;
@@ -58,14 +63,42 @@ public class InventoryConfig {
     @ApplicationScoped
     public UseCase<GetUserItemsInput, GetUserItemsOutput> getUserItemsUseCase(
             InventoryRepository inventoryRepository,
-            ItemLookup itemLookup
+            ItemLookup itemLookup,
+            CachePort cache,
+            SecurityIdentity securityIdentity
     ) {
-        return new TransactionalUseCase<>(
-                new GetUserItemsUseCase(
-                        inventoryRepository,
-                        itemLookup
+        return new CachedGetUserItemsUseCase(
+                new TransactionalUseCase<>(
+                        new GetUserItemsUseCase(
+                                inventoryRepository,
+                                itemLookup
+                        ),
+                        transactions
                 ),
-                transactions
+                cache,
+                () -> {
+                    try {
+                        if (securityIdentity == null || securityIdentity.isAnonymous()) {
+                            return null;
+                        }
+                        AuthenticatedUser principal = JwtPrincipalIdentityAccessor.current();
+                        if (principal != null) {
+                            return principal.auth();
+                        }
+                        // JwtPrincipalIdentity e package-private: o UUID so chega
+                        // via getPrincipal(Class) quando o cast casa; o nome
+                        // (getPrincipal().getName()) e o username, nao o id.
+                        // Cast raw: AuthenticatedUser nao estende Principal,
+                        // mas o isInstance dentro de JwtPrincipalIdentity resolve.
+                        @SuppressWarnings({"rawtypes", "unchecked"})
+                        Object fromIdentity = securityIdentity.getPrincipal((Class) AuthenticatedUser.class);
+                        return fromIdentity instanceof AuthenticatedUser authenticated
+                                ? authenticated.auth()
+                                : null;
+                    } catch (RuntimeException ex) {
+                        return null;
+                    }
+                }
         );
     }
 
