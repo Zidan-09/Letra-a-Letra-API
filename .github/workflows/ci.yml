@@ -246,7 +246,7 @@ jobs:
         run: |
           set -eu
           docker network create lal-ci-net >/dev/null 2>&1 || true
-          cleanup() { docker rm -f lal-ci-app lal-ci-pg lal-ci-redis lal-ci-nginx >/dev/null 2>&1 || true; }
+          cleanup() { docker rm -f letra-a-letra-api lal-ci-pg lal-ci-redis lal-ci-nginx >/dev/null 2>&1 || true; }
           trap cleanup EXIT
           docker run -d --name lal-ci-pg --network lal-ci-net \
             -e POSTGRES_DB -e POSTGRES_USER -e POSTGRES_PASSWORD postgres:16
@@ -265,7 +265,8 @@ jobs:
           for f in docker/postgres/*.sql; do
             docker exec -i lal-ci-pg psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 < "$f"
           done
-          docker run -d --name lal-ci-app --network lal-ci-net \
+          # Nome do container = upstream do nginx.conf (letra-a-letra-api).
+          docker run -d --name letra-a-letra-api --network lal-ci-net \
             -e DB_NAME="$POSTGRES_DB" -e DB_USER="$POSTGRES_USER" -e DB_PASSWORD="$POSTGRES_PASSWORD" \
             -e DB_URL="jdbc:postgresql://lal-ci-pg:5432/$POSTGRES_DB" \
             -e JWT_SECRET="ci-smoke-secret-at-least-256bits-long-0123456789" -e CLIENT_ID="ci" \
@@ -280,10 +281,7 @@ jobs:
             -e CACHE_ENABLED="true" -e REDIS_HOST="lal-ci-redis" -e REDIS_PORT="6379" \
             -e REDIS_PASSWORD="ci-pass" -e REDIS_KEY_PREFIX="lal:ci:" \
             "letra-a-letra-api:ci-${{ github.sha }}"
-          # nginx local: resolve letra-a-letra-api:8080 — publica como
-          # lal-ci-app via --add-host p/ casar com o upstream do conf.
           docker run -d --name lal-ci-nginx --network lal-ci-net \
-            --add-host letra-a-letra-api:lal-ci-app \
             -p 8080:80 letra-a-letra-api-nginx:ci
           ok=""
           for i in $(seq 1 60); do
@@ -292,7 +290,7 @@ jobs:
             fi
             sleep 2
           done
-          test -n "$ok" || { echo "Smoke FAIL: health não respondeu"; docker logs lal-ci-app || true; exit 1; }
+          test -n "$ok" || { echo "Smoke FAIL: health não respondeu"; docker logs letra-a-letra-api || true; exit 1; }
           echo "Smoke OK (health via nginx): exercitando cache no binário Native..."
           # signup + login + rota cacheada (principal/perfil) 2x: a 2ª deve
           # vir do Redis (chaves devem existir).
@@ -300,10 +298,10 @@ jobs:
             -d '{"email":"ci-smoke@email.com","password":"12345678"}' >/dev/null
           TOK=$(curl -sf -X POST http://localhost:8080/user/auth -H 'Content-Type: application/json' \
             -d '{"email":"ci-smoke@email.com","password":"12345678"}' | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
-          test -n "$TOK" || { echo "Smoke FAIL: login sem token"; docker logs lal-ci-app || true; exit 1; }
+          test -n "$TOK" || { echo "Smoke FAIL: login sem token"; docker logs letra-a-letra-api || true; exit 1; }
           curl -sf http://localhost:8080/user/me -H "Authorization: Bearer $TOK" >/dev/null
           curl -sf http://localhost:8080/user/me -H "Authorization: Bearer $TOK" >/dev/null
           KEYS=$(docker exec -e REDISCLI_AUTH=ci-pass lal-ci-redis redis-cli DBSIZE 2>/dev/null | tr -d '\r\n')
           echo "Redis DBSIZE=$KEYS"
-          test "$KEYS" != "0" || { echo "Smoke FAIL: cache não populou (DBSIZE=0)"; docker logs lal-ci-app || true; exit 1; }
+          test "$KEYS" != "0" || { echo "Smoke FAIL: cache não populou (DBSIZE=0)"; docker logs letra-a-letra-api || true; exit 1; }
           echo "Smoke OK: imagem Native sobe, responde via nginx e popula o Redis"
