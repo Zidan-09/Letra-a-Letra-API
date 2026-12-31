@@ -5,7 +5,12 @@ import com.letraaletra.api.features.user.infrastructure.persistence.postgres.pro
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
+import jakarta.persistence.LockModeType;
 
 import java.util.List;
 import java.util.Optional;
@@ -58,6 +63,26 @@ public interface SpringDataUserRepository
     boolean existsByUsername(String username);
 
     boolean existsByEmail(String email);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT u FROM UserJpaEntity u WHERE u.id = :id")
+    Optional<UserJpaEntity> findByIdForUpdate(@Param("id") UUID id);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Transactional
+    @Query("UPDATE UserJpaEntity u SET u.email = :email, u.passwordHash = :passwordHash "
+            + "WHERE u.id = :userId AND u.email IS NULL "
+            + "AND u.passwordHash IS NULL AND u.googleId IS NULL")
+    int linkEmailPassword(@Param("userId") UUID userId, @Param("email") String email,
+            @Param("passwordHash") String passwordHash);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Transactional
+    @Query("UPDATE UserJpaEntity u SET u.email = :email, u.googleId = :googleId "
+            + "WHERE u.id = :userId AND u.email IS NULL "
+            + "AND u.passwordHash IS NULL AND u.googleId IS NULL")
+    int linkGoogle(@Param("userId") UUID userId, @Param("email") String email,
+            @Param("googleId") String googleId);
 
     @Query(FIND_DETAILS + " WHERE u.id = :id")
     Optional<UserProjection> findDetailsById(UUID id);

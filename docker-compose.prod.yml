@@ -1,6 +1,6 @@
 # Fase 13 — Compose de PRODUÇÃO (servidor próprio, sem Neon):
-# Postgres local no volume postgres_data + API Quarkus Native (imagem 2.1.0
-# importada via docker load — sem build no servidor) atras do nginx LOCAL
+# Postgres local no volume postgres_data + API Quarkus Native (imagem 2.2.0,
+# buildada no servidor pelo deploy.sh) atras do nginx LOCAL
 # da API (docker/nginx/), que expoe a API somente na rede `proxy`.
 #
 # Pre-condicao: dump do Neon restaurado por scripts/migrate-db.sh ANTES do
@@ -53,7 +53,7 @@ services:
       retries: 12
 
   app:
-    image: letra-a-letra-api:2.1.0
+    image: letra-a-letra-api:2.2.0
     container_name: letra-a-letra-api
     restart: unless-stopped
     depends_on:
