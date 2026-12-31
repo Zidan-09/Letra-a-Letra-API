@@ -4,6 +4,8 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 .env
+.env.neon.bak
+*.dump
 api-test.log
 docker/postgres/
 
