@@ -43,15 +43,23 @@ public class RedisCacheAdapter implements CachePort {
     private final ConcurrentHashMap<String, Object> inFlight = new ConcurrentHashMap<>();
 
     @Inject
-    public RedisCacheAdapter(RedisCacheConfig config, CacheMetrics metrics) {
-        this(config, metrics, () -> {
+    public RedisCacheAdapter(RedisCacheConfig config, CacheMetrics metrics,
+                             @io.quarkus.redis.client.RedisClientName("cache") io.quarkus.redis.client.reactive.ReactiveRedisClient reactiveClient) {
+        this(config, metrics, memoizedClient(config, () -> reactiveClient));
+    }
+
+    private static Supplier<RedisCacheClient> memoizedClient(RedisCacheConfig config,
+                                                             Supplier<io.quarkus.redis.client.reactive.ReactiveRedisClient> reactiveSupplier) {
+        java.util.concurrent.atomic.AtomicReference<RedisCacheClient> ref =
+                new java.util.concurrent.atomic.AtomicReference<>();
+        return () -> {
             if (!config.enabled()) {
                 return null;
             }
-            return new QuarkusRedisCacheClient(
-                    io.quarkus.redis.client.reactive.ReactiveRedisClient.createClient(),
-                    config.redis().commandTimeout());
-        });
+            return ref.updateAndGet(client -> client != null ? client
+                    : reactiveSupplier.get() == null ? null
+                    : new QuarkusRedisCacheClient(reactiveSupplier.get(), config.redis().commandTimeout()));
+        };
     }
 
     RedisCacheAdapter(RedisCacheConfig config, CacheMetrics metrics, Supplier<RedisCacheClient> clientSupplier) {
@@ -218,7 +226,7 @@ public class RedisCacheAdapter implements CachePort {
         long last = lastWarnNanos.get();
         if (last == 0 || now - last > WARN_THROTTLE_NANOS) {
             if (lastWarnNanos.compareAndSet(last, now)) {
-                LOG.warnf("Cache Redis falhou em %s (fail-open): %s", operation, ex.getMessage());
+                LOG.warnf(ex, "Cache Redis falhou em %s (fail-open): %s", operation, ex.getMessage());
             }
         }
     }
