@@ -68,6 +68,13 @@ services:
       # reescrito p/ este mesmo valor no cutover (backup em .env.neon.bak);
       # a sobrescrita aqui e redundante por seguranca.
       DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME}
+      # Cache Redis (Fases 1-5): ligado em prod. Fail-open: se o Redis
+      # cair, a API continua do Postgres (sem cache, sem 5xx).
+      CACHE_ENABLED: "true"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?defina REDIS_PASSWORD no .env}
+      REDIS_KEY_PREFIX: "lal:prod:"
     volumes:
       - ./logs:/app/logs
     # SEM ports: a 8080 nao e publicada no host. Quem expoe a API e o

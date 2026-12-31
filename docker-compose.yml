@@ -69,6 +69,11 @@ services:
         condition: service_healthy
     ports:
       - "8080:8080"
+    environment:
+      # Cache Redis ligado em dev (servico redis deste compose).
+      CACHE_ENABLED: "true"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
     env_file:
       - .env.dev
 
