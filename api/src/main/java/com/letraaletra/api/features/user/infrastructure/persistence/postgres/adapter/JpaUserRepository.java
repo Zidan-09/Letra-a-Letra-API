@@ -14,6 +14,8 @@ import com.letraaletra.api.features.user.infrastructure.persistence.postgres.map
 import com.letraaletra.api.features.user.infrastructure.persistence.postgres.mapper.UserProcedureMapper;
 import com.letraaletra.api.features.user.infrastructure.persistence.postgres.mapper.UserStatsJpaMapper;
 import com.letraaletra.api.features.user.infrastructure.persistence.postgres.mapper.UserWalletJpaMapper;
+import com.letraaletra.api.features.user.domain.exception.EmailAlreadyInUseException;
+import com.letraaletra.api.features.user.domain.exception.GoogleAlreadyInUseException;
 import com.letraaletra.api.infrastructure.persistence.ProcedureExceptionTranslator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
@@ -26,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import org.springframework.dao.DataIntegrityViolationException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -192,6 +195,63 @@ public class JpaUserRepository implements UserRepository {
         Optional<User> result = findInternal(id);
         result.ifPresent(this::attachEffects);
         return result;
+    }
+
+    @Override
+    @Transactional
+    public Optional<User> findByIdForUpdate(UUID id) {
+        if (jdbcTemplate != null) {
+            legacyFind(id);
+        }
+        repository.findByIdForUpdate(id);
+        Optional<User> result = findInternal(id);
+        result.ifPresent(this::attachEffects);
+        return result;
+    }
+
+    @Override
+    @Transactional
+    public boolean linkEmailPassword(UUID userId, String email, String passwordHash) {
+        try {
+            return repository.linkEmailPassword(userId, email, passwordHash) == 1;
+        } catch (DataIntegrityViolationException e) {
+            throw translateLinkConflict(e);
+        }
+    }
+
+    @Override
+    @Transactional
+    public boolean linkGoogle(UUID userId, String email, String googleId) {
+        try {
+            return repository.linkGoogle(userId, email, googleId) == 1;
+        } catch (DataIntegrityViolationException e) {
+            throw translateLinkConflict(e);
+        }
+    }
+
+    private RuntimeException translateLinkConflict(DataIntegrityViolationException e) {
+        for (Throwable cur = e; cur != null; cur = cur.getCause()) {
+            if (cur instanceof SQLException sql && "23505".equals(sql.getSQLState())) {
+                String msg = sql.getMessage() != null ? sql.getMessage().toLowerCase() : "";
+                if (msg.contains("google")) {
+                    return new GoogleAlreadyInUseException();
+                }
+                if (msg.contains("email")) {
+                    return new EmailAlreadyInUseException();
+                }
+            }
+            if (cur.getCause() == cur) {
+                break;
+            }
+        }
+        String msg = String.valueOf(e.getMessage()).toLowerCase();
+        if (msg.contains("google")) {
+            return new GoogleAlreadyInUseException();
+        }
+        if (msg.contains("email")) {
+            return new EmailAlreadyInUseException();
+        }
+        return ProcedureExceptionTranslator.translate(e);
     }
 
     private Optional<User> findInternal(UUID id) {

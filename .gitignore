@@ -9,6 +9,7 @@ target/
 !.env.example
 .env.neon.bak
 *.dump
+*.tar
 api-test.log
 docker/postgres/
 

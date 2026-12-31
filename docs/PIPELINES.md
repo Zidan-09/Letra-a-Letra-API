@@ -66,6 +66,55 @@ anterior é detectada da **imagem do container em execução**
 O build roda **no servidor** (escolha registrada): o `git pull`/build manual
 deixa de existir, mas builds Native demoram — monitore a primeira execução.
 
+## Deploy manual (build local → exportação via SSH/SCP) — fluxo oficial
+
+> **Nunca buildar no servidor**: ele tem pouca capacidade computacional e o
+> build Native (GraalVM musl) trava a máquina. O fluxo oficial é buildar
+> **localmente**, exportar a imagem como tarball e apenas dar `docker load`
+> + `compose up` no servidor. O `scripts/deploy.sh` (build no servidor)
+> **não** deve ser usado para produção — ele existe apenas para o CD.
+
+Passos (na máquina de desenvolvimento):
+
+```powershell
+# 1) Docker Desktop precisa estar rodando (daemon local):
+docker version
+
+# 2) Build local da imagem Native (mesmo Dockerfile do servidor)
+docker build -t letra-a-letra-api:2.1.1 .
+
+# 3) Smoke local rápido da imagem (health via HEALTHCHECK)
+docker run -d --name lal-smoke -e CACHE_ENABLED=false letra-a-letra-api:2.1.1
+docker logs -f lal-smoke   # aguardar "healthy"; Ctrl+C
+docker rm -f lal-smoke
+
+# 4) Exporta a imagem para tarball
+docker save letra-a-letra-api:2.1.1 -o api-2.1.1.tar
+
+# 5) Envia ao servidor via SSH/SCP (sem segredos no tarball)
+scp api-2.1.1.tar samuel@192.168.0.8:/opt/projects/Letra-a-Letra-API/
+```
+
+No servidor (clone em `/opt/projects/Letra-a-Letra-API`):
+
+```bash
+cd /opt/projects/Letra-a-Letra-API
+docker load < api-2.1.1.tar          # imagem letra-a-letra-api:2.1.1
+sed -i -E 's#image: letra-a-letra-api:[^[:space:]"]+#image: letra-a-letra-api:2.1.1#' docker-compose.prod.yml
+docker compose -f docker-compose.prod.yml --env-file .env up -d app api-nginx
+docker ps --filter name=letra-a-letra-api   # aguardar "(healthy)"
+docker logs letra-a-letra-api --tail 50     # conferir boot/cache sem erros
+```
+
+Notas:
+
+- A tag da imagem segue o versionamento do `docker-compose.prod.yml`
+  (ex.: `2.1.1`, tag git `v_2.1.1`); a cada release, bumpar os dois.
+- O tarball da imagem **não contém segredos**: `.env`/`.dockerignore`
+  excluem credenciais do contexto de build e o binário não embute envs.
+- Rollback: basta voltar a tag no compose para a imagem anterior
+  (mantida no servidor) e `docker compose up -d app api-nginx`.
+
 ## Secrets necessários (GitHub → Settings → Secrets and variables → Actions)
 
 | Secret | Descrição |
