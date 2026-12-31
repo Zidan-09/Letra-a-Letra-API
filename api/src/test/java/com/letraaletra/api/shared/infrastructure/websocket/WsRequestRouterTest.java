@@ -97,6 +97,18 @@ class WsRequestRouterTest {
         }
     }
 
+    static class NullMessageHandler implements RoomRequestHandler<SampleWsRequest> {
+        @Override
+        public Class<SampleWsRequest> getType() {
+            return SampleWsRequest.class;
+        }
+
+        @Override
+        public void handle(SampleWsRequest request, WebSocketSession session) {
+            throw new UnsupportedOperationException();
+        }
+    }
+
     @Mock
     private WsUserDirectory userDirectory;
 
@@ -137,6 +149,21 @@ class WsRequestRouterTest {
 
         verify(auditService).game(eq(Level.WARN), anyString(), any(), any(), any());
         verify(commandFailureAuditor).recordCommandFailure(eq(session), isNull(), any(Throwable.class));
+    }
+
+    @Test
+    @DisplayName("exceção sem mensagem loga o nome simples da classe em vez de null")
+    void nullMessageFailureShouldLogSimpleClassName() {
+        WsRequestRouter failingRouter = router(new NullMessageHandler());
+
+        assertThrows(UnsupportedOperationException.class,
+                () -> failingRouter.dispatch(new SampleWsRequest(null), session));
+
+        org.mockito.ArgumentCaptor<Object[]> argsCaptor =
+                org.mockito.ArgumentCaptor.forClass(Object[].class);
+        verify(auditService).game(eq(Level.WARN), anyString(), argsCaptor.capture());
+        Object[] args = argsCaptor.getValue();
+        org.junit.jupiter.api.Assertions.assertEquals("UnsupportedOperationException", args[args.length - 1]);
     }
 
     @Test

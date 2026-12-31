@@ -54,11 +54,9 @@ public class PlayerActionActorCommand implements ActorCommand<PlayerActionResult
 
         validateFreeze(state, userId, action);
 
-        List<Event> events = action.execute(state, userId);
+        List<Event> executedEvents = action.execute(state, userId);
 
-        if (events == null) {
-            events = new ArrayList<>();
-        }
+        List<Event> events = executedEvents == null ? new ArrayList<>() : new ArrayList<>(executedEvents);
 
         Optional<GameOver> gameOver = state.gameOverBecauseScore();
 
