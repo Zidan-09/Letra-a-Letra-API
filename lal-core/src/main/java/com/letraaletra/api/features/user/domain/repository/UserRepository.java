@@ -4,6 +4,7 @@ public interface UserRepository extends
         SaveUser,
         FindUser,
         CheckIfExists,
+        LinkUserIdentity,
         CountUsers,
         GetUsers,
         SearchUser

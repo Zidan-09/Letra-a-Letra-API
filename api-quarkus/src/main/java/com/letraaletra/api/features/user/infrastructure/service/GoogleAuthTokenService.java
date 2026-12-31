@@ -28,7 +28,8 @@ public class GoogleAuthTokenService implements GoogleTokenService {
 
             return new GoogleAuthData(
                     idToken.getPayload().getEmail(),
-                    idToken.getPayload().getSubject()
+                    idToken.getPayload().getSubject(),
+                    Boolean.TRUE.equals(idToken.getPayload().getEmailVerified())
             );
         } catch (GeneralSecurityException | IOException e) {
             throw new InvalidTokenException();

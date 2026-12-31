@@ -131,6 +131,9 @@ class UserCacheHooksTest {
         @Override public void save(User user) { saveCalls.incrementAndGet(); }
         @Override public void saveAll(List<User> users) { saveAllCalls.incrementAndGet(); }
         @Override public Optional<User> find(UUID id) { findCalls.incrementAndGet(); return Optional.empty(); }
+        @Override public Optional<User> findByIdForUpdate(UUID id) { return Optional.empty(); }
+        @Override public boolean linkEmailPassword(UUID userId, String email, String passwordHash) { return false; }
+        @Override public boolean linkGoogle(UUID userId, String email, String googleId) { return false; }
         @Override public boolean exists(UUID id) { return false; }
         @Override public List<User> findUsersById(List<UUID> ids) { return List.of(); }
         @Override public Optional<User> findByUsername(String username) { return Optional.empty(); }
