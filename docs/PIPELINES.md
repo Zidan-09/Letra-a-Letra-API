@@ -1,23 +1,27 @@
 # Pipelines CI/CD — GitHub Actions
 
-> **Status**: ativos desde `bugfix/pipelines` (dez/2026).
-> API praticamente finalizada; deploy 100% automatizado em push na `main`.
+> **Status**: ativos desde `bugfix/pipelines` (dez/2026), atualizados para a
+> versão atual da API: **Quarkus Native + Redis + nginx local**
+> (`docker-compose.prod.yml` novo, sem porta 8080 no host).
+> Deploy 100% automatizado em push na `main` verde.
 
 ## Visão geral
 
 ```
 push/PR ──► CI pipeline (.github/workflows/ci.yml)
               ├─ build + testes JVM (lal-core, api, api-quarkus)  ← Dev Services sobe Postgres real
-              ├─ E2E tools/ contra Quarkus JVM (profile test)    ← Postgres 16 + MailHog services
-              └─ docker build Native + smoke (só push main)      ← valida a imagem de produção
-                    │
-                    └─ workflow_run success (branch main)
-                          ▼
-                       CD (.github/workflows/cd.yml)
-                          ├─ SSH com chave dedicada
-                          ├─ rsync do código (sem .env/logs/target)
-                          └─ scripts/deploy.sh no servidor
-                               build → compose up → health → [rollback auto se falhar]
+              ├─ E2E tools/ contra Quarkus JVM + Redis (profile dev, CACHE_ENABLED=true)
+              └─ docker build Native + smoke completo (só push main)
+              │     postgres + redis + app + api-nginx; exercita cache e confere chaves
+              ▼
+        workflow_run success (branch main)
+              ▼
+        CD (.github/workflows/cd.yml)
+              ├─ SSH com chave dedicada
+              ├─ rsync do código (sem .env/logs/target)
+              └─ scripts/deploy.sh no servidor
+                   build Native → compose up (pg+redis+app+nginx)
+                   → health (HEALTHCHECK do container) + smoke → [rollback auto se falhar]
 ```
 
 ## CI — `.github/workflows/ci.yml`
@@ -25,11 +29,13 @@ push/PR ──► CI pipeline (.github/workflows/ci.yml)
 | Job | Quando | O que faz |
 |---|---|---|
 | `build-and-unit-tests` | push/PR `main`+`develop` | `./mvnw clean package` (reactor inteiro, incl. `@QuarkusTest` com Dev Services) |
-| `integration-tests` | após job 1 | Sobe Quarkus JVM (`profile=test`, Postgres de service, schema de `docker/postgres/*.sql`) e roda `tools/runner.js` |
-| `docker-image` | só push `main` verde | `docker build` do `Dockerfile` Native + smoke (`/actuator/health`) |
+| `integration-tests` | após job 1 | Sobe Quarkus JVM (**profile dev + `CACHE_ENABLED=true`**, Postgres+Redis+MailHog services, schema de `docker/postgres/*.sql`) e roda `tools/runner.js` |
+| `docker-image` | só push `main` verde | `docker build` do `Dockerfile` **Native** + smoke da topologia completa: signup/login + rota cacheada + `DBSIZE > 0` no Redis |
 
 Notas:
 
+- O job E2E usa **profile `dev` + envs** (não `test`) porque `%test.app.cache.enabled=false` desligaria o cache — o E2E deve validar HTTP/WS/jogo **sobre o cache ativo** (principal, perfil, ofertas, amigos…).
+- O smoke Native exercita o cache no binário: `POST /user` + `/user/auth` + `GET /user/me` 2× e confere `DBSIZE > 0` no Redis. É a guarda contra regressões de reflexão (`NativeReflectionRegistration`) e de fiação do cliente Redis (`@RedisClientName("cache")`).
 - O job E2E **não** roda `turn.test.js` (flaky de WS, ~35–60s — ver `docs/FASE-13-REPORT.md`). É removido em runtime via `sed` no `runner.ci.js`; o arquivo original não é tocado.
 - `tools/core/config.js` lê `API_BASE_URL`/`API_WS_URL` (default `localhost:8080`). Para rodar os testes contra outro host: `API_BASE_URL=https://… node tools/runner.js`.
 - Artefatos nomeados explicitamente (`api-1.2.0-SNAPSHOT.jar`, `api-quarkus-…-runner.jar`) — sem glob ambíguo.
@@ -41,11 +47,21 @@ Disparo: `workflow_run` concluído com sucesso na branch `main`
 
 Fluxo no servidor (via `scripts/deploy.sh`, idempotente):
 
-1. Valida `.env` (segredos) e Docker.
-2. `docker build -t letra-a-letra-api:<short-sha> .`
-3. Atualiza a tag em `docker-compose.prod.yml` (`sed`) e `docker compose up -d`.
-4. Aguarda `/actuator/health` por ~3 min; falha ⇒ **rollback automático** para a imagem anterior.
-5. Limpa imagens antigas (mantém as 3 mais recentes).
+1. Valida `.env` (segredos, incl. `REDIS_PASSWORD`), Docker e rede `proxy`.
+2. `docker build -t letra-a-letra-api:<short-sha> .` (imagem **Native**).
+3. Atualiza a tag em `docker-compose.prod.yml` (`sed`) e `docker compose up -d`
+   (sobe postgres + redis + app + api-nginx; cache ligado via compose).
+4. Aguarda o **HEALTHCHECK** do container do app por ~3 min (sem porta no
+   host: a 8080 não é publicada; quem expõe é o `api-nginx` na rede `proxy`);
+   falha ⇒ **rollback automático** para a imagem anterior.
+5. Smoke: `/actuator/health` via `api-nginx` (por dentro da rede do compose)
+   + Redis respondendo `PING` autenticado.
+6. Limpa imagens antigas (mantém as 3 mais recentes).
+
+Detalhe de rollback: o rsync do CD sobrescreve `docker-compose.prod.yml`
+com a versão versionada **antes** de rodar o deploy — por isso a tag
+anterior é detectada da **imagem do container em execução**
+(`docker inspect`), não do arquivo local.
 
 O build roda **no servidor** (escolha registrada): o `git pull`/build manual
 deixa de existir, mas builds Native demoram — monitore a primeira execução.
@@ -59,9 +75,10 @@ deixa de existir, mas builds Native demoram — monitore a primeira execução.
 | `SERVER_SSH_KEY` | Chave privada (OpenSSH) **dedicada ao CI** |
 | `SERVER_PATH` | *(opcional)* Diretório do clone no servidor; default `~/app` |
 
-Nada de senha/credenciais de banco no GitHub: os segredos da aplicação ficam
-só no `.env` do servidor (o rsync exclui `.env`/`.env.*`,
-`logs/`, `target/`).
+Nada de senha/credenciais de banco/Redis no GitHub: os segredos da aplicação
+(incl. `REDIS_PASSWORD`) ficam só no `.env` do servidor (o rsync exclui
+`.env`/`.env.*`, `logs/`, `target/`). O `.dockerignore` também exclui
+`.env`/`.env.dev` do contexto de build da imagem Native.
 
 ## Setup único no servidor
 
@@ -73,9 +90,9 @@ ssh-copy-id -i ~/.ssh/lal-ci.pub <user>@<host>     # ou cole a .pub no authorize
 
 # 2) Clone + .env de produção (uma vez; depois o CD só sincroniza o código):
 git clone https://github.com/Zidan-09/Letra-a-Letra-API.git ~/app
-#    garanta ~/app/.env com os segredos reais (nunca commite)
+#    garanta ~/app/.env com os segredos reais (incl. REDIS_PASSWORD) — nunca commite
 
-# 3) Rede externa usada pelo painel nginx (já existe no servidor atual):
+# 3) Rede externa usada pelo nginx-global (já existe no servidor atual):
 docker network create proxy 2>/dev/null || true
 
 # 4) (Opcional) Environment 'production' no GitHub com reviewers,
@@ -91,4 +108,4 @@ bash scripts/deploy.sh
 ```
 
 Ou, direto: edite a tag em `docker-compose.prod.yml` e
-`docker compose -f docker-compose.prod.yml --env-file .env up -d app`.
+`docker compose -f docker-compose.prod.yml --env-file .env up -d app api-nginx`.

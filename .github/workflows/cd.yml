@@ -73,6 +73,8 @@ jobs:
             set -eu
             cd $SERVER_PATH
             test -f .env || { echo '.env ausente no destino — abortando'; exit 1; }
+            grep -q '^REDIS_PASSWORD=' .env || { echo 'REDIS_PASSWORD ausente no .env — abortando'; exit 1; }
+            docker network inspect proxy >/dev/null 2>&1 || { echo 'rede proxy ausente no destino — abortando'; exit 1; }
             export IMAGE_TAG='$IMAGE_TAG'
             bash scripts/deploy.sh
           "
