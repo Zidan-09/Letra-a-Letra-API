@@ -3,6 +3,8 @@ package com.letraaletra.api.features.user.infrastructure.persistence.postgres.ad
 import com.letraaletra.api.features.user.domain.UsersPage;
 import com.letraaletra.api.features.user.domain.User;
 import com.letraaletra.api.features.user.domain.effect.UserEffect;
+import com.letraaletra.api.features.user.domain.exception.EmailAlreadyInUseException;
+import com.letraaletra.api.features.user.domain.exception.GoogleAlreadyInUseException;
 import com.letraaletra.api.features.user.domain.repository.UserRepository;
 import com.letraaletra.api.features.user.infrastructure.persistence.postgres.entity.UserActiveEffectJpaEntity;
 import com.letraaletra.api.features.user.infrastructure.persistence.postgres.entity.UserJpaEntity;
@@ -21,6 +23,7 @@ import com.letraaletra.api.shared.domain.pagination.SortSpec;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import jakarta.persistence.NoResultException;
 import jakarta.persistence.PersistenceException;
 import jakarta.persistence.Tuple;
@@ -237,6 +240,93 @@ public class JpaUserRepository implements UserRepository {
         Optional<User> result = findInternal(id);
         result.ifPresent(this::attachEffects);
         return result;
+    }
+
+    @Override
+    @Transactional
+    public Optional<User> findByIdForUpdate(UUID id) {
+        try {
+            UserJpaEntity entity = entityManager.createQuery(
+                            "SELECT u FROM UserJpaEntity u WHERE u.id = :id",
+                            UserJpaEntity.class)
+                    .setParameter("id", id)
+                    .setLockMode(LockModeType.PESSIMISTIC_WRITE)
+                    .getSingleResult();
+            return legacyFind(id);
+        } catch (NoResultException e) {
+            return Optional.empty();
+        }
+    }
+
+    @Override
+    @Transactional
+    public boolean linkEmailPassword(UUID userId, String email, String passwordHash) {
+        try {
+            int updated = entityManager.createQuery(
+                            "UPDATE UserJpaEntity u SET u.email = :email, u.passwordHash = :passwordHash "
+                                    + "WHERE u.id = :userId AND u.email IS NULL "
+                                    + "AND u.passwordHash IS NULL AND u.googleId IS NULL")
+                    .setParameter("email", email)
+                    .setParameter("passwordHash", passwordHash)
+                    .setParameter("userId", userId)
+                    .executeUpdate();
+            return updated == 1;
+        } catch (PersistenceException e) {
+            throw translateLinkConflict(e, "email");
+        }
+    }
+
+    @Override
+    @Transactional
+    public boolean linkGoogle(UUID userId, String email, String googleId) {
+        try {
+            int updated = entityManager.createQuery(
+                            "UPDATE UserJpaEntity u SET u.email = :email, u.googleId = :googleId "
+                                    + "WHERE u.id = :userId AND u.email IS NULL "
+                                    + "AND u.passwordHash IS NULL AND u.googleId IS NULL")
+                    .setParameter("email", email)
+                    .setParameter("googleId", googleId)
+                    .setParameter("userId", userId)
+                    .executeUpdate();
+            return updated == 1;
+        } catch (PersistenceException e) {
+            throw translateLinkConflict(e, "google");
+        }
+    }
+
+    private RuntimeException translateLinkConflict(PersistenceException e, String field) {
+        for (Throwable cur = e; cur != null; cur = cur.getCause()) {
+            if (cur instanceof SQLException sql && "23505".equals(sql.getSQLState())) {
+                String msg = sql.getMessage() != null ? sql.getMessage().toLowerCase() : "";
+                if (msg.contains("google")) {
+                    return new GoogleAlreadyInUseException();
+                }
+                if (msg.contains("email")) {
+                    return new EmailAlreadyInUseException();
+                }
+            }
+            if (cur.getCause() == cur) {
+                break;
+            }
+        }
+        if ("google".equals(field)) {
+            String msg = String.valueOf(e.getMessage()).toLowerCase();
+            if (msg.contains("google")) {
+                return new GoogleAlreadyInUseException();
+            }
+            if (msg.contains("email")) {
+                return new EmailAlreadyInUseException();
+            }
+        } else {
+            String msg = String.valueOf(e.getMessage()).toLowerCase();
+            if (msg.contains("email")) {
+                return new EmailAlreadyInUseException();
+            }
+            if (msg.contains("google")) {
+                return new GoogleAlreadyInUseException();
+            }
+        }
+        return ProcedureExceptionTranslator.translate(e);
     }
 
     @Override

@@ -9,6 +9,7 @@ import com.letraaletra.api.features.transaction.domain.repository.TransactionRep
 import com.letraaletra.api.features.user.application.input.AuthInput;
 import com.letraaletra.api.features.user.application.input.BanUserInput;
 import com.letraaletra.api.features.user.application.input.ChangeNicknameInput;
+import com.letraaletra.api.features.user.application.input.CreateGuestUserInput;
 import com.letraaletra.api.features.user.application.input.CreateUserInput;
 import com.letraaletra.api.features.user.application.input.FindUserByUsernameInput;
 import com.letraaletra.api.features.user.application.input.ForgotPasswordInput;
@@ -17,6 +18,8 @@ import com.letraaletra.api.features.user.application.input.GetMyTransactionsInpu
 import com.letraaletra.api.features.user.application.input.GetUsersInput;
 import com.letraaletra.api.features.user.application.input.GrantUserRewardInput;
 import com.letraaletra.api.features.user.application.input.IssueSessionInput;
+import com.letraaletra.api.features.user.application.input.LinkEmailAccountInput;
+import com.letraaletra.api.features.user.application.input.LinkGoogleAccountInput;
 import com.letraaletra.api.features.user.application.input.RefreshSessionInput;
 import com.letraaletra.api.features.user.application.input.ResetPasswordInput;
 import com.letraaletra.api.features.user.application.input.RevokeSessionInput;
@@ -31,6 +34,7 @@ import com.letraaletra.api.features.user.application.output.GetMyProfileOutput;
 import com.letraaletra.api.features.user.application.output.GetMyTransactionsOutput;
 import com.letraaletra.api.features.user.application.output.GetUsersOutput;
 import com.letraaletra.api.features.user.application.output.IssueSessionOutput;
+import com.letraaletra.api.features.user.application.output.LinkAccountOutput;
 import com.letraaletra.api.features.user.application.output.RefreshSessionOutput;
 import com.letraaletra.api.features.user.application.output.SignInOutput;
 import com.letraaletra.api.features.user.application.port.GoogleTokenService;
@@ -42,6 +46,7 @@ import com.letraaletra.api.features.user.application.port.UserEquippedItemsProvi
 import com.letraaletra.api.features.user.application.usecase.AuthUserUseCase;
 import com.letraaletra.api.features.user.application.usecase.BanUserUseCase;
 import com.letraaletra.api.features.user.application.usecase.ChangeNicknameUseCase;
+import com.letraaletra.api.features.user.application.usecase.CreateGuestUserUseCase;
 import com.letraaletra.api.features.user.application.usecase.CreateUserUseCase;
 import com.letraaletra.api.features.user.application.usecase.FindUserByUsernameUseCase;
 import com.letraaletra.api.features.user.application.usecase.ForgotPasswordUseCase;
@@ -51,6 +56,8 @@ import com.letraaletra.api.features.user.application.usecase.GetUsersUseCase;
 import com.letraaletra.api.features.user.application.usecase.GoogleAuthUseCase;
 import com.letraaletra.api.features.user.application.usecase.GrantUserRewardUseCase;
 import com.letraaletra.api.features.user.application.usecase.IssueSessionUseCase;
+import com.letraaletra.api.features.user.application.usecase.LinkEmailAccountUseCase;
+import com.letraaletra.api.features.user.application.usecase.LinkGoogleAccountUseCase;
 import com.letraaletra.api.features.user.application.usecase.RefreshSessionUseCase;
 import com.letraaletra.api.features.user.application.usecase.ResetPasswordUseCase;
 import com.letraaletra.api.features.user.application.usecase.RevokeSessionUseCase;
@@ -59,6 +66,9 @@ import com.letraaletra.api.features.user.application.usecase.UnbanUserUseCase;
 import com.letraaletra.api.features.user.application.usecase.VerifyResetCodeUseCase;
 import com.letraaletra.api.features.user.domain.ban.exception.UserBannedFromGameException;
 import com.letraaletra.api.features.user.domain.ban.repository.BanHistoryRepository;
+import com.letraaletra.api.features.user.domain.exception.AccountNotGuestException;
+import com.letraaletra.api.features.user.domain.exception.EmailAlreadyInUseException;
+import com.letraaletra.api.features.user.domain.exception.GoogleAlreadyInUseException;
 import com.letraaletra.api.features.user.domain.repository.UserRepository;
 import com.letraaletra.api.features.user.domain.reset.repository.ResetCodeRepository;
 import com.letraaletra.api.features.user.domain.session.repository.UserSessionRepository;
@@ -100,6 +110,64 @@ public class UserConfig {
 
     @ConfigProperty(name = "app.security.refresh.recovery-window")
     long recoveryWindowMillis;
+
+    @Produces
+    @ApplicationScoped
+    public UseCase<CreateGuestUserInput, SignInOutput> createGuestUserUseCase(
+            TokenService tokenService,
+            NicknameService nicknameService,
+            UserRepository userRepository,
+            BusinessAuditRecorder auditRecorder,
+            UseCase<IssueSessionInput, IssueSessionOutput> issueSessionUseCase
+    ) {
+        return new TransactionalUseCase<>(
+                new CreateGuestUserUseCase(
+                        tokenService,
+                        nicknameService,
+                        userRepository,
+                        auditRecorder,
+                        issueSessionUseCase
+                ),
+                transactions
+        );
+    }
+
+    @Produces
+    @ApplicationScoped
+    public UseCase<LinkEmailAccountInput, LinkAccountOutput> linkEmailAccountUseCase(
+            UserRepository userRepository,
+            PasswordService passwordService,
+            BusinessAuditRecorder auditRecorder
+    ) {
+        return new TransactionalUseCase<>(
+                new LinkEmailAccountUseCase(
+                        userRepository,
+                        passwordService,
+                        auditRecorder
+                ),
+                transactions,
+                Set.of(AccountNotGuestException.class, EmailAlreadyInUseException.class)
+        );
+    }
+
+    @Produces
+    @ApplicationScoped
+    public UseCase<LinkGoogleAccountInput, LinkAccountOutput> linkGoogleAccountUseCase(
+            UserRepository userRepository,
+            GoogleTokenService googleTokenService,
+            BusinessAuditRecorder auditRecorder
+    ) {
+        return new TransactionalUseCase<>(
+                new LinkGoogleAccountUseCase(
+                        userRepository,
+                        googleTokenService,
+                        auditRecorder
+                ),
+                transactions,
+                Set.of(AccountNotGuestException.class, GoogleAlreadyInUseException.class,
+                        EmailAlreadyInUseException.class)
+        );
+    }
 
     @Produces
     @ApplicationScoped
