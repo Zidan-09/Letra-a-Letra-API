@@ -47,8 +47,15 @@ public class CachedGetFriendListUseCase implements UseCase<GetFriendListInput, G
             return hit.get().toOutput();
         }
         GetFriendListOutput output = delegate.execute(input);
-        cache.set(key, CacheJson.write(FriendViewsSnapshot.FriendList.fromOutput(output)), FRIENDS_TTL);
+        writeSnapshot(key, output);
         return output;
+    }
+
+    private void writeSnapshot(String key, GetFriendListOutput output) {
+        try {
+            cache.set(key, CacheJson.write(FriendViewsSnapshot.FriendList.fromOutput(output)), FRIENDS_TTL);
+        } catch (RuntimeException ignored) {
+        }
     }
 
     private Optional<FriendViewsSnapshot.FriendList> readSnapshot(String key) {

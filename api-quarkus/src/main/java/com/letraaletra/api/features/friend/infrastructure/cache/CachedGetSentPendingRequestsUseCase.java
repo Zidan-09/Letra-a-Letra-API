@@ -42,8 +42,15 @@ public class CachedGetSentPendingRequestsUseCase implements UseCase<GetSentPendi
             return hit.get().toOutput();
         }
         GetSentPendingRequestsOutput output = delegate.execute(input);
-        cache.set(key, CacheJson.write(FriendViewsSnapshot.PendingSent.fromOutput(output)), FRIENDS_TTL);
+        writeSnapshot(key, output);
         return output;
+    }
+
+    private void writeSnapshot(String key, GetSentPendingRequestsOutput output) {
+        try {
+            cache.set(key, CacheJson.write(FriendViewsSnapshot.PendingSent.fromOutput(output)), FRIENDS_TTL);
+        } catch (RuntimeException ignored) {
+        }
     }
 
     private Optional<FriendViewsSnapshot.PendingSent> readSnapshot(String key) {

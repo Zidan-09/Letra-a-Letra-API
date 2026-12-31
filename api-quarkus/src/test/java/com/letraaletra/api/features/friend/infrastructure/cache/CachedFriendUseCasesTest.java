@@ -8,8 +8,14 @@ import com.letraaletra.api.features.friend.application.output.GetFriendPendingRe
 import com.letraaletra.api.features.friend.application.output.GetSentPendingRequestsOutput;
 import com.letraaletra.api.features.friend.domain.Friend;
 import com.letraaletra.api.features.friend.domain.FriendStatus;
+import com.letraaletra.api.features.inventory.domain.UserItem;
+import com.letraaletra.api.features.items.domain.equippable.EquippableCategory;
+import com.letraaletra.api.features.items.domain.equippable.EquippableContext;
+import com.letraaletra.api.features.items.domain.equippable.EquippableItem;
+import com.letraaletra.api.features.user.application.output.EquippedItem;
 import com.letraaletra.api.features.user.domain.User;
 import com.letraaletra.api.features.user.domain.ban.BanInfo;
+import com.letraaletra.api.features.user.domain.ban.BanType;
 import com.letraaletra.api.features.user.domain.stats.UserStats;
 import com.letraaletra.api.shared.domain.pagination.PageResult;
 import com.letraaletra.api.shared.infrastructure.cache.CacheJson;
@@ -130,6 +136,58 @@ class CachedFriendUseCasesTest {
         sent.execute(new GetSentPendingRequestsInput(viewer));
         sent.execute(new GetSentPendingRequestsInput(viewer));
         assertEquals(1, sentCalls.get());
+    }
+
+    @Test
+    @DisplayName("regressao producao: ban achatado serializa em native e reconstrucao preserva o ban")
+    void friendUserSnapshotShouldFlattenBanForNativeSerialization() {
+        User banned = User.restore(alice, "alice", "alice@example.com", "hash",
+                UUID.randomUUID(), "google-" + alice, null,
+                BanInfo.restore(BanType.TEMPORARY, "abuso", LocalDateTime.now().plusDays(7)),
+                UserStats.create(), null, null, LocalDateTime.now());
+
+        FriendUserSnapshot snapshot = FriendUserSnapshot.fromDomain(banned);
+        String json = CacheJson.write(snapshot);
+        FriendUserSnapshot restored = CacheJson.read(json, FriendUserSnapshot.class);
+
+        assertEquals(BanType.TEMPORARY, restored.banType());
+        assertEquals("abuso", restored.banReason());
+        assertEquals(BanType.TEMPORARY, restored.toDomain().getBanInfo().type());
+        assertEquals("abuso", restored.toDomain().getBanInfo().reason());
+        assertFalse(json.contains("BanInfo"));
+        org.junit.jupiter.api.Assertions.assertDoesNotThrow(() -> CacheJson.write(
+                FriendViewsSnapshot.FriendList.fromOutput(new GetFriendListOutput(
+                        PageResult.of(List.of(Friend.restore(viewer, alice, FriendStatus.ACCEPT, LocalDateTime.now())), 1, 0, 10),
+                        Map.of(alice, banned), Map.of()))));
+    }
+
+    @Test
+    @DisplayName("regressao producao: lista com equipados reais serializa e o hit reconstrói os itens")
+    void friendListWithEquippedItemsShouldSerializeAndRoundTrip() {
+        UUID itemId = UUID.randomUUID();
+        EquippableItem item = EquippableItem.restore(itemId, "Moldura", 1, true,
+                EquippableContext.PROFILE, EquippableCategory.FRAME, "frames/moldura.png");
+        UserItem owned = UserItem.restore(alice, itemId, 1, true, LocalDateTime.now(), null);
+        GetFriendListOutput expected = new GetFriendListOutput(
+                PageResult.of(List.of(Friend.restore(viewer, alice, FriendStatus.ACCEPT, LocalDateTime.now())), 1, 0, 10),
+                Map.of(alice, user(alice, "alice", "hash")),
+                Map.of(alice, List.of(new EquippedItem(owned, item))));
+        AtomicInteger calls = new AtomicInteger();
+        var useCase = new CachedGetFriendListUseCase(input -> {
+            calls.incrementAndGet();
+            return expected;
+        }, cache);
+
+        org.junit.jupiter.api.Assertions.assertDoesNotThrow(
+                () -> useCase.execute(new GetFriendListInput(viewer, 0, 10, null)));
+        assertEquals(1, calls.get());
+
+        GetFriendListOutput hit = useCase.execute(new GetFriendListInput(viewer, 0, 10, null));
+        assertEquals(1, calls.get());
+        assertEquals(1, hit.equippedByUser().get(alice).size());
+        assertEquals(itemId, hit.equippedByUser().get(alice).get(0).item().getId());
+        assertEquals("Moldura", hit.equippedByUser().get(alice).get(0).item().getName());
+        assertTrue(hit.equippedByUser().get(alice).get(0).owned().isEquipped());
     }
 
     @Test
