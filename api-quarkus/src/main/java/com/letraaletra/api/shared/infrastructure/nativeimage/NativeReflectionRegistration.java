@@ -12,6 +12,9 @@ import io.quarkus.runtime.annotations.RegisterForReflection;
  * registrar sao:
  * <ul>
  *   <li>todos os DTOs de request/response do presentation (inclusive WS);</li>
+ *   <li>todos os snapshots de cache Redis serializados via Jackson manual
+ *       ({@code infrastructure/cache}, inclusive records aninhados e o
+ *       {@code PageSnapshot} local de repositorio — hotfix 2.3.2);</li>
  *   <li>as impls do jjwt ({@code io.jsonwebtoken.impl.*}) carregadas por SPI;</li>
  *   <li>os servicos registrados via {@code META-INF/services} relevantes.</li>
  * </ul>
@@ -237,9 +240,11 @@ import io.quarkus.runtime.annotations.RegisterForReflection;
         // ---------- snapshots de cache Redis (Jackson manual) ----------
         "com.letraaletra.api.features.items.infrastructure.cache.ItemSnapshot",
         "com.letraaletra.api.features.offers.infrastructure.cache.OfferSnapshot",
+        "com.letraaletra.api.features.offers.infrastructure.cache.OfferSnapshot$OfferRewardSnapshot",
         "com.letraaletra.api.features.offers.infrastructure.cache.OfferSnapshot$RewardSnapshot",
         "com.letraaletra.api.features.levels.infrastructure.cache.LevelSnapshot",
         "com.letraaletra.api.features.levels.infrastructure.cache.LevelSnapshot$LevelRewardSnapshot",
+        "com.letraaletra.api.features.levels.infrastructure.cache.CachedLevelRepository$PageSnapshot",
         "com.letraaletra.api.features.inventory.infrastructure.cache.UserItemSnapshot",
         "com.letraaletra.api.features.user.infrastructure.cache.UserProfileSnapshot",
         "com.letraaletra.api.features.user.infrastructure.cache.UserProfileSnapshot$EffectSnapshot",
