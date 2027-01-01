@@ -8,12 +8,15 @@ import com.letraaletra.api.features.user.infrastructure.presentation.mapper.Emai
 import com.letraaletra.api.shared.domain.security.exceptions.InvalidTokenException;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import org.jboss.logging.Logger;
 
 import java.io.IOException;
 import java.security.GeneralSecurityException;
 
 @ApplicationScoped
 public class GoogleAuthTokenService implements GoogleTokenService {
+
+    private static final Logger LOG = Logger.getLogger(GoogleAuthTokenService.class);
 
     @Inject
     GoogleIdTokenVerifier verifier;
@@ -32,7 +35,9 @@ public class GoogleAuthTokenService implements GoogleTokenService {
                     idToken.getPayload().getSubject(),
                     Boolean.TRUE.equals(idToken.getPayload().getEmailVerified())
             );
-        } catch (GeneralSecurityException | IOException e) {
+        } catch (GeneralSecurityException | IOException | RuntimeException e) {
+            LOG.warnf("Falha ao verificar ID token do Google: %s: %s",
+                    e.getClass().getName(), e.getMessage());
             throw new InvalidTokenException();
         }
     }

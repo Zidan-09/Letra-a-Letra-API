@@ -15,6 +15,9 @@ import io.quarkus.runtime.annotations.RegisterForReflection;
  *   <li>todos os snapshots de cache Redis serializados via Jackson manual
  *       ({@code infrastructure/cache}, inclusive records aninhados e o
  *       {@code PageSnapshot} local de repositorio — hotfix 2.3.2);</li>
+ *   <li>as classes do google-api-client/google-http-client exercitadas pelo
+ *       {@code GoogleIdTokenVerifier.verify()} (header/payload do JWS via
+ *       reflexao de campos — hotfix 2.3.3, metadata do native-image-agent);</li>
  *   <li>as impls do jjwt ({@code io.jsonwebtoken.impl.*}) carregadas por SPI;</li>
  *   <li>os servicos registrados via {@code META-INF/services} relevantes.</li>
  * </ul>
@@ -283,6 +286,42 @@ import io.quarkus.runtime.annotations.RegisterForReflection;
         "io.jsonwebtoken.impl.lang.Services",
         "io.jsonwebtoken.jackson.io.JacksonDeserializer",
         "io.jsonwebtoken.jackson.io.JacksonSerializer",
+        // ---------- google-api-client: verify() do ID token (hotfix 2.3.3) ----------
+        // O parsing do JWS (JsonWebSignature.Parser -> GsonJsonParser ->
+        // Data/ClassInfo/FieldInfo) le/escreve campos @Key por reflexao e
+        // instancia os payloads via Types.newInstance(). Sem registro o
+        // header vinha com alg=null em Native e o Parser explodia no
+        // checkArgument (mensagem vazia) -> 400 em POST /user/auth/google.
+        // Lista = merge do native-image-agent exercitando verify() contra
+        // os certs publicos do Google (kid real + assinatura falsa) e token
+        // malformado; entradas nao-google do agent (JDK/JCE/opencensus) ja
+        // vem dos reflect-config das libs/JDK do GraalVM.
+        "com.google.api.client.auth.openidconnect.IdToken",
+        "com.google.api.client.auth.openidconnect.IdToken$Payload",
+        "com.google.api.client.googleapis.auth.oauth2.GoogleIdToken",
+        "com.google.api.client.googleapis.auth.oauth2.GoogleIdToken$Payload",
+        "com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier",
+        "com.google.api.client.googleapis.auth.oauth2.GooglePublicKeysManager",
+        "com.google.api.client.http.GenericUrl",
+        "com.google.api.client.http.HttpHeaders",
+        "com.google.api.client.http.javanet.NetHttpTransport",
+        "com.google.api.client.json.GenericJson",
+        "com.google.api.client.json.gson.GsonFactory",
+        "com.google.api.client.json.gson.GsonParser",
+        "com.google.api.client.jsonwebtoken.JsonWebSignature",
+        "com.google.api.client.jsonwebtoken.JsonWebSignature$Header",
+        "com.google.api.client.jsonwebtoken.JsonWebSignature$Parser",
+        "com.google.api.client.jsonwebtoken.JsonWebToken",
+        "com.google.api.client.jsonwebtoken.JsonWebToken$Header",
+        "com.google.api.client.jsonwebtoken.JsonWebToken$Payload",
+        "com.google.api.client.util.Base64",
+        "com.google.api.client.util.ClassInfo",
+        "com.google.api.client.util.Data",
+        "com.google.api.client.util.DataMap",
+        "com.google.api.client.util.FieldInfo",
+        "com.google.api.client.util.GenericData",
+        "com.google.api.client.util.SecurityUtils",
+        "com.google.api.client.util.Types",
 })
 final class NativeReflectionRegistration {
     private NativeReflectionRegistration() {
