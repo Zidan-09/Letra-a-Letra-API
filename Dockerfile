@@ -95,7 +95,7 @@ RUN mvn -pl lal-core,api-quarkus -am install -DskipTests \
       -Dquarkus.native.container-build=false \
       -Dquarkus.native.additional-build-args=--libc=musl,--static,--initialize-at-run-time=org.apache.http.impl.auth.NTLMEngineImpl,--initialize-at-run-time='org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder$SecureRandomHolder',--initialize-at-run-time=io.jsonwebtoken.impl.security.Randoms,-H:NativeLinkerOption=/usr/x86_64-linux-musl/lib64/libfstat64shim.a \
       2>&1 | tail -5 \
- && ls -la api-quarkus/target/api-quarkus-2.3.0-runner
+ && ls -la api-quarkus/target/api-quarkus-2.3.1-runner
 
 # ---------------------------------------------------------------------------
 # Estágio 3 — runtime mínimo Alpine (binário 100% estático, sem loader)
@@ -106,7 +106,7 @@ RUN apk add --no-cache ca-certificates busybox-extras \
  && addgroup -S appgroup && adduser -S appuser -G appgroup \
  && mkdir -p /app/logs/admin /app/logs/game
 WORKDIR /app
-COPY --from=native-builder /src/api-quarkus/target/api-quarkus-2.3.0-runner /app/api
+COPY --from=native-builder /src/api-quarkus/target/api-quarkus-2.3.1-runner /app/api
 # webpconv compilado no estágio 1 (libwebp estatica, sem INTERP).
 COPY --from=musl-builder /usr/local/bin/cwebp /usr/local/bin/cwebp
 RUN chown -R appuser:appgroup /app && chmod +x /app/api /usr/local/bin/cwebp \

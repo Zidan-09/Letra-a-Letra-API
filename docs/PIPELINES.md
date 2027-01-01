@@ -38,7 +38,7 @@ Notas:
 - O smoke Native exercita o cache no binário: `POST /user` + `/user/auth` + `GET /user/me` 2× e confere `DBSIZE > 0` no Redis. É a guarda contra regressões de reflexão (`NativeReflectionRegistration`) e de fiação do cliente Redis (`@RedisClientName("cache")`).
 - O job E2E **não** roda `turn.test.js` (flaky de WS, ~35–60s — ver `docs/FASE-13-REPORT.md`). É removido em runtime via `sed` no `runner.ci.js`; o arquivo original não é tocado.
 - `tools/core/config.js` lê `API_BASE_URL`/`API_WS_URL` (default `localhost:8080`). Para rodar os testes contra outro host: `API_BASE_URL=https://… node tools/runner.js`.
-- Artefatos nomeados explicitamente (`api-2.3.0.jar`, `api-quarkus-…-runner.jar`) — sem glob ambíguo.
+- Artefatos nomeados explicitamente (`api-2.3.1.jar`, `api-quarkus-…-runner.jar`) — sem glob ambíguo.
 
 ## CD — `.github/workflows/cd.yml`
 

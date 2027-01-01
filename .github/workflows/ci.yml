@@ -60,7 +60,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: api-jar
-          path: api/target/api-2.3.0.jar
+          path: api/target/api-2.3.1.jar
           if-no-files-found: error
           retention-days: 1
 
@@ -68,7 +68,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: quarkus-jar
-          path: api-quarkus/target/api-quarkus-2.3.0-runner.jar
+          path: api-quarkus/target/api-quarkus-2.3.1-runner.jar
           if-no-files-found: warn
           retention-days: 1
 
@@ -170,7 +170,7 @@ jobs:
 
       - name: Start Quarkus API (profile dev, cache ligado)
         run: |
-          JAR="api-quarkus/target/api-quarkus-2.3.0-runner.jar"
+          JAR="api-quarkus/target/api-quarkus-2.3.1-runner.jar"
           test -f "$JAR" || { echo "JAR não encontrado: $JAR"; exit 1; }
           nohup java -jar "$JAR" > api.log 2>&1 &
           echo $! > api.pid
