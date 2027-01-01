@@ -7,7 +7,7 @@ RUN apk add --no-cache ca-certificates \
  && addgroup -S appgroup && adduser -S appuser -G appgroup \
  && mkdir -p /app/logs/admin /app/logs/game
 WORKDIR /app
-COPY api-quarkus/target/api-quarkus-2.3.0-SNAPSHOT-runner /app/api
+COPY api-quarkus/target/api-quarkus-2.3.0-runner /app/api
 # Variante mista (Fase 12 adendo): cwebp musl-estatico compilado no builder
 # (libwebp 1.6.0 --static). O ItemImageConverterRouter o invoca via pipes
 # quando presente; sem ele, a variante JVM usa ImageIO. Build do runtime
