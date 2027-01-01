@@ -93,7 +93,7 @@ COPY . .
 RUN mvn -pl lal-core,api-quarkus -am install -DskipTests \
       -Dquarkus.native.enabled=true \
       -Dquarkus.native.container-build=false \
-      -Dquarkus.native.additional-build-args=--libc=musl,--static,--initialize-at-run-time=org.apache.http.impl.auth.NTLMEngineImpl,--initialize-at-run-time='org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder$SecureRandomHolder',--initialize-at-run-time=io.jsonwebtoken.impl.security.Randoms,-H:NativeLinkerOption=/usr/x86_64-linux-musl/lib64/libfstat64shim.a \
+      -Dquarkus.native.additional-build-args=--libc=musl,--static,--initialize-at-run-time=org.apache.http.impl.auth.NTLMEngineImpl,--initialize-at-run-time='org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder$SecureRandomHolder',--initialize-at-run-time=io.jsonwebtoken.impl.security.Randoms,-H:NativeLinkerOption=/usr/x86_64-linux-musl/lib64/libfstat64shim.a,-H:ReflectionConfigurationFiles=/src/docker/phase12/google-reflect-config.json \
       2>&1 | tail -5 \
  && ls -la api-quarkus/target/api-quarkus-2.4.0-SNAPSHOT-runner
 

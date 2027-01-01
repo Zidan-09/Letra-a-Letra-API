@@ -53,6 +53,24 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * A lista foi gerada com {@code native-image-agent} exercitando
  * {@code verify()} contra os certs publicos do Google; esta guarda so
  * confere que as entradas continuam registradas.
+ *
+ * <p>Segunda metade do hotfix 2.3.3 (2.3.3 nao subiu no celular): o parse
+ * instancia header/payload via {@code Types.newInstance()}
+ * ({@code Class.newInstance()}), que em Native exige o construtor
+ * registrado — {@code @RegisterForReflection(methods, fields)} NAO registra
+ * construtores. Stack em binario nativo local: {@code
+ * NoSuchMethodException: JsonWebSignature$Header.<init>()} ->
+ * {@code IllegalArgumentException} sem mensagem em {@code JsonParser.parseValue}.
+ * Os construtores/campos ficam em {@code docker/phase12/google-reflect-config.json}
+ * ({@code allDeclared*} + {@code allPublicConstructors}/{@code <init>}), passado ao
+ * {@code native-image} via {@code -H:ReflectionConfigurationFiles} no Dockerfile —
+ * provado em nativo local: so {@code @RegisterForReflection}/metadata NAO basta p/
+ * estas classes de biblioteca (o binario saia sem campos/construtor efetivos), e o
+ * arquivo explicito faz o parse completo (rejeicao de assinatura -> InvalidToken).
+ * Diagnostico nativo (DIAG): {@code getDeclaredFields()} retornava vazio
+ * p/ {@code JsonWebSignature$Header} sem {@code allDeclaredFields} —
+ * {@code ClassInfo} nao achava o campo {@code @Key("alg")} e o parse
+ * explodia no {@code checkArgument(header.algorithm != null)}.
  */
 class NativeReflectionRegistrationTest {
 
@@ -93,6 +111,16 @@ class NativeReflectionRegistrationTest {
             "com.google.api.client.util.GenericData",
             "com.google.api.client.util.SecurityUtils",
             "com.google.api.client.util.Types");
+
+    /** Classes instanciadas via Types.newInstance() (Class.newInstance()) no parse do JWS. */
+    private static final Set<String> GOOGLE_TOKEN_REFLECTIVE_INSTANTIATED_CLASSES = Set.of(
+            "com.google.api.client.json.webtoken.JsonWebSignature$Header",
+            "com.google.api.client.json.webtoken.JsonWebToken$Header",
+            "com.google.api.client.json.webtoken.JsonWebToken$Payload",
+            "com.google.api.client.auth.openidconnect.IdToken$Payload",
+            "com.google.api.client.googleapis.auth.oauth2.GoogleIdToken$Payload",
+            "com.google.api.client.json.GenericJson",
+            "com.google.api.client.util.GenericData");
 
     private Path findProjectRoot() {
         Path dir = Path.of("").toAbsolutePath();
@@ -265,5 +293,30 @@ class NativeReflectionRegistrationTest {
                 "classes do caminho GoogleIdTokenVerifier sem @RegisterForReflection (quebram em Native):\n"
                         + missing.stream().collect(Collectors.joining("\n"))
                         + "\nAdicione-as a NativeReflectionRegistration.");
+    }
+
+    @Test
+    @DisplayName("classes de token instanciadas por reflexao estao no reflect-config explicito (hotfix 2.3.3)")
+    void googleTokenPathConstructorsAreRegisteredForReflection() throws Exception {
+        Path config = findProjectRoot().resolve("docker/phase12/google-reflect-config.json");
+        String content = Files.readString(config, StandardCharsets.UTF_8);
+        List<String> missing = GOOGLE_TOKEN_REFLECTIVE_INSTANTIATED_CLASSES.stream()
+                .filter(name -> !content.contains("\"" + name + "\"")
+                        || !content.contains("\"allDeclaredFields\"")
+                        || !content.contains("\"allDeclaredMethods\"")
+                        || !content.contains("\"allPublicConstructors\"")
+                        || !content.contains("\"<init>\""))
+                .sorted()
+                .toList();
+        assertEquals(List.of(), missing,
+                "classes do parse do JWS sem entrada em docker/phase12/google-reflect-config.json "
+                        + "(Types.newInstance/Class.newInstance e getDeclaredFields quebram em "
+                        + "Native: <init>() ausente / campos @Key invisiveis):\n"
+                        + missing.stream().collect(Collectors.joining("\n"))
+                        + "\nAdicione allDeclaredFields/Methods + allPublicConstructors/<init> p/ cada uma.");
+        Path dockerfile = findProjectRoot().resolve("Dockerfile");
+        String dockerContent = Files.readString(dockerfile, StandardCharsets.UTF_8);
+        assertTrue(dockerContent.contains("google-reflect-config.json"),
+                "Dockerfile sem -H:ReflectionConfigurationFiles apontando p/ google-reflect-config.json");
     }
 }
