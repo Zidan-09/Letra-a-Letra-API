@@ -27,7 +27,7 @@ class ApiInfoProviderImplTest {
 
     private ApiInfoProviderImpl provider(Supplier<String> databaseVersion) {
         return new ApiInfoProviderImpl(
-                "api", "2.3.0-SNAPSHOT", "3.20.3", "test", "postgresql", "Linux",
+                "api", "2.3.0", "3.20.3", "test", "postgresql", "Linux",
                 ManagementFactory.getRuntimeMXBean(), databaseVersion);
     }
 
@@ -40,7 +40,7 @@ class ApiInfoProviderImplTest {
         GetApiInfoOutput output = provider.handle();
 
         assertEquals("api", output.name());
-        assertEquals("2.3.0-SNAPSHOT", output.version());
+        assertEquals("2.3.0", output.version());
         assertEquals("test", output.environment());
         assertEquals("Quarkus", output.frameworkName());
         assertEquals("3.20.3", output.frameworkVersion());

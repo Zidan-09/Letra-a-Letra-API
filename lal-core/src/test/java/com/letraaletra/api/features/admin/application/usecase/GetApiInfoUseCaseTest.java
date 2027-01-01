@@ -36,7 +36,7 @@ class GetApiInfoUseCaseTest {
 
     private static GetApiInfoOutput sampleOutput() {
         return new GetApiInfoOutput(
-                "api", "2.3.0-SNAPSHOT", "prod",
+                "api", "2.3.0", "prod",
                 "Quarkus", "3.20.3",
                 "21.0.2+13.1",
                 "postgresql", "16.4",
