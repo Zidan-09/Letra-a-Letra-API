@@ -41,6 +41,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * em Native com "No serializer found for class ...$PageSnapshot".
  * So {@code record}/{@code enum} sob {@code infrastructure/cache} entram:
  * repositorios, mappers e configs do pacote nao sao payload serializado.
+ *
+ * <p>E as classes do caminho de verificacao do ID token do Google
+ * (hotfix 2.3.3): {@code GoogleIdTokenVerifier}/{@code GoogleIdToken}/
+ * {@code JsonWebSignature} e o parsing {@code Data}/{@code ClassInfo}/
+ * {@code FieldInfo} das libs {@code com.google.*}, que leem/escrevem os
+ * campos {@code @Key} do header/payload por reflexao. Sem registro, em
+ * Native o header vinha com {@code alg=null} e o
+ * {@code JsonWebSignature.Parser} explodia no checkArgument (mensagem
+ * vazia) -> 400 em {@code POST /user/auth/google} mesmo para token valido.
+ * A lista foi gerada com {@code native-image-agent} exercitando
+ * {@code verify()} contra os certs publicos do Google; esta guarda so
+ * confere que as entradas continuam registradas.
  */
 class NativeReflectionRegistrationTest {
 
@@ -52,6 +64,35 @@ class NativeReflectionRegistrationTest {
     private static final Set<String> EXCLUDED_PREFIXES = Set.of(
             "com.letraaletra.api.shared.infrastructure.presentation.dto.handlers.",
             "com.letraaletra.api.shared.infrastructure.presentation.dto.response.ServerMessages");
+
+    /** Classes do caminho de verify() do ID token (hotfix 2.3.3) que PRECISAM ficar registradas. */
+    private static final Set<String> GOOGLE_TOKEN_PATH_CLASSES = Set.of(
+            "com.google.api.client.auth.openidconnect.IdToken",
+            "com.google.api.client.auth.openidconnect.IdToken$Payload",
+            "com.google.api.client.googleapis.auth.oauth2.GoogleIdToken",
+            "com.google.api.client.googleapis.auth.oauth2.GoogleIdToken$Payload",
+            "com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier",
+            "com.google.api.client.googleapis.auth.oauth2.GooglePublicKeysManager",
+            "com.google.api.client.http.GenericUrl",
+            "com.google.api.client.http.HttpHeaders",
+            "com.google.api.client.http.javanet.NetHttpTransport",
+            "com.google.api.client.json.GenericJson",
+            "com.google.api.client.json.gson.GsonFactory",
+            "com.google.api.client.json.gson.GsonParser",
+            "com.google.api.client.jsonwebtoken.JsonWebSignature",
+            "com.google.api.client.jsonwebtoken.JsonWebSignature$Header",
+            "com.google.api.client.jsonwebtoken.JsonWebSignature$Parser",
+            "com.google.api.client.jsonwebtoken.JsonWebToken",
+            "com.google.api.client.jsonwebtoken.JsonWebToken$Header",
+            "com.google.api.client.jsonwebtoken.JsonWebToken$Payload",
+            "com.google.api.client.util.Base64",
+            "com.google.api.client.util.ClassInfo",
+            "com.google.api.client.util.Data",
+            "com.google.api.client.util.DataMap",
+            "com.google.api.client.util.FieldInfo",
+            "com.google.api.client.util.GenericData",
+            "com.google.api.client.util.SecurityUtils",
+            "com.google.api.client.util.Types");
 
     private Path findProjectRoot() {
         Path dir = Path.of("").toAbsolutePath();
@@ -210,5 +251,19 @@ class NativeReflectionRegistrationTest {
 
         Object restored = com.letraaletra.api.shared.infrastructure.cache.CacheJson.read(json, pageSnapshotClass);
         assertEquals(snapshot, restored);
+    }
+
+    @Test
+    @DisplayName("classes do caminho de verificacao do ID token do Google estao registradas (hotfix 2.3.3)")
+    void googleTokenPathClassesAreRegisteredForReflection() throws Exception {
+        Set<String> registered = registeredClassNames();
+        List<String> missing = GOOGLE_TOKEN_PATH_CLASSES.stream()
+                .filter(name -> !registered.contains(name))
+                .sorted()
+                .toList();
+        assertEquals(List.of(), missing,
+                "classes do caminho GoogleIdTokenVerifier sem @RegisterForReflection (quebram em Native):\n"
+                        + missing.stream().collect(Collectors.joining("\n"))
+                        + "\nAdicione-as a NativeReflectionRegistration.");
     }
 }
