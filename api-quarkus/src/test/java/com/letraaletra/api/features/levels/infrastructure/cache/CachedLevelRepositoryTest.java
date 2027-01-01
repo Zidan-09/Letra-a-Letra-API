@@ -129,6 +129,22 @@ class CachedLevelRepositoryTest {
         assertEquals(0, delegate.getCalls.get());
     }
 
+    @Test
+    @DisplayName("get paginado em miss grava snapshot e devolve conteudo sem delegate na 2a chamada")
+    void getMissShouldStorePageAndServeSecondCallFromCache() {
+        Level level = sampleLevel(5);
+        delegate.put(level);
+
+        PageResult<Level> first = repository.get(new LevelsPage(0, 20, SortSpec.unsorted()));
+        PageResult<Level> second = repository.get(new LevelsPage(0, 20, SortSpec.unsorted()));
+
+        assertEquals(1, delegate.getCalls.get());
+        assertEquals(1, first.getContent().size());
+        assertEquals(1, second.getContent().size());
+        assertEquals(5, second.getContent().get(0).getLevel());
+        assertEquals(1, second.getTotalElements());
+    }
+
     private static final class FakeLevelRepository implements LevelRepository {
 
         private final Map<UUID, Level> levels = new ConcurrentHashMap<>();

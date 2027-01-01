@@ -33,6 +33,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * hoje nao sao serializados diretamente (BoardViewResponseMapper converte
  * BoardView -> BoardResponse), mas entram na guarda por estarem no pacote
  * dto/response/board e serem record/interface de presentation.
+ *
+ * <p>A guarda cobre tambem os snapshots de cache Redis serializados via
+ * {@code CacheJson} (hotfix 2.3.2): o {@code PageSnapshot} local de
+ * {@code CachedLevelRepository} nao era um DTO de presentation nem o
+ * {@code PageSnapshot} compartilhado registrado, entao GET /levels quebrava
+ * em Native com "No serializer found for class ...$PageSnapshot".
+ * So {@code record}/{@code enum} sob {@code infrastructure/cache} entram:
+ * repositorios, mappers e configs do pacote nao sao payload serializado.
  */
 class NativeReflectionRegistrationTest {
 
@@ -71,19 +79,40 @@ class NativeReflectionRegistrationTest {
     @Test
     @DisplayName("todo DTO record/interface/enum de presentation esta registrado p/ reflexao nativa")
     void allPresentationDtosAreRegisteredForReflection() throws Exception {
-        Path dtoRoot = findProjectRoot().resolve("api-quarkus/src/main/java");
+        List<String> missing = missingRegistrations(Set.of("record", "class", "interface", "enum"),
+                p -> {
+                    String s = p.toString().replace('\\', '/');
+                    return s.contains("/presentation/dto/request/")
+                            || s.contains("/presentation/dto/response/");
+                });
+        assertEquals(List.of(), missing,
+                "DTOs sem @RegisterForReflection (quebram em Native):\n"
+                        + missing.stream().collect(Collectors.joining("\n"))
+                        + "\nAdicione-os a NativeReflectionRegistration.");
+    }
+
+    @Test
+    @DisplayName("todo snapshot record/enum de infraestrutura/cache esta registrado p/ reflexao nativa (hotfix 2.3.2)")
+    void allCacheSnapshotsAreRegisteredForReflection() throws Exception {
+        List<String> missing = missingRegistrations(Set.of("record", "enum"),
+                p -> p.toString().replace('\\', '/').contains("/infrastructure/cache/"));
+        assertEquals(List.of(), missing,
+                "snapshots de cache sem @RegisterForReflection (quebram em Native):\n"
+                        + missing.stream().collect(Collectors.joining("\n"))
+                        + "\nAdicione-os a NativeReflectionRegistration.");
+    }
+
+    private List<String> missingRegistrations(Set<String> kinds, java.util.function.Predicate<Path> pathFilter)
+            throws Exception {
+        Path sourceRoot = findProjectRoot().resolve("api-quarkus/src/main/java");
         List<Path> files;
-        try (var walk = Files.walk(dtoRoot)) {
+        try (var walk = Files.walk(sourceRoot)) {
             files = walk.filter(p -> p.toString().endsWith(".java"))
-                    .filter(p -> {
-                        String s = p.toString().replace('\\', '/');
-                        return s.contains("/presentation/dto/request/")
-                                || s.contains("/presentation/dto/response/");
-                    })
+                    .filter(pathFilter)
                     .sorted()
                     .toList();
         }
-        assertTrue(!files.isEmpty(), "nenhum DTO encontrado sob " + dtoRoot);
+        assertTrue(!files.isEmpty(), "nenhum arquivo encontrado sob " + sourceRoot);
 
         Set<String> registered = registeredClassNames();
         List<String> missing = new ArrayList<>();
@@ -99,6 +128,9 @@ class NativeReflectionRegistrationTest {
 
             Matcher types = TYPE_DECL.matcher(source);
             while (types.find()) {
+                if (!kinds.contains(types.group(1))) {
+                    continue;
+                }
                 String typeName = types.group(2);
                 String fqcn = typeName.equals(topLevel)
                         ? packageName + "." + typeName
@@ -111,11 +143,7 @@ class NativeReflectionRegistrationTest {
                 }
             }
         }
-
-        assertEquals(List.of(), missing,
-                "DTOs sem @RegisterForReflection (quebram em Native):\n"
-                        + missing.stream().collect(Collectors.joining("\n"))
-                        + "\nAdicione-os a NativeReflectionRegistration.");
+        return missing;
     }
 
     @Test
@@ -154,5 +182,33 @@ class NativeReflectionRegistrationTest {
         assertTrue(json.contains("\"database\""), json);
         assertTrue(json.contains("\"postgresql\""), json);
         assertTrue(json.contains("\"uptimeSeconds\":42"), json);
+    }
+
+    @Test
+    @DisplayName("PageSnapshot de niveis serializa/desserializa via CacheJson (regressao do hotfix 2.3.2)")
+    void levelPageSnapshotRoundTripsThroughCacheJson() throws Exception {
+        // Espelha a chamada que quebrou em producao:
+        // CacheJson.write(PageSnapshot.fromDomain(loaded)) em CachedLevelRepository.get().
+        // A guarda que falha em JVM quando o registro falta e
+        // allCacheSnapshotsAreRegisteredForReflection(); este teste documenta o
+        // contrato (round-trip do payload que o binario nativo precisa serializar).
+        Class<?> pageSnapshotClass = Class.forName(
+                "com.letraaletra.api.features.levels.infrastructure.cache.CachedLevelRepository$PageSnapshot");
+        Class<?> levelSnapshotClass = Class.forName(
+                "com.letraaletra.api.features.levels.infrastructure.cache.LevelSnapshot");
+        Object level = levelSnapshotClass.getConstructor(
+                        java.util.UUID.class, int.class, java.util.List.class)
+                .newInstance(java.util.UUID.randomUUID(), 5, List.of());
+        var snapshotConstructor = pageSnapshotClass.getDeclaredConstructor(
+                java.util.List.class, long.class, int.class, int.class);
+        snapshotConstructor.setAccessible(true);
+        Object snapshot = snapshotConstructor.newInstance(List.of(level), 1L, 0, 20);
+
+        String json = com.letraaletra.api.shared.infrastructure.cache.CacheJson.write(snapshot);
+        assertTrue(json.contains("\"content\""), json);
+        assertTrue(json.contains("\"totalElements\":1"), json);
+
+        Object restored = com.letraaletra.api.shared.infrastructure.cache.CacheJson.read(json, pageSnapshotClass);
+        assertEquals(snapshot, restored);
     }
 }
