@@ -6,6 +6,7 @@ import com.letraaletra.api.features.admin.application.input.DeleteAdminInput;
 import com.letraaletra.api.features.admin.application.input.FindAdminByEmailInput;
 import com.letraaletra.api.features.admin.application.input.ForgotAdminPasswordInput;
 import com.letraaletra.api.features.admin.application.input.GetAdminsInput;
+import com.letraaletra.api.features.admin.application.input.GetApiInfoInput;
 import com.letraaletra.api.features.admin.application.input.GetMyAdminProfileInput;
 import com.letraaletra.api.features.admin.application.input.RegisterAdminInput;
 import com.letraaletra.api.features.admin.application.input.ResetAdminPasswordInput;
@@ -15,6 +16,7 @@ import com.letraaletra.api.features.admin.application.output.AuthAdminOutput;
 import com.letraaletra.api.features.admin.application.output.DeleteAdminOutput;
 import com.letraaletra.api.features.admin.application.output.FindAdminByEmailOutput;
 import com.letraaletra.api.features.admin.application.output.GetAdminsOutput;
+import com.letraaletra.api.features.admin.application.output.GetApiInfoOutput;
 import com.letraaletra.api.features.admin.application.output.GetMyAdminProfileOutput;
 import com.letraaletra.api.features.admin.application.output.RegisterAdminOutput;
 import com.letraaletra.api.features.admin.application.output.UpdateAdminOutput;
@@ -36,6 +38,7 @@ import com.letraaletra.api.features.admin.infrastructure.presentation.mapper.Del
 import com.letraaletra.api.features.admin.infrastructure.presentation.mapper.FindAdminByEmailMapper;
 import com.letraaletra.api.features.admin.infrastructure.presentation.mapper.ForgotAdminPasswordMapper;
 import com.letraaletra.api.features.admin.infrastructure.presentation.mapper.GetAdminsMapper;
+import com.letraaletra.api.features.admin.infrastructure.presentation.mapper.GetApiInfoMapper;
 import com.letraaletra.api.features.admin.infrastructure.presentation.mapper.GetMyAdminProfileMapper;
 import com.letraaletra.api.features.admin.infrastructure.presentation.mapper.RegisterAdminMapper;
 import com.letraaletra.api.features.admin.infrastructure.presentation.mapper.ResetAdminPasswordMapper;
@@ -91,6 +94,10 @@ public class AdminResource {
     @Inject
     @jakarta.enterprise.inject.Any
     UseCase<AuthAdminInput, AuthAdminOutput> authAdminUseCase;
+
+    @Inject
+    @jakarta.enterprise.inject.Any
+    UseCase<GetApiInfoInput, GetApiInfoOutput> getApiInfoUseCase;
 
     @Inject
     @jakarta.enterprise.inject.Any
@@ -177,6 +184,20 @@ public class AdminResource {
         PageResponse<?> dto = GetAdminsMapper.toResponse(output);
 
         return ApiResponseHandler.success(dto);
+    }
+
+    @Authenticated
+    @Blocking
+    @GET
+    @Path("/info")
+    public Response getApiInfo(@Context RoutingContext context) {
+        AuthenticatedUser principal = JwtPrincipalIdentityAccessor.current(context);
+
+        GetApiInfoInput input = GetApiInfoMapper.toInput(principal);
+
+        GetApiInfoOutput output = getApiInfoUseCase.execute(input);
+
+        return ApiResponseHandler.success(GetApiInfoMapper.toResponse(output));
     }
 
     @Authenticated

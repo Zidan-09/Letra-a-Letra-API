@@ -6,6 +6,7 @@ import com.letraaletra.api.features.admin.application.input.DeleteAdminInput;
 import com.letraaletra.api.features.admin.application.input.FindAdminByEmailInput;
 import com.letraaletra.api.features.admin.application.input.ForgotAdminPasswordInput;
 import com.letraaletra.api.features.admin.application.input.GetAdminsInput;
+import com.letraaletra.api.features.admin.application.input.GetApiInfoInput;
 import com.letraaletra.api.features.admin.application.input.GetMyAdminProfileInput;
 import com.letraaletra.api.features.admin.application.input.RegisterAdminInput;
 import com.letraaletra.api.features.admin.application.input.ResetAdminPasswordInput;
@@ -15,10 +16,12 @@ import com.letraaletra.api.features.admin.application.output.AuthAdminOutput;
 import com.letraaletra.api.features.admin.application.output.DeleteAdminOutput;
 import com.letraaletra.api.features.admin.application.output.FindAdminByEmailOutput;
 import com.letraaletra.api.features.admin.application.output.GetAdminsOutput;
+import com.letraaletra.api.features.admin.application.output.GetApiInfoOutput;
 import com.letraaletra.api.features.admin.application.output.GetMyAdminProfileOutput;
 import com.letraaletra.api.features.admin.application.output.RegisterAdminOutput;
 import com.letraaletra.api.features.admin.application.output.UpdateAdminOutput;
 import com.letraaletra.api.features.admin.application.port.AdminInvitationEmailService;
+import com.letraaletra.api.features.admin.application.port.ApiInfoProvider;
 import com.letraaletra.api.features.admin.application.port.PasswordResetTokenEmailService;
 import com.letraaletra.api.features.admin.application.usecase.ActivateAccountUseCase;
 import com.letraaletra.api.features.admin.application.usecase.AuthAdminUseCase;
@@ -26,6 +29,7 @@ import com.letraaletra.api.features.admin.application.usecase.DeleteAdminUseCase
 import com.letraaletra.api.features.admin.application.usecase.FindAdminByEmailUseCase;
 import com.letraaletra.api.features.admin.application.usecase.ForgotAdminPasswordUseCase;
 import com.letraaletra.api.features.admin.application.usecase.GetAdminsUseCase;
+import com.letraaletra.api.features.admin.application.usecase.GetApiInfoUseCase;
 import com.letraaletra.api.features.admin.application.usecase.GetMyAdminProfileUseCase;
 import com.letraaletra.api.features.admin.application.usecase.RegisterAdminUseCase;
 import com.letraaletra.api.features.admin.application.usecase.ResetAdminPasswordUseCase;
@@ -108,6 +112,14 @@ public class AdminConfig {
                 ),
                 transactions
         );
+    }
+
+    @Produces
+    @ApplicationScoped
+    public UseCase<GetApiInfoInput, GetApiInfoOutput> getApiInfoUseCase(
+            ApiInfoProvider apiInfoProvider
+    ) {
+        return new GetApiInfoUseCase(apiInfoProvider);
     }
 
     @Produces

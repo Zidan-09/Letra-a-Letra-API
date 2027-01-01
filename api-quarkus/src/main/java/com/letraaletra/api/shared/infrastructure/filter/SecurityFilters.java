@@ -59,7 +59,9 @@ public class SecurityFilters {
             "reset-password", "nickname", "me", "auth", "activate", "email", "guest", "link",
             "value", "resolve", "offers", "buy",
             // /admin/:adminId captura literais de 2 segmentos sob /admin
-            "ticket", "audit", "logs"
+            "ticket", "audit", "logs",
+            // GET /admin/info (rota literal de 1 segmento sob /admin)
+            "info"
     );
 
     /** Templates JAX-RS cujos `@PathParam *Id` são `UUID` (espelho dos resources Quarkus). */
