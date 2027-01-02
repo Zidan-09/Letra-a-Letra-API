@@ -24,7 +24,8 @@ public class ReconnectParticipantMapper {
         Game game = output.game();
         GameResponse room = GameResponseMapper.toResponse(game);
 
-        if (game.getGameStatus() == GameStatus.RUNNING) {
+        if (game.getGameStatus() == GameStatus.RUNNING
+                || game.getGameStatus() == GameStatus.PREPARING) {
             GameStateResponse gameState = GameStateResponseMapper.toGlobalResponse(game);
             return new ReconnectParticipantResponse(room, gameState);
         }

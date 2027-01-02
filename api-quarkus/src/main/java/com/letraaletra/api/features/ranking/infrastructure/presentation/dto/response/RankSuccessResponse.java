@@ -12,6 +12,7 @@ public record RankSuccessResponse(
         MatchmakingStatus status,
         Instant turnEndsAt,
         String gameId,
+        Instant preparationDeadline,
         GameStateResponse data
 ) implements WsResponse {
 }

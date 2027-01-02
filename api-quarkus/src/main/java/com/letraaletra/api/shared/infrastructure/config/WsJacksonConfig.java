@@ -9,6 +9,7 @@ import com.letraaletra.api.features.game.infrastructure.presentation.dto.request
 import com.letraaletra.api.features.game.infrastructure.presentation.dto.request.StartGameWsRequest;
 import com.letraaletra.api.features.matchmaking.infrastructure.presentation.dto.request.ExitMatchmakingGameWsRequest;
 import com.letraaletra.api.features.matchmaking.infrastructure.presentation.dto.request.JoinMatchmakingGameWsRequest;
+import com.letraaletra.api.features.matchmaking.infrastructure.presentation.dto.request.MatchReadyWsRequest;
 import com.letraaletra.api.features.participant.infrastructure.presentation.dto.request.BanParticipantWsRequest;
 import com.letraaletra.api.features.participant.infrastructure.presentation.dto.request.KickParticipantWsRequest;
 import com.letraaletra.api.features.participant.infrastructure.presentation.dto.request.SwapPositionWsRequest;
@@ -81,6 +82,7 @@ public class WsJacksonConfig {
             DiscardPowerWsRequest.class,
             JoinMatchmakingGameWsRequest.class,
             ExitMatchmakingGameWsRequest.class,
+            MatchReadyWsRequest.class,
             JoinRankingGameWsRequest.class,
             ExitRankingGameWsRequest.class
     );

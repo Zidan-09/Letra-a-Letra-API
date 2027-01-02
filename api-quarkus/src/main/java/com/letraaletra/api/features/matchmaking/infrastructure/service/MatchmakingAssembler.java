@@ -4,12 +4,12 @@ import com.letraaletra.api.features.game.application.port.RoomCodeService;
 import com.letraaletra.api.features.game.application.port.SelectThemeService;
 import com.letraaletra.api.features.game.domain.Game;
 import com.letraaletra.api.features.game.domain.actor.command.JoinGameActorCommand;
-import com.letraaletra.api.features.game.domain.actor.command.StartMatchGameActorCommand;
+import com.letraaletra.api.features.game.domain.actor.command.PrepareMatchGameActorCommand;
 import com.letraaletra.api.features.game.domain.board.Board;
 import com.letraaletra.api.features.game.domain.board.generator.BoardGenerator;
 import com.letraaletra.api.features.game.domain.GameFactory;
+import com.letraaletra.api.features.game.domain.preparation.port.PreparationTimeoutManager;
 import com.letraaletra.api.features.game.domain.repository.GameRepository;
-import com.letraaletra.api.features.game.domain.turn.port.TurnTimeoutManager;
 import com.letraaletra.api.features.game.domain.state.GameMode;
 import com.letraaletra.api.features.matchmaking.application.port.GameAssemblerService;
 import com.letraaletra.api.features.matchmaking.domain.MatchmakingPair;
@@ -43,7 +43,7 @@ public class MatchmakingAssembler implements GameAssemblerService {
     ActorManager<Game> actorManager;
     
     @jakarta.inject.Inject
-    TurnTimeoutManager turnTimeoutManager;
+    PreparationTimeoutManager preparationTimeoutManager;
 
     public Game create(
             MatchmakingPair users,
@@ -93,12 +93,11 @@ public class MatchmakingAssembler implements GameAssemblerService {
 
         Board board = BoardGenerator.generate(words, mode);
 
-        future = actor.enqueueCommand(new StartMatchGameActorCommand(
-                board,
-                turnTimeoutManager
-        ));
+        future = actor.enqueueCommand(new PrepareMatchGameActorCommand(board));
 
         game = future.join();
+
+        preparationTimeoutManager.start(game);
 
         userRepository.saveAll(List.of(user1, user2));
 
