@@ -29,6 +29,17 @@ public class LeftGameActorCommand implements ActorCommand<LeftGameResult> {
 
         UUID participantId = user.getUserId();
 
+        if (game.getGameStatus() == GameStatus.PREPARING) {
+            game.cancelPreparation();
+            game.remove(participantId);
+            user.leaveGame();
+
+            return new LeftGameResult(
+                    game,
+                    Optional.empty()
+            );
+        }
+
         if (game.getGameStatus() == GameStatus.WAITING) {
             game.remove(participantId);
             user.leaveGame();

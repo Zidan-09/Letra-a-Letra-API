@@ -52,7 +52,8 @@ public class LeftGameUseCase implements UseCase<LeftGameInput, LeftGameOutput> {
             return new LeftGameOutput(result.game(), result.gameOver(), handledGameOver);
         }
 
-        if (result.game().getGameStatus().equals(GameStatus.CLOSED)) {
+        if (result.game().getGameStatus().equals(GameStatus.CLOSED)
+                || result.game().getGameStatus().equals(GameStatus.CANCELED)) {
             actorManager.remove(result.game().getId());
         }
 

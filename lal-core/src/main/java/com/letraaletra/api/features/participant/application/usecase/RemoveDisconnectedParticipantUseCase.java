@@ -49,7 +49,8 @@ public class RemoveDisconnectedParticipantUseCase implements UseCase<RemoveDisco
             return null;
         }
 
-        if (result.game().getGameStatus().equals(GameStatus.CLOSED)) {
+        if (result.game().getGameStatus().equals(GameStatus.CLOSED)
+                || result.game().getGameStatus().equals(GameStatus.CANCELED)) {
             actorManager.remove(result.game().getId());
         }
 

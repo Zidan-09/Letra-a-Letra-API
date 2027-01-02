@@ -2,6 +2,8 @@ package com.letraaletra.api.features.game.domain;
 
 import com.letraaletra.api.features.game.domain.board.Board;
 import com.letraaletra.api.features.game.domain.exception.GameIsRunningException;
+import com.letraaletra.api.features.game.domain.exception.GameNotPreparingException;
+import com.letraaletra.api.features.game.domain.participant.exception.UserNotInGameException;
 import com.letraaletra.api.features.game.domain.room.exception.InsufficientPlayersException;
 import com.letraaletra.api.features.game.domain.participant.Participants;
 import com.letraaletra.api.features.game.domain.room.RoomSettings;
@@ -26,6 +28,7 @@ public class Game {
     private UUID hostId;
     private GameStatus gameStatus;
     private GameState gameState;
+    private Preparation preparation;
 
     private Game(
             UUID id,
@@ -109,6 +112,19 @@ public class Game {
         return gameState;
     }
 
+    public Preparation getPreparation() {
+        return preparation;
+    }
+
+    public boolean isPreparing() {
+        return gameStatus == GameStatus.PREPARING;
+    }
+
+    public boolean isPlayer(UUID userId) {
+        return participants.getParticipants().stream()
+                .anyMatch(p -> p.getUserId().equals(userId) && p.isPlayer());
+    }
+
     public RoomSettings getRoomSettings() {
         return roomSettings;
     }
@@ -125,7 +141,7 @@ public class Game {
     }
 
     public void start(Board board) {
-        if (gameStatus.equals(GameStatus.RUNNING)) {
+        if (gameStatus.equals(GameStatus.RUNNING) || gameStatus.equals(GameStatus.PREPARING)) {
             throw new GameIsRunningException();
         }
 
@@ -139,8 +155,76 @@ public class Game {
         this.gameState = state;
     }
 
+    public void prepare(Board board) {
+        if (gameStatus != GameStatus.WAITING) {
+            throw new GameNotPreparingException();
+        }
+
+        if (participants.getAmountPlayers() < 2) {
+            throw new InsufficientPlayersException();
+        }
+
+        this.gameState = GameStateFactory.generate(participants.getParticipants(), board);
+        this.preparation = Preparation.startingNow();
+        this.gameStatus = GameStatus.PREPARING;
+    }
+
+    public synchronized boolean markPlayerReady(UUID userId) {
+        if (!isPlayer(userId)) {
+            throw new UserNotInGameException();
+        }
+
+        if (!isPreparing()) {
+            return false;
+        }
+
+        if (preparation == null) {
+            return false;
+        }
+
+        if (preparation.isExpired(java.time.Instant.now())) {
+            return false;
+        }
+
+        return preparation.markReady(userId);
+    }
+
+    public synchronized boolean tryStartPreparation() {
+        if (!isPreparing() || preparation == null) {
+            return false;
+        }
+
+        if (preparation.isExpired(java.time.Instant.now())) {
+            return false;
+        }
+
+        java.util.List<UUID> playerIds = participants.getParticipants().stream()
+                .filter(p -> p.isPlayer())
+                .map(p -> p.getUserId())
+                .toList();
+
+        if (!preparation.allPlayersReady(playerIds)) {
+            return false;
+        }
+
+        preparation.markStarted(java.time.Instant.now());
+        this.gameStatus = GameStatus.RUNNING;
+
+        return true;
+    }
+
+    public synchronized boolean cancelPreparation() {
+        if (!isPreparing()) {
+            return false;
+        }
+
+        this.gameStatus = GameStatus.CANCELED;
+
+        return true;
+    }
+
     public void changePosition(UUID userId, int position) {
-        if (gameStatus.equals(GameStatus.RUNNING)) {
+        if (gameStatus.equals(GameStatus.RUNNING) || gameStatus.equals(GameStatus.PREPARING)) {
             throw new GameIsRunningException();
         }
 

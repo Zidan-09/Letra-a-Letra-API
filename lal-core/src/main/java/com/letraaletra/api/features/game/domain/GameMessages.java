@@ -7,6 +7,7 @@ public enum GameMessages implements MessageCode {
     GAME_ALREADY_STARTED("the game has already started"),
     GAME_ALREADY_FINISHED("the game has already finished"),
     GAME_NOT_STARTED("the game has not started yet"),
+    GAME_NOT_PREPARING("the game is not in preparation"),
     ONLY_HOST_CAN_START("only the host can start the game"),
     ONLY_HOST_CAN_MODERATE("only the host can perform this moderation action"),
     INVALID_MODERATE_ACTION("the requested moderation action is invalid"),

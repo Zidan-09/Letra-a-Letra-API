@@ -27,6 +27,17 @@ public class RemoveDisconnectedParticipantActorCommand implements ActorCommand<R
         Participant participant = game.getParticipants()
                 .getParticipantByUserId(userId);
 
+        if (game.getGameStatus() == GameStatus.PREPARING) {
+            game.cancelPreparation();
+            game.remove(userId);
+            user.leaveGame();
+
+            return new RemoveParticipantResult(
+                    game,
+                    Optional.empty()
+            );
+        }
+
         if (game.getGameStatus() == GameStatus.WAITING) {
             game.remove(userId);
             user.leaveGame();
