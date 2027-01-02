@@ -12,10 +12,11 @@ function ensureStatus(response, expected, operation) {
 
 export class AuthFlow {
     static async register(user){
+        // CreateUserRequest aceita apenas email+password; o Quarkus rejeita
+        // campos desconhecidos (400), entao nickname nao e enviado.
         const response = await http("POST","/user",{
             email:user.email,
-            password:user.password,
-            nickname: user.nickname
+            password:user.password
         });
 
         ensureStatus(response, [200, 201], "register");
