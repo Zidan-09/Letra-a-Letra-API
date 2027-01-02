@@ -24,7 +24,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
-@DisplayName("Registro dinâmico de subtipos WsRequest - todos os 14 tipos do protocolo")
+@DisplayName("Registro dinâmico de subtipos WsRequest - todos os 15 tipos do protocolo")
 class WsRequestSubtypeRegistrationTest {
 
     private JsonMapper mapperFor(Class<? extends WsRequest> type) {
@@ -50,7 +50,8 @@ class WsRequestSubtypeRegistrationTest {
             "MATCHMAKING_GAME, com.letraaletra.api.features.matchmaking.infrastructure.presentation.dto.request.JoinMatchmakingGameWsRequest",
             "EXIT_MATCHMAKING, com.letraaletra.api.features.matchmaking.infrastructure.presentation.dto.request.ExitMatchmakingGameWsRequest",
             "RANKING_GAME, com.letraaletra.api.features.ranking.infrastructure.presentation.dto.request.JoinRankingGameWsRequest",
-            "EXIT_RANKING, com.letraaletra.api.features.ranking.infrastructure.presentation.dto.request.ExitRankingGameWsRequest"
+            "EXIT_RANKING, com.letraaletra.api.features.ranking.infrastructure.presentation.dto.request.ExitRankingGameWsRequest",
+            "READY, com.letraaletra.api.features.matchmaking.infrastructure.presentation.dto.request.MatchReadyWsRequest"
     })
     void shouldDecodeEveryProtocolType(String typeName, String className) throws Exception {
         @SuppressWarnings("unchecked")

@@ -9,8 +9,9 @@ public class MatchSuccessMapper {
     public static MatchSuccessResponse toResponse(Game game) {
         return new MatchSuccessResponse(
                 MatchmakingStatus.FOUNDED,
-                game.getGameState().getCurrentTurnEnds(),
+                null,
                 game.getId().toString(),
+                game.getPreparation() != null ? game.getPreparation().getDeadline() : null,
                 GameStateResponseMapper.toGlobalResponse(game)
         );
     }

@@ -1,5 +1,15 @@
 package com.letraaletra.api.features.matchmaking.infrastructure.config;
 
+import com.letraaletra.api.features.game.application.input.CancelPreparationInput;
+import com.letraaletra.api.features.game.application.input.MarkPlayerReadyInput;
+import com.letraaletra.api.features.game.application.output.CancelPreparationOutput;
+import com.letraaletra.api.features.game.application.output.MarkPlayerReadyOutput;
+import com.letraaletra.api.features.game.application.port.ActorManager;
+import com.letraaletra.api.features.game.application.usecase.CancelPreparationUseCase;
+import com.letraaletra.api.features.game.application.usecase.MarkPlayerReadyUseCase;
+import com.letraaletra.api.features.game.domain.Game;
+import com.letraaletra.api.features.game.domain.preparation.port.PreparationTimeoutManager;
+import com.letraaletra.api.features.game.domain.turn.port.TurnTimeoutManager;
 import com.letraaletra.api.features.matchmaking.application.input.ExitMatchmakingQueueInput;
 import com.letraaletra.api.features.matchmaking.application.input.JoinMatchmakingInput;
 import com.letraaletra.api.features.matchmaking.application.usecase.ExitMatchmakingQueueUseCase;
@@ -23,6 +33,38 @@ public class MatchmakingConfig {
         return new TransactionalUseCase<>(
                 new JoinMatchmakingQueueUseCase(
                         queueRepository,
+                        userRepository
+                ),
+                transactions
+        );
+    }
+
+    @Bean
+    public UseCase<MarkPlayerReadyInput, MarkPlayerReadyOutput> markPlayerReadyUseCase(
+            ActorManager<Game> actorManager,
+            TurnTimeoutManager turnTimeoutManager,
+            PreparationTimeoutManager preparationTimeoutManager,
+            TransactionalExecutorService transactions
+    ) {
+        return new TransactionalUseCase<>(
+                new MarkPlayerReadyUseCase(
+                        actorManager,
+                        turnTimeoutManager,
+                        preparationTimeoutManager
+                ),
+                transactions
+        );
+    }
+
+    @Bean
+    public UseCase<CancelPreparationInput, CancelPreparationOutput> cancelPreparationUseCase(
+            ActorManager<Game> actorManager,
+            UserRepository userRepository,
+            TransactionalExecutorService transactions
+    ) {
+        return new TransactionalUseCase<>(
+                new CancelPreparationUseCase(
+                        actorManager,
                         userRepository
                 ),
                 transactions
