@@ -11,7 +11,15 @@ target/
 *.dump
 *.tar
 api-test.log
-docker/postgres/
+docker/postgres/*
+# Schema consolidado 01..05 versionado (02/05 ja estavam; 01/03/04 faltavam
+# e o CI quebrava com "no such file" no checkout do runner).
+!docker/postgres/01_extensions.sql
+!docker/postgres/02_tables.sql
+!docker/postgres/03_functions.sql
+!docker/postgres/04_procedures.sql
+!docker/postgres/05_indexes.sql
+!docker/postgres/migrations/
 
 ### STS ###
 .apt_generated
