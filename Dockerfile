@@ -106,11 +106,10 @@ RUN apk add --no-cache ca-certificates busybox-extras \
  && addgroup -S appgroup && adduser -S appuser -G appgroup \
  && mkdir -p /app/logs/admin /app/logs/game
 WORKDIR /app
-<<<<<<< HEAD
 COPY --from=native-builder /src/api-quarkus/target/api-quarkus-2.4.0-SNAPSHOT-runner /app/api
-=======
-COPY --from=native-builder /src/api-quarkus/target/api-quarkus-2.3.1-runner /app/api
-# webpconv compilado no estágio 1 (libwebp estatica, sem INTERP).
+# cwebp compilado no estágio 1 (libwebp estatica, sem INTERP) — runtime espera
+# /usr/local/bin/cwebp (app.items.webp.cwebp-path).
+COPY --from=native-builder /usr/local/bin/cwebp /usr/local/bin/cwebp
 USER appuser
 EXPOSE 8080
 HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=3 \
