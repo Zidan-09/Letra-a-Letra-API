@@ -68,7 +68,10 @@ class ScheduledPreparationTimeoutManagerTest {
     @DisplayName("cancel impede execucao posterior")
     void shouldNotRunAfterCancel() throws Exception {
         Game game = Game.create("CODE2", "default-match", new RoomSettings(true, true), GameType.MATCHMAKING);
-        setPreparation(game, Instant.now().minusSeconds(1));
+        // Deadline no futuro (2s): garante que o cancel() roda ANTES do
+        // disparo. Com deadline vencido o delay e 0ms e o worker do
+        // scheduler pode disparar antes do cancel() em runner lento (flake).
+        setPreparation(game, Instant.now().plusSeconds(2));
 
         manager.start(game);
         manager.cancel(game);
