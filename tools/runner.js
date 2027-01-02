@@ -13,6 +13,7 @@ import { run as gameLobby } from "./tests/game-lobby.test.js";
 import { run as matchmakingExit } from "./tests/matchmaking-exit.test.js";
 import { run as rankingExit } from "./tests/ranking-exit.test.js";
 import { run as gameMatch } from "./tests/game-match.test.js";
+import { run as matchPreparation } from "./tests/match-preparation.test.js";
 import { run as guest } from "./tests/guest.test.js";
 
 const tests = [
@@ -31,6 +32,7 @@ const tests = [
     matchmakingExit,
     rankingExit,
     gameMatch,
+    matchPreparation,
     turn,
 ];
 

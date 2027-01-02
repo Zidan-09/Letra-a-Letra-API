@@ -1,6 +1,7 @@
 import { waitForEvent } from "../core/waitForEvent.js";
 import { connect, send } from "../core/websocket.js";
 import { sleep } from "../core/sleep.js";
+import { sendReady } from "../core/preparation.js";
 
 function findPowerHolder(state) {
     for (const player of state?.players ?? []) {
@@ -38,6 +39,12 @@ export async function runFlow(context) {
     await sleep(1000);
 
     const gameId = started.gameId;
+
+    sendReady(ws1, gameId);
+    sendReady(ws2, gameId);
+
+    await waitForEvent("START", e => e.event === "START" && e.gameId === gameId, events);
+    await sleep(1000);
     let currentPlayer = started.data.currentTurnPlayerId;
     let state = started.data;
 

@@ -1,6 +1,7 @@
 import { waitForEvent } from "../core/waitForEvent.js";
 import { send } from "../core/websocket.js";
 import { sleep } from "../core/sleep.js";
+import { sendReady } from "../core/preparation.js";
 import { fileURLToPath } from "url";
 import path from "path";
 
@@ -33,6 +34,12 @@ export async function runFlow(context) {
     if (!gameId) {
         throw new Error(`leftOnMatch: gameId missing in ${JSON.stringify(started)}`);
     }
+
+    sendReady(ws1, gameId);
+    sendReady(ws2, gameId);
+
+    await waitForEvent("START", e => e.event === "START" && e.gameId === gameId, events);
+    await sleep(1000);
 
     console.log(`[leftOnMatch] partida iniciada gameId=${gameId} users=${users.map(u => `${u.nickname}(${u.id})`).join(", ")}`);
 

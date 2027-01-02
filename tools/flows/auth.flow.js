@@ -14,7 +14,8 @@ export class AuthFlow {
     static async register(user){
         const response = await http("POST","/user",{
             email:user.email,
-            password:user.password
+            password:user.password,
+            nickname: user.nickname
         });
 
         ensureStatus(response, [200, 201], "register");

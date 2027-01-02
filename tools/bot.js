@@ -3,6 +3,7 @@ import { User } from "./models/User.js";
 import { connect, send } from "./core/websocket.js";
 import { waitForEvent } from "./core/waitForEvent.js";
 import { sleep } from "./core/sleep.js";
+import { sendReady } from "./core/preparation.js";
 import {
     chooseAction,
     clearExpiredAfflictions,
@@ -201,6 +202,14 @@ export async function runBot({ nickname, gameMode, delayMs, seed, powerChance })
         if (!gameId) {
             throw new Error(`[bot] gameId ausente em ${JSON.stringify(started)}`);
         }
+
+        sendReady(ws, gameId);
+
+        await waitForEvent(
+            "START",
+            e => e.event === "START" && e.gameId === gameId,
+            events
+        );
 
         let gameData = started.data;
         observeGameEvent(memory, started);
