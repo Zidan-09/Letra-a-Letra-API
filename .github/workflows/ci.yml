@@ -183,6 +183,10 @@ jobs:
           docker exec "$POSTGRES_CONTAINER" id || true
           docker exec -e PGPASSWORD=lal_pass "$POSTGRES_CONTAINER" psql -U lal_user -d lal_db -c "select 1;" || true
           docker exec -e PGPASSWORD=lal_pass "$POSTGRES_CONTAINER" psql -h localhost -U lal_user -d lal_db -c "select 1;" || true
+          docker cp docker/postgres/01_extensions.sql "$POSTGRES_CONTAINER:/tmp/schema.sql" || true
+          echo "DEBUG arquivo copiado:"
+          docker exec "$POSTGRES_CONTAINER" sh -c 'ls -l /tmp/schema.sql; head -n 20 /tmp/schema.sql' || true
+          rm -f /tmp/schema.sql || true
           for i in $(seq 1 30); do
             docker exec -e PGPASSWORD=lal_pass "$POSTGRES_CONTAINER" pg_isready -U lal_user -d lal_db >/dev/null 2>&1 && break
             sleep 2
