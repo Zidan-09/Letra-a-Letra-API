@@ -2,6 +2,7 @@ package com.letraaletra.api.shared.infrastructure.config;
 
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.jsontype.NamedType;
 import com.letraaletra.api.features.game.infrastructure.presentation.dto.request.CreateGameWsRequest;
 import com.letraaletra.api.features.game.infrastructure.presentation.dto.request.JoinGameWsRequest;
@@ -62,6 +63,9 @@ public class WsJacksonConfig {
                 .toArray(NamedType[]::new);
 
         ObjectMapper mapper = baseMapper.copy();
+        // Protocolo WS usa ISO-8601 para Instant (preparationDeadline, startAt,
+        // turnEndsAt) — mesmo formato do Spring; sem isto o Jackson emite epoch.
+        mapper.configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
         mapper.registerSubtypes(subtypes);
         mapper.registerSubtypes(new NamedType(ErrorWsResponse.class, "ERROR"));
         return mapper;
