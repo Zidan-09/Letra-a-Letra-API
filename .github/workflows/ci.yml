@@ -166,10 +166,20 @@ jobs:
 
       # psql nao existe no host do runner ubuntu-latest: aplicar via
       # docker exec no container service do postgres (mesmo padrao do Job 3).
+      # Diagnostico inline: pasta, containers e versao do cliente antes do loop.
       - name: Apply DB schema (docker/postgres)
         run: |
+          ls -la docker/postgres/ || true
+          docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}' || true
           POSTGRES_CONTAINER=$(docker ps --filter "ancestor=postgres:16" --format "{{.Names}}" | head -n 1)
-          test -n "$POSTGRES_CONTAINER" || { echo "Container postgres (service) nao encontrado"; exit 1; }
+          if [ -z "$POSTGRES_CONTAINER" ]; then
+            echo "DEBUG: container postgres nao encontrado pelo filtro ancestor; listando todos:"
+            docker ps -a --format '{{.Names}}|{{.Image}}|{{.Status}}' || true
+            exit 1
+          fi
+          echo "DEBUG: usando container $POSTGRES_CONTAINER"
+          docker exec "$POSTGRES_CONTAINER" psql --version || true
+          docker exec "$POSTGRES_CONTAINER" pg_isready -U lal_user -d lal_db || true
           for f in docker/postgres/*.sql; do
             echo "Applying $f"
             docker exec -i "$POSTGRES_CONTAINER" psql -U lal_user -d lal_db -v ON_ERROR_STOP=1 -f - < "$f"
