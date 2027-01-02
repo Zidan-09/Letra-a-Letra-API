@@ -15,4 +15,6 @@ public interface WsConnectionRegistry {
     void remove(WsSessionContext session);
 
     long playersOnline();
+
+    boolean isOnline(UUID userID);
 }

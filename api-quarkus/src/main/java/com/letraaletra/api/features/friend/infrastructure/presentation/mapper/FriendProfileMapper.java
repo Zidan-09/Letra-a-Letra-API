@@ -9,9 +9,14 @@ import java.util.List;
 
 public class FriendProfileMapper {
     public static FriendProfileResponse toResponse(User user, List<InventoryItemResponse> equipped) {
+        return toResponse(user, equipped, false);
+    }
+
+    public static FriendProfileResponse toResponse(User user, List<InventoryItemResponse> equipped, boolean online) {
         return new FriendProfileResponse(
                 user.getUserId(),
                 user.getUsername(),
+                online,
                 !user.isNotInGame(),
                 user.getCurrentGameId(),
                 user.getStats(),

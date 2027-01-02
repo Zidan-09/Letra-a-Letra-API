@@ -133,6 +133,11 @@ public class InMemoryWsConnectionRegistry implements WsConnectionRegistry, WsSes
     }
 
     @Override
+    public boolean isOnline(UUID userID) {
+        return findByUserId(userID).isPresent();
+    }
+
+    @Override
     public void closeByUserId(UUID userId) {
         if (userId == null) {
             return;

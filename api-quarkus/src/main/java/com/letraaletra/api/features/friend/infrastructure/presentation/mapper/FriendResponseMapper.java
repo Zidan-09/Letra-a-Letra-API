@@ -7,6 +7,7 @@ import com.letraaletra.api.features.friend.infrastructure.presentation.dto.respo
 import com.letraaletra.api.features.user.application.output.EquippedItem;
 import com.letraaletra.api.features.user.domain.User;
 import com.letraaletra.api.features.user.infrastructure.presentation.mapper.InventoryItemResponseMapper;
+import com.letraaletra.api.shared.infrastructure.websocket.WsConnectionRegistry;
 
 import java.util.List;
 import java.util.Map;
@@ -26,6 +27,10 @@ public class FriendResponseMapper {
     }
 
     public static FriendResponse toResponse(Friend friend, UUID viewerId, Map<UUID, User> users, Map<UUID, List<EquippedItem>> equippedByUser) {
+        return toResponse(friend, viewerId, users, equippedByUser, null);
+    }
+
+    public static FriendResponse toResponse(Friend friend, UUID viewerId, Map<UUID, User> users, Map<UUID, List<EquippedItem>> equippedByUser, WsConnectionRegistry connectionRegistry) {
         UUID friendId = friend.getUserId2();
         FriendDirection direction = null;
         FriendProfileResponse profile = null;
@@ -37,7 +42,8 @@ public class FriendResponseMapper {
             User user = users != null ? users.get(friendId) : null;
             if (user != null) {
                 List<EquippedItem> equipped = equippedByUser == null ? List.of() : equippedByUser.getOrDefault(friendId, List.of());
-                profile = FriendProfileMapper.toResponse(user, InventoryItemResponseMapper.toResponses(equipped));
+                boolean online = connectionRegistry != null && connectionRegistry.isOnline(friendId);
+                profile = FriendProfileMapper.toResponse(user, InventoryItemResponseMapper.toResponses(equipped), online);
             }
         }
 

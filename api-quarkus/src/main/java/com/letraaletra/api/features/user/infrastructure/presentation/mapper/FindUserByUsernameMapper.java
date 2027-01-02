@@ -9,6 +9,7 @@ import com.letraaletra.api.shared.domain.AuthenticatedUser;
 import com.letraaletra.api.shared.infrastructure.presentation.PageQuery;
 import com.letraaletra.api.shared.infrastructure.presentation.dto.response.PageResponse;
 import com.letraaletra.api.shared.domain.pagination.PageResult;
+import com.letraaletra.api.shared.infrastructure.websocket.WsConnectionRegistry;
 
 import java.util.List;
 import java.util.Map;
@@ -29,12 +30,16 @@ public class FindUserByUsernameMapper {
     }
 
     public static PageResponse<UserResponse> toResponse(FindUserByUsernameOutput output) {
+        return toResponse(output, null);
+    }
+
+    public static PageResponse<UserResponse> toResponse(FindUserByUsernameOutput output, WsConnectionRegistry connectionRegistry) {
         PageResult<User> page = output.users();
         Map<UUID, List<EquippedItem>> equippedByUser = output.equippedByUser();
 
         return new PageResponse<>(
                 page.getContent().stream()
-                        .map(user -> UserResponseMapper.toResponseWithEquipped(user, equippedByUser == null ? List.of() : equippedByUser.getOrDefault(user.getUserId(), List.of())))
+                        .map(user -> UserResponseMapper.toResponseWithEquipped(user, equippedByUser == null ? List.of() : equippedByUser.getOrDefault(user.getUserId(), List.of()), connectionRegistry != null && connectionRegistry.isOnline(user.getUserId())))
                         .toList(),
                 page.getNumber(),
                 page.getSize(),

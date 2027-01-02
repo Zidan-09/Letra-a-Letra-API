@@ -9,6 +9,7 @@ public record UserResponse(
         UUID userId,
         String nickname,
         String email,
+        boolean online,
         String accountType,
         BanInfoResponse banInfo,
         UserStats stats,

@@ -10,6 +10,7 @@ import java.util.UUID;
 public record FriendProfileResponse(
         UUID userId,
         String nickname,
+        boolean online,
         boolean inGame,
         UUID currentGameId,
         UserStats stats,

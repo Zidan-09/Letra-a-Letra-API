@@ -35,6 +35,7 @@ import com.letraaletra.api.shared.infrastructure.config.JwtPrincipalIdentityAcce
 import com.letraaletra.api.shared.infrastructure.presentation.PageQuery;
 import com.letraaletra.api.shared.infrastructure.presentation.dto.handlers.ApiResponseHandler;
 import com.letraaletra.api.shared.infrastructure.presentation.dto.response.PageResponse;
+import com.letraaletra.api.shared.infrastructure.websocket.WsConnectionRegistry;
 import io.quarkus.security.Authenticated;
 import io.smallrye.common.annotation.Blocking;
 import io.vertx.ext.web.RoutingContext;
@@ -96,6 +97,9 @@ public class FriendResource {
     @jakarta.enterprise.inject.Any
     UseCase<GetSentPendingRequestsInput, GetSentPendingRequestsOutput> getSentPendingRequestsUseCase;
 
+    @Inject
+    WsConnectionRegistry connectionRegistry;
+
     @Authenticated
     @Blocking
     @POST
@@ -109,7 +113,7 @@ public class FriendResource {
 
         SendFriendRequestOutput output = addFriendUseCase.execute(input);
 
-        SendFriendRequestResponse dto = SendFriendRequestMapper.toResponse(output, principal.auth());
+        SendFriendRequestResponse dto = SendFriendRequestMapper.toResponse(output, principal.auth(), connectionRegistry);
 
         return ApiResponseHandler.success(dto);
     }
@@ -194,7 +198,7 @@ public class FriendResource {
 
         GetFriendListOutput output = getFriendListUseCase.execute(input);
 
-        PageResponse<FriendResponse> dto = GetFriendListMapper.toResponse(output, principal.auth());
+        PageResponse<FriendResponse> dto = GetFriendListMapper.toResponse(output, principal.auth(), connectionRegistry);
 
         return ApiResponseHandler.success(dto);
     }
@@ -210,7 +214,7 @@ public class FriendResource {
 
         GetFriendPendingRequestsOutput output = getFriendPendingRequestsUseCase.execute(input);
 
-        GetFriendPendingRequestsResponse dto = GetFriendPendingRequestsMapper.toResponse(output, principal.auth());
+        GetFriendPendingRequestsResponse dto = GetFriendPendingRequestsMapper.toResponse(output, principal.auth(), connectionRegistry);
 
         return ApiResponseHandler.success(dto);
     }
@@ -226,7 +230,7 @@ public class FriendResource {
 
         GetSentPendingRequestsOutput output = getSentPendingRequestsUseCase.execute(input);
 
-        GetSentPendingRequestsResponse dto = GetSentPendingRequestsMapper.toResponse(output, principal.auth());
+        GetSentPendingRequestsResponse dto = GetSentPendingRequestsMapper.toResponse(output, principal.auth(), connectionRegistry);
 
         return ApiResponseHandler.success(dto);
     }

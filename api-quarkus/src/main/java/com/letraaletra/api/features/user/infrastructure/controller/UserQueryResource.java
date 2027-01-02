@@ -40,6 +40,7 @@ import com.letraaletra.api.shared.infrastructure.config.JwtPrincipalIdentityAcce
 import com.letraaletra.api.shared.infrastructure.presentation.PageQuery;
 import com.letraaletra.api.shared.infrastructure.presentation.dto.handlers.ApiResponseHandler;
 import com.letraaletra.api.shared.infrastructure.presentation.dto.response.PageResponse;
+import com.letraaletra.api.shared.infrastructure.websocket.WsConnectionRegistry;
 import io.quarkus.security.Authenticated;
 import io.smallrye.common.annotation.Blocking;
 import io.vertx.ext.web.RoutingContext;
@@ -106,6 +107,9 @@ public class UserQueryResource {
     @jakarta.enterprise.inject.Any
     UseCase<RevokeUserWalletInput, Void> revokeUserWalletUseCase;
 
+    @Inject
+    WsConnectionRegistry connectionRegistry;
+
     @Blocking
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
@@ -130,7 +134,7 @@ public class UserQueryResource {
 
         GetMyProfileOutput output = getMyProfileUseCase.execute(input);
 
-        GetMyProfileResponse dto = GetMyProfileMapper.toResponse(output);
+        GetMyProfileResponse dto = GetMyProfileMapper.toResponse(output, connectionRegistry);
 
         return ApiResponseHandler.success(dto);
     }
@@ -151,7 +155,7 @@ public class UserQueryResource {
 
         GetUsersOutput output = getUsersUseCase.execute(input);
 
-        PageResponse<?> dto = GetUsersMapper.toResponse(output);
+        PageResponse<?> dto = GetUsersMapper.toResponse(output, connectionRegistry);
 
         return ApiResponseHandler.success(dto);
     }
@@ -175,7 +179,7 @@ public class UserQueryResource {
 
         FindUserByUsernameOutput output = findUserByUsernameUseCase.execute(input);
 
-        PageResponse<?> dto = FindUserByUsernameMapper.toResponse(output);
+        PageResponse<?> dto = FindUserByUsernameMapper.toResponse(output, connectionRegistry);
 
         return ApiResponseHandler.success(dto);
     }

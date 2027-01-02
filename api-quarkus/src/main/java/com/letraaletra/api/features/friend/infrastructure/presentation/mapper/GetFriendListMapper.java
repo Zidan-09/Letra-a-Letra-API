@@ -9,6 +9,7 @@ import com.letraaletra.api.shared.domain.pagination.SortDirection;
 import com.letraaletra.api.shared.domain.pagination.SortSpec;
 import com.letraaletra.api.shared.infrastructure.presentation.PageQuery;
 import com.letraaletra.api.shared.infrastructure.presentation.dto.response.PageResponse;
+import com.letraaletra.api.shared.infrastructure.websocket.WsConnectionRegistry;
 
 import java.util.UUID;
 
@@ -27,11 +28,15 @@ public class GetFriendListMapper {
     }
 
     public static PageResponse<FriendResponse> toResponse(GetFriendListOutput output, UUID viewerId) {
+        return toResponse(output, viewerId, null);
+    }
+
+    public static PageResponse<FriendResponse> toResponse(GetFriendListOutput output, UUID viewerId, WsConnectionRegistry connectionRegistry) {
         PageResult<Friend> page = output.friends();
 
         return new PageResponse<>(
                 page.getContent().stream()
-                        .map(friend -> FriendResponseMapper.toResponse(friend, viewerId, output.users(), output.equippedByUser()))
+                        .map(friend -> FriendResponseMapper.toResponse(friend, viewerId, output.users(), output.equippedByUser(), connectionRegistry))
                         .toList(),
                 page.getNumber(),
                 page.getSize(),
