@@ -164,11 +164,15 @@ jobs:
           name: quarkus-app
           path: api-quarkus/target/quarkus-app
 
+      # psql nao existe no host do runner ubuntu-latest: aplicar via
+      # docker exec no container service do postgres (mesmo padrao do Job 3).
       - name: Apply DB schema (docker/postgres)
         run: |
+          POSTGRES_CONTAINER=$(docker ps --filter "ancestor=postgres:16" --format "{{.Names}}" | head -n 1)
+          test -n "$POSTGRES_CONTAINER" || { echo "Container postgres (service) nao encontrado"; exit 1; }
           for f in docker/postgres/*.sql; do
             echo "Applying $f"
-            PGPASSWORD=lal_pass psql -h localhost -U lal_user -d lal_db -v ON_ERROR_STOP=1 -f "$f"
+            docker exec -i "$POSTGRES_CONTAINER" psql -U lal_user -d lal_db -v ON_ERROR_STOP=1 -f - < "$f"
           done
 
       - name: Start Quarkus API (profile dev, cache ligado)
