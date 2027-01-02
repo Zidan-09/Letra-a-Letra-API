@@ -224,6 +224,10 @@ import io.quarkus.runtime.annotations.RegisterForReflection;
         // ---------- eventos WS serializados via ObjectMapper manual ----------
         "com.letraaletra.api.features.friend.infrastructure.presentation.dto.response.FriendRequestEvent",
         "com.letraaletra.api.features.game.domain.turn.TurnExpired",
+        "com.letraaletra.api.features.game.domain.turn.TurnExpired$ExpiredData",
+        "com.letraaletra.api.features.game.domain.room.RemovedBecauseInactivity",
+        "com.letraaletra.api.features.game.domain.room.RoomClosed",
+        "com.letraaletra.api.features.game.domain.room.RoomCloseReasons",
         // ---------- payload de dominio do turno/jogo (Event + EventData) ----------
         "com.letraaletra.api.features.game.domain.board.position.Position",
         "com.letraaletra.api.features.game.domain.event.Event",

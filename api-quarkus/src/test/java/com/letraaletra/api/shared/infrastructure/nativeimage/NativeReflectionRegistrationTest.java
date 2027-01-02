@@ -282,6 +282,26 @@ class NativeReflectionRegistrationTest {
     }
 
     @Test
+    @DisplayName("eventos de timeout de turno/sala estao registrados p/ reflexao nativa")
+    void turnAndRoomTimeoutEventsAreRegisteredForReflection() throws Exception {
+        Set<String> registered = registeredClassNames();
+        Set<String> required = Set.of(
+                "com.letraaletra.api.features.game.domain.turn.TurnExpired",
+                "com.letraaletra.api.features.game.domain.turn.TurnExpired$ExpiredData",
+                "com.letraaletra.api.features.game.domain.room.RemovedBecauseInactivity",
+                "com.letraaletra.api.features.game.domain.room.RoomClosed",
+                "com.letraaletra.api.features.game.domain.room.RoomCloseReasons");
+        List<String> missing = required.stream()
+                .filter(name -> !registered.contains(name))
+                .sorted()
+                .toList();
+        assertEquals(List.of(), missing,
+                "eventos WS de timeout sem @RegisterForReflection (quebram em Native):\n"
+                        + missing.stream().collect(Collectors.joining("\n"))
+                        + "\nAdicione-os a NativeReflectionRegistration.");
+    }
+
+    @Test
     @DisplayName("classes do caminho de verificacao do ID token do Google estao registradas (hotfix 2.3.3)")
     void googleTokenPathClassesAreRegisteredForReflection() throws Exception {
         Set<String> registered = registeredClassNames();
