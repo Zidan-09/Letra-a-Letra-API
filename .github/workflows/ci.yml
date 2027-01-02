@@ -171,10 +171,18 @@ jobs:
       # de pg_trgm/gin_trgm_ops); a ordem numerica e obrigatoria.
       # docker cp + arquivo dentro do container (nao stdin): "-f -" com
       # redirect do runner saia 1 silencioso no postgres do service.
+      # Diagnostico: select 1 via socket e via TCP antes do loop, com saida
+      # completa (nada redirecionado) para revelar o erro real sem adivinhar.
       - name: Apply DB schema (docker/postgres)
         run: |
+          echo "DEBUG containers:"
+          docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}' || true
           POSTGRES_CONTAINER=$(docker ps --filter "ancestor=postgres:16" --format "{{.Names}}" | head -n 1)
           test -n "$POSTGRES_CONTAINER" || { echo "Container postgres (service) nao encontrado"; exit 1; }
+          echo "DEBUG usando container: $POSTGRES_CONTAINER"
+          docker exec "$POSTGRES_CONTAINER" id || true
+          docker exec -e PGPASSWORD=lal_pass "$POSTGRES_CONTAINER" psql -U lal_user -d lal_db -c "select 1;" || true
+          docker exec -e PGPASSWORD=lal_pass "$POSTGRES_CONTAINER" psql -h localhost -U lal_user -d lal_db -c "select 1;" || true
           for i in $(seq 1 30); do
             docker exec -e PGPASSWORD=lal_pass "$POSTGRES_CONTAINER" pg_isready -U lal_user -d lal_db >/dev/null 2>&1 && break
             sleep 2
