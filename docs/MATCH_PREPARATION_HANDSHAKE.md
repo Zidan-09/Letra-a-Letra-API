@@ -94,8 +94,8 @@ PREPARATION_EXPIRED (servidor → ambos, timeout/cancelamento na preparação):
 
 ## Estado da implementação e pendências
 
-Implementado e validado (branch `feature/match-preparation-handshake`, sem commit/push
-até a separação em commits convencionais):
+Implementado e validado (branch `feature/match-preparation-handshake`, entregue em
+separação de commits convencionais e na release `2.4.0`):
 
 - Domínio (`lal-core`): `Preparation`, estado `PREPARING`, comandos de ator
   `PrepareMatchGameActorCommand`/`MarkPlayerReadyActorCommand`/`CancelPreparationActorCommand`,
@@ -107,32 +107,34 @@ até a separação em commits convencionais):
   `PREPARATION_EXPIRED`, `FOUNDED` com `preparationDeadline`, registro de reflexão nativa.
 - Testes unitários: domínio, comandos de ator, use cases, handler/mapper WS, scheduler de
   timeout e registro de subtipos WS.
-- E2E (`tools/`): `tools/flows/match-preparation.flow.js` com 8 cenários (READY bilateral/
+- E2E (`tools/`): `tools/flows/match-preparation.flow.js` com 11 cenários (READY bilateral/
   duplicado/tardio → `START` único; corrida de READY; timeout → `PREPARATION_EXPIRED`;
   jogada em `PREPARING` rejeitada; desconexão/reconexão preservando READY; `LEFT_GAME` →
-  `CANCELED`; READY de terceiro rejeitado; nova fila após encerramento). Flows existentes
-  atualizados para enviar `READY` e aguardar `START` (`matchmaking`, `ranking`, `game-match`,
-  `turn`, seed, `leftOnMatch`, bot). Validação local contra Spring + Postgres/Redis/MailHog em
-  Docker: cenários novos 8/8 e flows `matchmaking`/`ranking`/`game-match`/`turn` aprovados.
-  Testes unitários alvo verdes; build `lal-core`/`api` SUCCESS.
+  `CANCELED`; READY de terceiro rejeitado; nova fila após encerramento; timeout e
+  reconexão em `RANKING_GAME`; reconexão após cancelamento sem ressuscitar a partida).
+  Flows existentes atualizados para enviar `READY` e aguardar `START` (`matchmaking`,
+  `ranking`, `game-match`, `turn`, seed, `leftOnMatch`, bot). Cobertura JVM ampliada com
+  paridade Quarkus do handler READY/timeout (`ScheduledPreparationTimeoutManagerTest`,
+  `MatchReadyHandlerTest`), estresse READY×timeout com o `GameActor` real
+  (`PreparationRaceStressTest`) e serialização WS em ISO-8601 (`WsJacksonConfigTest`).
+- Validação completa 2027-01-02: reactor `clean package` verde (`lal-core`, `api`,
+  `api-quarkus`, incluindo DevServices) e E2E 11/11 + regressão
+  (`matchmaking`/`ranking`/`game-match`/`turn`) contra Spring JVM, Quarkus JVM e imagem
+  Native local (`letra-a-letra-api:handshake-test`, saúde `UP`). A validação Native
+  expôs e corrigiu a ausência de registro de reflexão para os eventos WS de timeout
+  (`RemovedBecauseInactivity`, `RoomClosed`/`RoomCloseReasons` e
+  `TurnExpired$ExpiredData`) em `NativeReflectionRegistration`.
 
 ### Pendente / incompleto
 
-- **Fluxo real com dois clientes em staging** (incluindo o caminho Quarkus de produção com
-  imagem nativa) ainda não validado; a validação E2E foi feita apenas contra o Spring local.
-- **Corrida READY × timeout na borda de 30s sob carga**: garantida por construção (mailbox
-  serializada do ator), mas sem teste dedicado de estresse concorrente.
-- **Handshake via `RANKING_GAME`**: código espelhado e flow atualizado, porém sem cenário E2E
-  específico de timeout/reconexão em ranking (os 8 cenários cobrem matchmaking casual).
-- **Reconexão após timeout/cancelamento**: READY tardio é no-op (coberto no cenário de
-  timeout), mas não há cenário E2E de reconectar depois que a partida já foi cancelada.
 - **Restart/multi-instância durante `PREPARING`**: estado vive em memória, como já ocorria
   com `RUNNING`; partida em preparação perdida por restart não é recuperada (limitação
   arquitetural pré-existente, não introduzida por esta mudança).
-- **Suítes Quarkus `@QuarkusTest` com DevServices**: 2 erros pré-existentes
-  (`ErrorContractTest`, `RateLimitContractTest`) por ausência de Docker/datasource — não são
-  regressão desta mudança, mas seguem sem rodar localmente.
-- **Pré-existentes fora do escopo**: `Dockerfile` com marcadores de conflito de merge
-  (`<<<<<<< HEAD`) quebrando `docker compose build app`; serviço `redis` do compose inválido
-  com `REDIS_PASSWORD` vazio.
+- **Coordenação de rollout do cliente**: o handshake exige que os clientes enviem `READY`
+  e tratem `START`/`PREPARATION_EXPIRED`; o servidor não possui feature flag para rollout
+  gradual/coordenado.
+- **`StartMatchGameActorCommand` legado**: mantido apenas como comando `@Deprecated` que
+  delega para o novo fluxo; sua remoção definitiva segue pendente.
+- **Smoke pós-deploy em produção**: após o deploy da `2.4.0`, validar fluxo real com dois
+  clientes (pareamento → READY → START) em staging/produção, além do healthcheck.
 
