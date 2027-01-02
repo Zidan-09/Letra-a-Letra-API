@@ -74,6 +74,15 @@ async function pairAndFounded(pair) {
     return gameId;
 }
 
+async function rankingPairAndFounded(pair) {
+    send(pair.ws1, { type: "RANKING_GAME" });
+    send(pair.ws2, { type: "RANKING_GAME" });
+
+    const { gameId } = await waitFounded(pair.events1, { eventName: "RANKING_GAME" });
+    await waitFounded(pair.events2, { eventName: "RANKING_GAME" });
+    return gameId;
+}
+
 async function assertStartedBoth(pair, gameId, label) {
     await waitStarted(pair.events1, gameId, "START (p1) " + label);
     await waitStarted(pair.events2, gameId, "START (p2) " + label);
@@ -371,6 +380,120 @@ export async function runFlow() {
         sendReady(pair.ws1, gameId);
         sendReady(pair.ws2, gameId);
         await assertStartedBoth(pair, gameId, "cenário 8");
+
+        await closePair(pair);
+    }
+
+    // ------------------------------------------------------------------
+    // Cenário 9: timeout de preparação também vale na fila RANKING_GAME
+    // (o handshake é espelhado; aqui garantimos o comportamento ponta a ponta).
+    // ------------------------------------------------------------------
+    console.log("\n[preparation] Cenário 9: timeout em RANKING_GAME -> PREPARATION_EXPIRED");
+
+    {
+        const pair = await newPair("C9");
+        const gameId = await rankingPairAndFounded(pair);
+
+        await waitPreparationExpired(pair.events1, gameId, "PREPARATION_EXPIRED (ranking p1) cenário 9");
+        await waitPreparationExpired(pair.events2, gameId, "PREPARATION_EXPIRED (ranking p2) cenário 9");
+
+        sendReady(pair.ws1, gameId);
+        sendReady(pair.ws2, gameId);
+        await sleep(1500);
+
+        assert(
+            countStarts(pair.events1, gameId) === 0 && countStarts(pair.events2, gameId) === 0,
+            "READY tardio reiniciou partida de ranking cancelada"
+        );
+
+        await closePair(pair);
+    }
+
+    // ------------------------------------------------------------------
+    // Cenário 10: desconexão/reconexão durante PREPARING em ranking preserva
+    // o READY enviado antes da queda (mesmo contrato do casual).
+    // ------------------------------------------------------------------
+    console.log("\n[preparation] Cenário 10: reconexão em PREPARING de ranking preserva READY");
+
+    {
+        const pair = await newPair("C10");
+        const gameId = await rankingPairAndFounded(pair);
+
+        sendReady(pair.ws1, gameId);
+        pair.ws1.close();
+
+        await waitForEvent(
+            "PARTICIPANT_DISCONNECTED (PREPARING ranking)",
+            e => e.event === "PARTICIPANT_DISCONNECTED",
+            pair.events2,
+            10000
+        );
+
+        pair.ws1 = await connect(pair.user1, pair.events1);
+
+        await waitForEvent(
+            "PARTICIPANT_RECONNECTED (PREPARING ranking)",
+            e => e.event === "PARTICIPANT_RECONNECTED",
+            pair.events1
+        );
+
+        sendReady(pair.ws2, gameId);
+        await assertStartedBoth(pair, gameId, "cenário 10");
+
+        await closePair(pair);
+    }
+
+    // ------------------------------------------------------------------
+    // Cenário 11: reconectar DEPOIS que a preparação já expirou não ressuscita
+    // a partida cancelada; os mesmos usuários conseguem entrar em nova fila.
+    // ------------------------------------------------------------------
+    console.log("\n[preparation] Cenário 11: reconexão após PREPARATION_EXPIRED não ressuscita partida");
+
+    {
+        const pair = await newPair("C11");
+        const gameId = await pairAndFounded(pair);
+
+        await waitPreparationExpired(pair.events1, gameId, "PREPARATION_EXPIRED (p1) cenário 11");
+        await waitPreparationExpired(pair.events2, gameId, "PREPARATION_EXPIRED (p2) cenário 11");
+
+        pair.ws1.close();
+        pair.ws2.close();
+        await sleep(500);
+
+        pair.ws1 = await connect(pair.user1, pair.events1);
+        pair.ws2 = await connect(pair.user2, pair.events2);
+        await sleep(1500);
+
+        assert(
+            countStarts(pair.events1, gameId) === 0 && countStarts(pair.events2, gameId) === 0,
+            "reconexão após cancelamento ressuscitou a partida"
+        );
+
+        sendReady(pair.ws1, gameId);
+        sendReady(pair.ws2, gameId);
+        await sleep(1500);
+
+        assert(
+            countStarts(pair.events1, gameId) === 0 && countStarts(pair.events2, gameId) === 0,
+            "READY tardio pós-reconexão iniciou partida cancelada"
+        );
+
+        // Usuários liberados: nova fila casual com o MESMO par funciona.
+        const mark1 = pair.events1.length;
+        const mark2 = pair.events2.length;
+        send(pair.ws1, { type: "MATCHMAKING_GAME", gameMode: "NORMAL" });
+        send(pair.ws2, { type: "MATCHMAKING_GAME", gameMode: "NORMAL" });
+
+        const { gameId: gameId2 } = await waitFounded(pair.events1);
+        await waitFounded(pair.events2);
+
+        assert(gameId2 !== gameId, "nova fila deveria criar partida nova após cancelamento");
+
+        sendReady(pair.ws1, gameId2);
+        sendReady(pair.ws2, gameId2);
+        await assertStartedBoth(pair, gameId2, "cenário 11 (nova partida)");
+
+        assert(mark1 < pair.events1.length && mark2 < pair.events2.length, "eventos da nova partida ausentes");
 
         await closePair(pair);
     }
