@@ -64,12 +64,15 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-      - name: Upload Quarkus JAR (fallback JVM)
+      # Quarkus 3.20 gera fast-jar (target/quarkus-app/ com quarkus-run.jar +
+      # app/ + lib/), NAO um *-runner.jar unico: o artefato e o diretorio
+      # inteiro e o Job 2 roda java -jar em quarkus-run.jar dentro dele.
+      - name: Upload Quarkus app (fast-jar JVM)
         uses: actions/upload-artifact@v4
         with:
-          name: quarkus-jar
-          path: api-quarkus/target/api-quarkus-2.5.0-runner.jar
-          if-no-files-found: warn
+          name: quarkus-app
+          path: api-quarkus/target/quarkus-app
+          if-no-files-found: error
           retention-days: 1
 
   # ---------------------------------------------------------------------------
@@ -158,8 +161,8 @@ jobs:
       - name: Download Quarkus artifact
         uses: actions/download-artifact@v4
         with:
-          name: quarkus-jar
-          path: api-quarkus/target
+          name: quarkus-app
+          path: api-quarkus/target/quarkus-app
 
       - name: Apply DB schema (docker/postgres)
         run: |
@@ -170,7 +173,7 @@ jobs:
 
       - name: Start Quarkus API (profile dev, cache ligado)
         run: |
-          JAR="api-quarkus/target/api-quarkus-2.5.0-runner.jar"
+          JAR="api-quarkus/target/quarkus-app/quarkus-run.jar"
           test -f "$JAR" || { echo "JAR não encontrado: $JAR"; exit 1; }
           nohup java -jar "$JAR" > api.log 2>&1 &
           echo $! > api.pid
