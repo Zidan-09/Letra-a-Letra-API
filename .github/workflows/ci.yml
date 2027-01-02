@@ -122,7 +122,9 @@ jobs:
       JWT_EXPIRATION: "99999999999"
       REFRESH_EXPIRATION: "7776000000"
       REFRESH_RECOVERY_WINDOW: "300000"
-      ADMIN_BOOTSTRAP_PASSWORD: "ci-admin-pass"
+      # tools/ usa super-admin fixo admin@localhost.com / lalAdmin2026
+      # (AdminTestsContext.js) — a senha do bootstrap TEM que ser essa.
+      ADMIN_BOOTSTRAP_PASSWORD: "lalAdmin2026"
       RATE_LIMIT_ENABLED: "false"
       CLIENT_ID: "ci"
       CLOUDFLARE_TOKEN: "ci"
